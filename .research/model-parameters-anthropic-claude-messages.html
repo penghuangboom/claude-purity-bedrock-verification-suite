@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title>Anthropic Claude Messages API - Amazon Bedrock</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="assets_root" content="/assets" /><meta name="target_state" content="model-parameters-anthropic-claude-messages" /><meta name="default_state" content="model-parameters-anthropic-claude-messages" /><link rel="icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="shortcut icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" /><link rel="alternate" type="text/markdown" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.md" title="Markdown version" /><meta name="description" content="This section provides inference parameters and code examples for using the Anthropic Claude Messages API." /><meta name="deployment_region" content="IAD" /><meta name="product" content="Amazon Bedrock" /><meta name="guide" content="User Guide" /><meta name="abstract" content="User Guide for the Amazon Bedrock service." /><meta name="guide-locale" content="en_us" /><meta name="tocs" content="toc-contents.json" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="id-id" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="id" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="de-de" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="de" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="en-us" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="en" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="es-es" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="es" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="fr-fr" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="fr" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="it-it" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="it" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="ja-jp" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="ja" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="ko-kr" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="ko" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="pt-br" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="pt" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_cn/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="zh-cn" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_tw/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="zh-tw" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" hreflang="x-default" /><meta name="feedback-folder" content="2d8c2a09-1dac-41bf-9893-c0333d272b2c" /><meta name="feedback-item" content="Bedrock" /><meta name="this_doc_product" content="Amazon Bedrock" /><meta name="this_doc_guide" content="User Guide" /><head xmlns="http://www.w3.org/1999/xhtml"> <script defer="" src="/assets/r/awsdocs-doc-page.2.0.0.js"></script><link href="/assets/r/awsdocs-doc-page.2.0.0.css" rel="stylesheet"/></head>
+<script defer="" id="awsc-panorama-bundle" type="text/javascript" src="https://prod.pa.cdn.uis.awsstatic.com/panorama-nav-init.js" data-config="{'appEntity':'aws-documentation','region':'us-east-1','service':'bedrock'}"></script><meta id="panorama-serviceSubSection" value="User Guide" /><meta id="panorama-serviceConsolePage" value="Anthropic Claude Messages API" /></head><body class="awsdocs awsui"><div class="awsdocs-container"><p><a href="model-parameters-anthropic-claude-messages.md">View a markdown version of this page</a></p><awsdocs-header></awsdocs-header><awsui-app-layout id="app-layout" class="awsui-util-no-gutters" ng-controller="ContentController as $ctrl" header-selector="awsdocs-header" navigation-hide="false" navigation-width="$ctrl.navWidth" navigation-open="$ctrl.navOpen" navigation-change="$ctrl.onNavChange($event)" tools-hide="$ctrl.hideTools" tools-width="$ctrl.toolsWidth" tools-open="$ctrl.toolsOpen" tools-change="$ctrl.onToolsChange($event)"><div id="guide-toc" dom-region="navigation"><awsdocs-toc></awsdocs-toc></div><div id="main-column" dom-region="content" tabindex="-1"><awsdocs-view class="awsdocs-view"><div id="awsdocs-content"><head><title>Anthropic Claude Messages API - Amazon Bedrock</title><meta name="pdf" content="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#model-parameters-anthropic-claude-messages" /><meta name="rss" content="bedrock-ug.rss" /><meta name="forums" content="https://repost.aws/tags/TAQeKlaPaNRQ2tWB6P7KrMag" /><meta name="feedback" content="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" /><meta name="feedback-yes" content="feedbackyes.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" /><meta name="feedback-no" content="feedbackno.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html" /><meta name="keywords" content="Amazon Bedrock,bedrock" /><script type="application/ld+json">
+{
+    "@context" : "https://schema.org",
+    "@type" : "BreadcrumbList",
+    "itemListElement" : [
+      {
+        "@type" : "ListItem",
+        "position" : 1,
+        "name" : "AWS",
+        "item" : "https://aws.amazon.com"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 2,
+        "name" : "Amazon Bedrock",
+        "item" : "https://docs.aws.amazon.com/bedrock/index.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 3,
+        "name" : "User Guide",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 4,
+        "name" : "References/Advanced",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/references.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 5,
+        "name" : "Advanced inference topics",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/advanced-inference-topics.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 6,
+        "name" : "Inference request parameters and response fields for foundation models",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 7,
+        "name" : "Anthropic Claude models",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-claude.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 8,
+        "name" : "Anthropic Claude Messages API",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-claude.html"
+      }
+    ]
+}
+</script></head><body><div id="main"><div style="display: none"><a href="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#model-parameters-anthropic-claude-messages" target="_blank" rel="noopener noreferrer" title="Open PDF"></a></div><div id="breadcrumbs" class="breadcrumb"><a href="/index.html">Documentation</a><a href="/bedrock/index.html">Amazon Bedrock</a><a href="what-is-bedrock.html">User Guide</a></div><div id="page-toc-src"><a href="#model-parameters-anthropic-claude-messages-overview">Anthropic Claude Messages API overview</a></div><div id="main-content" class="awsui-util-container"><div id="main-col-body"><awsdocs-language-banner data-service="$ctrl.pageService"></awsdocs-language-banner><h1 class="topictitle" id="model-parameters-anthropic-claude-messages">Anthropic Claude Messages API</h1><div class="awsdocs-page-header-container"><awsdocs-page-header></awsdocs-page-header><awsdocs-filter-selector id="awsdocs-filter-selector"></awsdocs-filter-selector></div><p>This section provides inference parameters and code examples for using the Anthropic
+        Claude Messages API.</p><div class="highlights"><h6>Topics</h6><ul><li><p><a href="#model-parameters-anthropic-claude-messages-overview">Anthropic Claude Messages API overview</a></p></li><li><p><a href="./claude-messages-thinking-encryption.html">Thinking encryption</a></p></li><li><p><a href="./claude-messages-thinking-differences.html">Differences in thinking across model versions</a></p></li><li><p><a href="./model-parameters-anthropic-claude-messages-request-response.html">Request and Response</a></p></li><li><p><a href="./api-inference-examples-claude-messages-code-examples.html">Code examples</a></p></li><li><p><a href="./claude-messages-supported-models.html">Supported models</a></p></li></ul></div>
+        <h2 id="model-parameters-anthropic-claude-messages-overview">Anthropic Claude Messages API overview</h2>
+
+        <p>You can use the Messages API to create chat bots or virtual assistant applications.
+            The API manages the conversational exchanges between a user and an Anthropic Claude
+            model (assistant). </p>
+
+        <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><div class="itemizedlist">
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p>This topic shows how to use the Anthropic Claude messages API with the base
+                        inference operations (<a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModel.html">InvokeModel</a> or <a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html">InvokeModelWithResponseStream</a>). However, we recommend that you use the
+                            Converse API to implement messages in your application. The
+                            Converse API provides a unified set of parameters that work
+                        across all models that support messages. For more information, see <a href="./conversation-inference.html">Inference using Converse API</a>.</p>
+                </li><li class="listitem">
+                    <p>Restrictions apply to the following operations: <code class="code">InvokeModel</code>, <code class="code">InvokeModelWithResponseStream</code>, <code class="code">Converse</code>, and <code class="code">ConverseStream</code>. See <a href="./inference-api-restrictions.html">API restrictions</a> for details.</p>
+                </li></ul></div></div></div>
+
+        <p>Anthropic trains Claude models to operate on alternating user and assistant
+            conversational turns. When creating a new message, you specify the prior conversational
+            turns with the messages parameter. The model then generates the next Message in the
+            conversation.</p>
+        <p>Each input message must be an object with a role and content. You can specify a single
+            user-role message, or you can include multiple user and assistant messages.</p>
+
+
+        <p>If you are using the technique of prefilling the response from Claude (filling in
+            the beginning of Claude's response by using a final assistant role Message), Claude
+            will respond by picking up from where you left off. With this technique, Claude will
+            still return a response with the assistant role. </p>
+
+        <p>If the final message uses the assistant role, the response content will continue
+            immediately from the content in that message. You can use this to constrain part of the
+            model's response. </p>
+        <p>Example with a single user message:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">[<span>{</span>"role": "user", "content": "Hello, Claude"}]</code></pre>
+
+        <p>Example with multiple conversational turns:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">[
+  <span>{</span>"role": "user", "content": "Hello there."},
+  <span>{</span>"role": "assistant", "content": "Hi, I'm Claude. How can I help you?"},
+  <span>{</span>"role": "user", "content": "Can you explain LLMs in plain English?"},
+]</code></pre>
+
+        <p>Example with a partially-filled response from Claude:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">[
+  <span>{</span>"role": "user", "content": "Please describe yourself using only JSON"},
+  <span>{</span>"role": "assistant", "content": "Here is my JSON description:\n<span>{</span>"},
+]</code></pre>
+
+        <p>Each input message content may be either a single string or an array of content
+            blocks, where each block has a specific type. Using a string is shorthand for an array
+            of one content block of type "text". The following input messages are equivalent:</p>
+
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>"role": "user", "content": "Hello, Claude"}</code></pre>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class=""><span>{</span>"role": "user", "content": [<span>{</span>"type": "text", "text": "Hello, Claude"}]}</code></pre>
+        <p>For information about creating prompts for Anthropic Claude models, see <a href="https://docs.anthropic.com/claude/docs/intro-to-prompting" rel="noopener noreferrer" target="_blank"><span>Intro to
+                prompting</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a> in the Anthropic Claude documentation. If you have existing
+                <a href="./model-parameters-anthropic-claude-text-completion.html">Text
+                Completion</a> prompts that you want to migrate to the messages API, see <a href="https://docs.anthropic.com/claude/reference/migrating-from-text-completions-to-messages" rel="noopener noreferrer" target="_blank"><span>Migrating from Text Completions</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a>.</p>
+
+        <div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Important</h6></div><div class="awsdocs-note-text"><p>The timeout period for inference calls to Anthropic Claude 3.7 Sonnet and
+                Claude 4 models is 60 minutes. By default, AWS SDK
+                clients timeout after 1 minute. We recommend that you increase the read timeout
+                period of your AWS SDK client to at least 60 minutes. For example, in the AWS
+                Python botocore SDK, change the value of the <code class="code">read_timeout</code> field in
+                    <a href="https://botocore.amazonaws.com/v1/documentation/api/latest/reference/config.html#" rel="noopener noreferrer" target="_blank"><span>botocore.config</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a> to at least 3600.</p></div></div>
+
+         
+            <h3 id="model-parameters-anthropic-claude-messages-system-prompts">System prompts</h3>
+            <p>You can also include a system prompt in the request. A system prompt lets you
+                provide context and instructions to Anthropic Claude, such as specifying a
+                particular goal or role. Specify a system prompt in the <code class="code">system</code> field,
+                as shown in the following example. </p>
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json ">"system": "You are Claude, an AI assistant created by Anthropic to be helpful,
+                harmless, and honest. Your goal is to provide informative and substantive responses
+                to queries while avoiding potential harms."</code></pre>
+            <p>For more information, see <a href="https://docs.anthropic.com/en/docs/system-prompts" rel="noopener noreferrer" target="_blank"><span>System prompts</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a>
+                in the Anthropic documentation.</p>
+         
+
+
+         
+            <h3 id="model-parameters-anthropic-claude-messages-multimodal-prompts">Multimodal prompts</h3>
+            <p>A multimodal prompt combines multiple modalities (images and text) in a single
+                prompt. You specify the modalities in the <code class="code">content</code> input field. The
+                following example shows how you could ask Anthropic Claude to describe the
+                content of a supplied image. For example code, see <a href="./api-inference-examples-claude-messages-code-examples.html#api-inference-examples-claude-multimodal-code-example">Multimodal code examples</a>. </p>
+
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class=""><span>{</span>
+    "anthropic_version": "bedrock-2023-05-31", 
+    "max_tokens": 1024,
+    "messages": [
+        <span>{</span>
+            "role": "user",
+            "content": [
+                <span>{</span>
+                    "type": "image",
+                    "source": <span>{</span>
+                        "type": "base64",
+                        "media_type": "image/jpeg",
+                        "data": "iVBORw..."
+                    }
+                },
+                <span>{</span>
+                    "type": "text",
+                    "text": "What's in these images?"
+                }
+            ]
+        }
+    ]
+}</code></pre>
+            <p>Each image you include in a request counts towards your token usage. For more
+                information, see <a href="https://docs.anthropic.com/claude/docs/vision#image-costs" rel="noopener noreferrer" target="_blank"><span>Image
+                    costs</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a> in the Anthropic documentation.</p>
+         
+
+    <awsdocs-copyright class="copyright-print"></awsdocs-copyright><awsdocs-thumb-feedback right-edge="{{$ctrl.thumbFeedbackRightEdge}}"></awsdocs-thumb-feedback></div><noscript><div><div><div><div id="js_error_message"><p><img src="https://d1ge0kk1l5kms0.cloudfront.net/images/G/01/webservices/console/warning.png" alt="Warning" /> <strong>Javascript is disabled or is unavailable in your browser.</strong></p><p>To use the Amazon Web Services Documentation, Javascript must be enabled. Please refer to your browser's Help pages for instructions.</p></div></div></div></div></noscript><div id="main-col-footer" class="awsui-util-font-size-0"><div id="doc-conventions"><a target="_top" href="/general/latest/gr/docconventions.html">Document Conventions</a></div><div class="prev-next"><div id="previous" class="prev-link" accesskey="p" href="./model-parameters-claude.html">Anthropic Claude models</div><div id="next" class="next-link" accesskey="n" href="./claude-messages-thinking-encryption.html">Thinking encryption</div></div></div><awsdocs-page-utilities></awsdocs-page-utilities></div><div id="quick-feedback-yes" style="display: none;"><div class="title">Did this page help you? - Yes</div><div class="content"><p>Thanks for letting us know we're doing a good job!</p><p>If you've got a moment, please tell us what we did right so we can do more of it.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html"></awsui-button></p></div></div><div id="quick-feedback-no" style="display: none;"><div class="title">Did this page help you? - No</div><div class="content"><p>Thanks for letting us know this page needs work. We're sorry we let you down.</p><p>If you've got a moment, please tell us how we can make the documentation better.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html"></awsui-button></p></div></div></div></body></div></awsdocs-view><div class="page-loading-indicator" id="page-loading-indicator"><awsui-spinner size="large"></awsui-spinner></div></div><div id="tools-panel" dom-region="tools"><awsdocs-tools-panel id="awsdocs-tools-panel"></awsdocs-tools-panel></div></awsui-app-layout><awsdocs-cookie-banner class="doc-cookie-banner"></awsdocs-cookie-banner></div></body></html>

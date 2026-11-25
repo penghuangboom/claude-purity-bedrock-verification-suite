@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title>Request and Response - Amazon Bedrock</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="assets_root" content="/assets" /><meta name="target_state" content="model-parameters-anthropic-claude-messages-request-response" /><meta name="default_state" content="model-parameters-anthropic-claude-messages-request-response" /><link rel="icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="shortcut icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" /><link rel="alternate" type="text/markdown" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.md" title="Markdown version" /><meta name="description" content="The request body is passed in the body field of a request to InvokeModel or InvokeModelWithResponseStream." /><meta name="deployment_region" content="IAD" /><meta name="product" content="Amazon Bedrock" /><meta name="guide" content="User Guide" /><meta name="abstract" content="User Guide for the Amazon Bedrock service." /><meta name="guide-locale" content="en_us" /><meta name="tocs" content="toc-contents.json" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="id-id" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="id" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="de-de" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="de" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="en-us" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="en" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="es-es" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="es" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="fr-fr" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="fr" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="it-it" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="it" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="ja-jp" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="ja" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="ko-kr" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="ko" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="pt-br" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="pt" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_cn/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="zh-cn" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_tw/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="zh-tw" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" hreflang="x-default" /><meta name="feedback-folder" content="2d8c2a09-1dac-41bf-9893-c0333d272b2c" /><meta name="feedback-item" content="Bedrock" /><meta name="this_doc_product" content="Amazon Bedrock" /><meta name="this_doc_guide" content="User Guide" /><head xmlns="http://www.w3.org/1999/xhtml"> <script defer="" src="/assets/r/awsdocs-doc-page.2.0.0.js"></script><link href="/assets/r/awsdocs-doc-page.2.0.0.css" rel="stylesheet"/></head>
+<script defer="" id="awsc-panorama-bundle" type="text/javascript" src="https://prod.pa.cdn.uis.awsstatic.com/panorama-nav-init.js" data-config="{'appEntity':'aws-documentation','region':'us-east-1','service':'bedrock'}"></script><meta id="panorama-serviceSubSection" value="User Guide" /><meta id="panorama-serviceConsolePage" value="Request and Response" /></head><body class="awsdocs awsui"><div class="awsdocs-container"><p><a href="model-parameters-anthropic-claude-messages-request-response.md">View a markdown version of this page</a></p><awsdocs-header></awsdocs-header><awsui-app-layout id="app-layout" class="awsui-util-no-gutters" ng-controller="ContentController as $ctrl" header-selector="awsdocs-header" navigation-hide="false" navigation-width="$ctrl.navWidth" navigation-open="$ctrl.navOpen" navigation-change="$ctrl.onNavChange($event)" tools-hide="$ctrl.hideTools" tools-width="$ctrl.toolsWidth" tools-open="$ctrl.toolsOpen" tools-change="$ctrl.onToolsChange($event)"><div id="guide-toc" dom-region="navigation"><awsdocs-toc></awsdocs-toc></div><div id="main-column" dom-region="content" tabindex="-1"><awsdocs-view class="awsdocs-view"><div id="awsdocs-content"><head><title>Request and Response - Amazon Bedrock</title><meta name="pdf" content="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#model-parameters-anthropic-claude-messages-request-response" /><meta name="rss" content="bedrock-ug.rss" /><meta name="forums" content="https://repost.aws/tags/TAQeKlaPaNRQ2tWB6P7KrMag" /><meta name="feedback" content="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" /><meta name="feedback-yes" content="feedbackyes.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" /><meta name="feedback-no" content="feedbackno.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html" /><meta name="keywords" content="Amazon Bedrock,bedrock" /><script type="application/ld+json">
+{
+    "@context" : "https://schema.org",
+    "@type" : "BreadcrumbList",
+    "itemListElement" : [
+      {
+        "@type" : "ListItem",
+        "position" : 1,
+        "name" : "AWS",
+        "item" : "https://aws.amazon.com"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 2,
+        "name" : "Amazon Bedrock",
+        "item" : "https://docs.aws.amazon.com/bedrock/index.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 3,
+        "name" : "User Guide",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 4,
+        "name" : "References/Advanced",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/references.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 5,
+        "name" : "Advanced inference topics",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/advanced-inference-topics.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 6,
+        "name" : "Inference request parameters and response fields for foundation models",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 7,
+        "name" : "Anthropic Claude models",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-claude.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 8,
+        "name" : "Anthropic Claude Messages API",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 9,
+        "name" : "Request and Response",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html"
+      }
+    ]
+}
+</script></head><body><div id="main"><div style="display: none"><a href="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#model-parameters-anthropic-claude-messages-request-response" target="_blank" rel="noopener noreferrer" title="Open PDF"></a></div><div id="breadcrumbs" class="breadcrumb"><a href="/index.html">Documentation</a><a href="/bedrock/index.html">Amazon Bedrock</a><a href="what-is-bedrock.html">User Guide</a></div><div id="page-toc-src"><a href="#model-parameters-anthropic-claude-effort-parameter">Effort parameter (beta)</a></div><div id="main-content" class="awsui-util-container"><div id="main-col-body"><awsdocs-language-banner data-service="$ctrl.pageService"></awsdocs-language-banner><h1 class="topictitle" id="model-parameters-anthropic-claude-messages-request-response">Request and Response</h1><div class="awsdocs-page-header-container"><awsdocs-page-header></awsdocs-page-header><awsdocs-filter-selector id="awsdocs-filter-selector"></awsdocs-filter-selector></div><p>The request body is passed in the <code class="code">body</code> field of a request to <a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModel.html">InvokeModel</a> or
+                <a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html">InvokeModelWithResponseStream</a>.</p><div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>Restrictions apply to the following operations: <code class="code">InvokeModel</code>, <code class="code">InvokeModelWithResponseStream</code>, <code class="code">Converse</code>, and <code class="code">ConverseStream</code>. See <a href="./inference-api-restrictions.html">API restrictions</a> for details.</p></div></div><div class="awsdocs-note awsdocs-warning"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Warning</h6></div><div class="awsdocs-note-text"><p>Claude Sonnet 4.5 and Claude Haiku 4.5 support specifying either the <code class="code">temperature</code> or <code class="code">top_p</code> parameter, but not both. This does not apply to any older models.</p></div></div><awsdocs-tabs><dl style="display: none">
+            <dt>Request</dt><dd tab-id="request">
+
+                    <p>Anthropic Claude has the following inference parameters for a messages
+                        inference call. </p>
+
+                    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="nohighlight"><span>{</span>
+    "anthropic_version": "bedrock-2023-05-31", 
+    "anthropic_beta": ["computer-use-2024-10-22"] 
+    "max_tokens": int,
+    "system": string | [<span>{</span>"type": "text", "text": string}],    
+    "messages": [
+        <span>{</span>
+            "role": string,
+            "content": [
+                <span>{</span> "type": "image", "source": <span>{</span> "type": "base64", "media_type": "image/jpeg", "data": "<code class="replaceable">content image bytes</code>" } },
+                <span>{</span> "type": "text", "text": "<code class="replaceable">content text</code>" }
+      ]
+        }
+    ],
+    "temperature": float,
+    "top_p": float,
+    "top_k": int,
+    "tools": [
+        <span>{</span>
+                "type": "custom",
+                "name": string,
+                "description": string,
+                "input_schema": json
+            
+        },
+        <span>{</span> 
+            "type": "computer_20241022",  
+            "name": "computer", 
+            "display_height_px": int,
+            "display_width_px": int,
+            "display_number": 0 int
+        },
+        <span>{</span> 
+            "type": "bash_20241022", 
+            "name": "bash"
+        },
+        <span>{</span> 
+            "type": "text_editor_20241022",
+            "name": "str_replace_editor"
+        }
+        
+    ],
+    "tool_choice": <span>{</span>
+        "type" :  string,
+        "name" : string,
+    },
+    
+
+ 
+    "stop_sequences": [string]
+}              
+</code></pre>
+
+                    <p>The following are required parameters.</p>
+                    <div class="itemizedlist">
+                         
+                         
+                         
+                    <ul class="itemizedlist"><li class="listitem">
+                            <p>
+                                <b>anthropic_version</b> –
+                                (Required) The anthropic version. The value must be
+                                    <code class="code">bedrock-2023-05-31</code>.</p>
+                        </li><li class="listitem">
+                            <p><b>max_tokens</b> – (Required) The
+                                maximum number of tokens to generate before stopping.</p>
+                            <p>Note that Anthropic Claude models might stop generating tokens
+                                before reaching the value of <code class="code">max_tokens</code>. Different
+                                Anthropic Claude models have different maximum values for this
+                                parameter. For more information, see <a href="https://docs.anthropic.com/claude/docs/models-overview#model-comparison" rel="noopener noreferrer" target="_blank"><span>Model comparison</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a>.</p>
+                        </li><li class="listitem">
+                            <p><b>messages</b> – (Required) The
+                                input messages.</p>
+                            <div class="itemizedlist">
+                                 
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p><b>role</b> – The role of
+                                        the conversation turn. Valid values are <code class="code">user</code>
+                                        and <code class="code">assistant</code>. </p>
+                                     <div class="table-container"><div class="table-contents"><table id="w660aac32c19b4c23c23c13b9b1b3b7b5b3b1b3"><thead>
+                                                       <tr>
+                                                           <th>Minimum</th>
+                                                           <th>Maximum</th>
+                                                       </tr>
+                                                   </thead>
+                                                       <tr>
+                                                           <td tabindex="-1">
+                                                               <p>0</p>
+                                                           </td>
+                                                           <td tabindex="-1">
+                                                               <p>2000</p>
+                                                           </td>
+                                                       </tr>
+                                                   </table></div></div>
+                                </li><li class="listitem">
+                                    <p><b>content</b> –
+                                        (required) The content of the conversation turn, as an array
+                                        of objects. Each object contains a <b>type</b> field, in which you can specify one of
+                                        the following values:</p>
+
+                                    <div class="itemizedlist">
+                                         
+                                         
+                                    <ul class="itemizedlist"><li class="listitem">
+                                            <p><code class="code">text</code> – If you specify this
+                                                type, you must include a <b>text</b> field and specify the text prompt
+                                                as its value. If another object in the array is an
+                                                image, this text prompt applies to the
+                                                images.</p>
+                                        </li><li class="listitem">
+                                            <p><code class="code">image</code> – If you specify this
+                                                type, you must include a <b>source</b> field that maps to an object
+                                                with the following fields:</p>
+
+                                            <div class="itemizedlist">
+                                                 
+                                                 
+                                                 
+                                            <ul class="itemizedlist"><li class="listitem">
+                                                  <p><b>type</b>
+                                                  – (required) The encoding type for the
+                                                  image. You can specify <code class="code">base64</code>. </p>
+                                                </li><li class="listitem">
+                                                  <p><b>media_type</b>
+                                                  – (required) The type of the image. You can
+                                                  specify the following image formats. </p>
+                                                  <div class="itemizedlist">
+                                                   
+                                                   
+                                                   
+                                                   
+                                                  <ul class="itemizedlist"><li class="listitem">
+                                                  <p><code class="code">image/jpeg</code></p>
+                                                  </li><li class="listitem">
+                                                  <p><code class="code">image/png</code></p>
+                                                  </li><li class="listitem">
+                                                  <p><code class="code">image/webp</code>
+                                                  </p>
+                                                  </li><li class="listitem">
+                                                  <p><code class="code">image/gif</code></p>
+                                                  </li></ul></div>
+                                                </li><li class="listitem">
+                                                  <p><b>data</b>
+                                                  – (required) The base64 encoded image bytes
+                                                  for the image. The maximum image size is 3.75MB.
+                                                  The maximum height and width of an image is 8000
+                                                  pixels. </p>
+                                                </li></ul></div>
+                                        </li></ul></div>
+                                </li></ul></div>
+                        </li></ul></div>
+
+                    <p>The following are optional parameters.</p>
+                    <div class="itemizedlist">
+                         
+                         
+                         
+                         
+
+                         
+                         
+                         
+                         
+                    <ul class="itemizedlist"><li class="listitem">
+                            <p>
+                                <b>system</b> – (Optional) The
+                                system prompt for the request. You can provide the system prompt as a string or as an array of content blocks (for example, <code class="code">[<span>{</span>"type": "text", "text": "your prompt"}]</code>).</p>
+
+                            <p>A system prompt is a way of providing context and instructions to
+                                Anthropic Claude, such as specifying a particular goal or role.
+                                For more information, see <a href="https://docs.anthropic.com/en/docs/system-prompts" rel="noopener noreferrer" target="_blank"><span>System
+                                    prompts</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a> in the Anthropic documentation. </p>
+
+                            <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>You can use system prompts with Anthropic Claude version
+                                    2.1 or higher.</p></div></div>
+                        </li><li class="listitem">
+                            <p><b>anthropic_beta</b> – (Optional) The anthropic beta parameter is a list of strings of beta headers used to indicate opt-in to a particular set of beta features.</p> 
+                            
+                            <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>The 1 million token context length variant of Claude Sonnet 4 is available to you in select AWS Regions as a "Beta Service" as defined in the AWS Service Terms. It is subject to your Agreement with AWS and the AWS Service Terms, and the applicable model EULA. Please see the <a href="https://aws.amazon.com/bedrock/pricing/" rel="noopener noreferrer" target="_blank"><span>Amazon Bedrock Pricing</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a> page for more information about the pricing for longer context requests. For requests exceeding 200K input tokens, the long context rate applies to the entire request, not just the tokens above the threshold. Separate service quotas apply (for more information, see <b>Service Quotas</b> in the AWS Management Console).</p></div></div>
+                            
+                            <p>Available beta headers include the following:</p>
+                            <div class="table-container"><div class="table-contents"><table id="w660aac32c19b4c23c23c13b9b1b3c11b3b7"><thead>
+                                    <tr>
+                                        <th><p>Beta feature</p></th>
+                                        <th><p>Beta header</p></th>
+                                        <th><p>Notes</p></th>
+                                    </tr>
+                                </thead>
+                                    <tr>
+                                        <td tabindex="-1"><p>Computer use</p></td>
+                                        <td tabindex="-1"><p><code class="code">computer-use-2025-01-24</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude 3.7 Sonnet.</p></td>
+                                    </tr>
+                                    <tr>
+                                        <td tabindex="-1"><p>Tool use</p></td>
+                                        <td tabindex="-1"><p><code class="code">token-efficient-tools-2025-02-19</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude 3.7 Sonnet and Claude 4+.</p></td>
+                                    </tr>
+                                    <tr>
+                                        <td tabindex="-1"><p>Interleaved thinking</p></td>
+                                        <td tabindex="-1"><p><code class="code">Interleaved-thinking-2025-05-14</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude 4+ models.</p></td>
+                                    </tr>
+                                    <tr>
+                                        <td tabindex="-1"><p>Enables output tokens up to 128K</p></td>
+                                        <td tabindex="-1"><p><code class="code">output-128k-2025-02-19</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude 3.7 Sonnet.</p></td>
+                                    </tr>
+                                    <tr>
+                                        <td tabindex="-1"><p>Developer mode for raw thinking on Claude 4+ models</p></td>
+                                        <td tabindex="-1"><p><code class="code">dev-full-thinking-2025-05-14</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude 4+ models only. Contact your account team to access this beta.</p></td>
+                                    </tr>
+                                    <tr>
+                                        <td tabindex="-1"><p>1 million tokens</p></td>
+                                        <td tabindex="-1"><p><code class="code">context-1m-2025-08-07</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude Sonnet 4, Claude Sonnet 4.6, and Claude Opus 4.6.</p></td>
+                                    </tr>
+                                    <tr>
+                                        <td tabindex="-1"><p>Context management</p></td>
+                                        <td tabindex="-1"><p><code class="code">context-management-2025-06-27</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude Sonnet 4.5 and Claude Haiku 4.5</p></td>
+                                    </tr>
+                                    <tr>
+                                        <td tabindex="-1"><p>Effort</p></td>
+                                        <td tabindex="-1"><p><code class="code">effort-2025-11-24</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude Opus 4.5</p></td>
+                                    </tr>
+                                    <tr>
+                                        <td tabindex="-1"><p>Tool search tool</p></td>
+                                        <td tabindex="-1"><p><code class="code">tool-search-tool-2025-10-19</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude Opus 4.5</p></td>
+                                    </tr>
+                                    <tr>
+                                        <td tabindex="-1"><p>Tool use examples</p></td>
+                                        <td tabindex="-1"><p><code class="code">tool-examples-2025-10-29</code></p></td>
+                                        <td tabindex="-1"><p>Compatible with Claude Opus 4.5</p></td>
+                                    </tr>
+                                </table></div></div>
+                                    
+                        </li><li class="listitem">
+                            <p>
+                                <b>stop_sequences</b> – (Optional)
+                                Custom text sequences that cause the model to stop generating.
+                                Anthropic Claude models normally stop when they have naturally
+                                completed their turn, in this case the value of the
+                                    <code class="code">stop_reason</code> response field is
+                                <code class="code">end_turn</code>. If you want the model to stop generating when
+                                it encounters custom strings of text, you can use the
+                                    <code class="code">stop_sequences</code> parameter. If the model encounters
+                                one of the custom text strings, the value of the
+                                    <code class="code">stop_reason</code> response field is
+                                    <code class="code">stop_sequence</code> and the value of
+                                    <code class="code">stop_sequence</code> contains the matched stop
+                                sequence.</p>
+                            <p>The maximum number of entries is 8191. </p>
+                        </li><li class="listitem">
+                            <p>
+                                <b>temperature</b> – (Optional) The
+                                amount of randomness injected into the response.</p>
+                            
+                            <div class="table-container"><div class="table-contents"><table id="w660aac32c19b4c23c23c13b9b1b3c11b7b3"><thead>
+                                        <tr>
+                                            <th>Default</th>
+                                            <th>Minimum</th>
+                                            <th>Maximum</th>
+
+                                        </tr>
+                                    </thead>
+                                        <tr>
+                                            <td tabindex="-1">
+                                                <p>1</p>
+                                            </td>
+                                            <td tabindex="-1">
+                                                <p>0</p>
+                                            </td>
+                                            <td tabindex="-1">
+                                                <p>1</p>
+                                            </td>
+                                        </tr>
+                                    </table></div></div>
+                        </li><li class="listitem">
+                            <p>
+                                <b>top_p</b> – (Optional) Use
+                                nucleus sampling.</p>
+
+                            <p>In nucleus sampling, Anthropic Claude computes the cumulative
+                                distribution over all the options for each subsequent token in
+                                decreasing probability order. It cuts off the distribution after
+                                it reaches the probability specified by <code class="code">top_p</code>. When
+                                adjusting sampling parameters, modify either
+                                    <code class="code">temperature</code> or <code class="code">top_p</code>. Do not modify
+                                both at the same time.</p>
+                            <div class="table-container"><div class="table-contents"><table id="w660aac32c19b4c23c23c13b9b1b3c11b9b5"><thead>
+                                        <tr>
+                                            <th>Default</th>
+                                            <th>Minimum</th>
+                                            <th>Maximum</th>
+
+                                        </tr>
+                                    </thead>
+                                        <tr>
+                                            <td tabindex="-1">
+                                                <p>0.999</p>
+                                            </td>
+                                            <td tabindex="-1">
+                                                <p>0</p>
+                                            </td>
+                                            <td tabindex="-1">
+                                                <p>1</p>
+                                            </td>
+                                        </tr>
+                                    </table></div></div>
+                        </li><li class="listitem">
+                            <p>
+                                <b>top_k</b> – (Optional) Only
+                                sample from the top K options for each subsequent token.</p>
+
+                            <p>Use <code class="code">top_k</code> to remove long tail low probability
+                                responses.</p>
+                            <div class="table-container"><div class="table-contents"><table id="w660aac32c19b4c23c23c13b9b1b3c11c11b5"><thead>
+                                        <tr>
+                                            <th>Default</th>
+                                            <th>Minimum</th>
+                                            <th>Maximum</th>
+
+                                        </tr>
+                                    </thead>
+                                        <tr>
+                                            <td tabindex="-1">
+                                                <p>Disabled by default</p>
+                                            </td>
+                                            <td tabindex="-1">
+                                                <p>0</p>
+                                            </td>
+                                            <td tabindex="-1">
+                                                <p>500</p>
+                                            </td>
+
+                                        </tr>
+
+                                    </table></div></div>
+                        </li><li class="listitem">
+                            <p>
+                                <b>tools</b> – (Optional)
+                                Definitions of tools that the model may use.</p>
+                            <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>Requires an Anthropic Claude 3 model.</p></div></div>
+                            <p>If you include <code class="code">tools</code> in your request, the model may
+                                return <code class="code">tool_use</code> content blocks that represent the
+                                model's use of those tools. You can then run those tools using the
+                                tool input generated by the model and then optionally return results
+                                back to the model using <code class="code">tool_result</code> content
+                                blocks.</p>
+
+                            <p>You can pass the following tool types:</p>
+                             
+                                <h6>Custom</h6>
+
+                                <p>Definition for a custom tool.</p>
+                             
+                            
+                            <div class="itemizedlist">
+                                 
+                                 
+                                 
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p>(optional) <b>type</b> –
+                                        The type of the tool. If defined, use the value
+                                            <code class="code">custom</code>.</p>
+                                </li><li class="listitem">
+                                    <p><b>name</b> – The name of
+                                        the tool.</p>
+                                </li><li class="listitem">
+                                    <p><b>description</b> –
+                                        (optional, but strongly recommended) The description of the
+                                        tool.</p>
+                                </li><li class="listitem">
+                                    <p><b>input_schema</b> – The
+                                        JSON schema for the tool.</p>
+                                </li></ul></div>
+                            
+                             
+                                <h6>Computer</h6>
+
+                                <p>Definition for the computer tool that you use with the
+                                    computer use API.</p>
+                             
+                            
+                            <div class="itemizedlist">
+                                 
+
+                                 
+                                 
+
+                                 
+
+                                 
+
+
+                                
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p>
+                                        <b>type</b> – The value must
+                                        be <code class="code">computer_20241022</code>.</p>
+                                </li><li class="listitem">
+                                    <p><b>name</b> – The value
+                                        must be <code class="code">computer</code>.</p>
+                                </li><li class="listitem">
+                                    <p>(Required) <b>display_height_px</b> – The height of the
+                                        display being controlled by the model, in pixels..</p>
+                                    <div class="table-container"><div class="table-contents"><table id="w660aac32c19b4c23c23c13b9b1b3c11c13c15b5b3"><thead>
+                                                <tr>
+                                                  <th>Default</th>
+                                                  <th>Minimum</th>
+                                                  <th>Maximum</th>
+
+                                                </tr>
+                                            </thead>
+                                                <tr>
+                                                  <td tabindex="-1">
+                                                  <p>None</p>
+                                                  </td>
+                                                  <td tabindex="-1">
+                                                  <p>1</p>
+                                                  </td>
+                                                  <td tabindex="-1">
+                                                  <p>No maximum</p>
+                                                  </td>
+                                                </tr>
+                                            </table></div></div>
+                                </li><li class="listitem">
+                                    <p>(Required) <b>display_width_px</b> – The width of the
+                                        display being controlled by the model, in pixels.</p>
+                                    <div class="table-container"><div class="table-contents"><table id="w660aac32c19b4c23c23c13b9b1b3c11c13c15b7b3"><thead>
+                                                <tr>
+                                                  <th>Default</th>
+                                                  <th>Minimum</th>
+                                                  <th>Maximum</th>
+
+                                                </tr>
+                                            </thead>
+                                                <tr>
+                                                  <td tabindex="-1">
+                                                  <p>None</p>
+                                                  </td>
+                                                  <td tabindex="-1">
+                                                  <p>1</p>
+                                                  </td>
+                                                  <td tabindex="-1">
+                                                  <p>No maximum</p>
+                                                  </td>
+                                                </tr>
+                                            </table></div></div>
+                                </li><li class="listitem">
+                                    <p>(Optional) <b>display_number</b>
+                                        – The display number to control (only relevant for X11
+                                        environments). If specified, the tool will be provided a
+                                        display number in the tool definition.</p>
+                                    <div class="table-container"><div class="table-contents"><table id="w660aac32c19b4c23c23c13b9b1b3c11c13c15b9b3"><thead>
+                                                <tr>
+                                                  <th>Default</th>
+                                                  <th>Minimum</th>
+                                                  <th>Maximum</th>
+
+                                                </tr>
+                                            </thead>
+                                                <tr>
+                                                  <td tabindex="-1">
+                                                  <p>None</p>
+                                                  </td>
+                                                  <td tabindex="-1">
+                                                  <p>0</p>
+                                                  </td>
+                                                  <td tabindex="-1">
+                                                  <p>N</p>
+                                                  </td>
+                                                </tr>
+                                            </table></div></div>
+                                </li></ul></div>
+
+                             
+                                <h6>bash</h6>
+
+                                <p>Definition for the bash tool that you use with the computer
+                                    use API.</p>
+                             
+                            
+                            <div class="itemizedlist">
+                                 
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p>(optional) <b>type</b> –
+                                        The value must be <code class="code">bash_20241022</code>.</p>
+                                </li><li class="listitem">
+                                    <p><b>name</b> – The value
+                                        must be <code class="code">bash</code>. the tool.</p>
+                                </li></ul></div>
+
+                             
+                                <h6>text editor</h6>
+
+                                <p>Definition for the text editor tool that you use with the
+                                    computer use API.</p>
+                             
+                            
+                            <div class="itemizedlist">
+                                 
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p>(optional) <b>type</b> –
+                                        The value must be <code class="code">text_editor_20241022</code>.</p>
+                                </li><li class="listitem">
+                                    <p><b>name</b> – The value
+                                        must be <code class="code">str_replace_editor</code>. the tool.</p>
+                                </li></ul></div>
+                        </li><li class="listitem">
+                            <p>
+                                <b>tool_choice</b> – (Optional)
+                                Specifices how the model should use the provided tools. The model
+                                can use a specific tool, any available tool, or decide by
+                                itself.</p>
+                            <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>Requires an Anthropic Claude 3 model.</p></div></div>
+
+                            <div class="itemizedlist">
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p><b>type</b> – The type of
+                                        tool choice. Possible values are <code class="code">any</code> (use any
+                                        available tool), <code class="code">auto</code> (the model decides), and
+                                            <code class="code">tool</code> (use the specified tool).</p>
+                                </li></ul></div>
+
+                            <div class="itemizedlist">
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p><b>name</b> – (Optional)
+                                        The name of the tool to use. Required if you specify
+                                            <code class="code">tool</code> in the <code class="code">type</code> field.</p>
+                                </li></ul></div>
+                        </li></ul></div>
+                </dd>
+            <dt>Response</dt><dd tab-id="response">
+                    <p>The Anthropic Claude model returns the following fields for a messages
+                        inference call. </p>
+
+
+                    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class=""><span>{</span>
+    "id": string,
+    "model": string,
+    "type" : "message",
+    "role" : "assistant",
+    "content": [
+        <span>{</span>
+            "type": string,
+            "text": string,
+            "image" :json,
+            "id": string,
+            "name":string,
+            "input": json
+        }
+    ],
+    "stop_reason": string,
+    "stop_sequence": string,
+    "usage": <span>{</span>
+        "input_tokens": integer,
+        "output_tokens": integer
+    }
+    
+}</code></pre>
+
+                    <p>Example responses with new stop_reason values:</p>
+                    
+                    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">// Example with refusal
+<span>{</span>
+    "stop_reason": "refusal",
+    "stop_details": <span>{</span>
+        "type": "refusal",
+        "category": "cyber",
+        "explanation": "This request triggered restrictions on violative cyber content and was blocked under Anthropic's Usage Policy."
+    },
+    "content": [],
+    "usage": <span>{</span>
+        "input_tokens": 106,
+        "output_tokens": 1
+    }
+}
+
+// Example with tool_use
+<span>{</span>
+    "stop_reason": "tool_use",
+    "content": [
+        <span>{</span>
+            "type": "tool_use",
+            "id": "toolu_123",
+            "name": "calculator",
+            "input": <span>{</span>"expression": "2+2"}
+        }
+    ]
+}
+
+// Example with model_context_window_exceeded (Claude Sonnet 4.5)
+<span>{</span>
+    "stop_reason": "model_context_window_exceeded",
+    "content": [
+        <span>{</span>
+            "type": "text",
+            "text": "The response was truncated due to context window limits..."
+        }
+    ]
+}</code></pre>
+
+
+                    <div class="itemizedlist">
+                         
+                         
+                         
+                         
+                         
+                         
+                         
+                         
+                         
+                    <ul class="itemizedlist"><li class="listitem">
+                            <p><b>id</b> – The unique identifier
+                                for the response. The format and length of the ID might change over
+                                time.</p>
+                        </li><li class="listitem">
+                            <p><b>model</b> – The ID for the
+                                Anthropic Claude model that made the request.</p>
+                        </li><li class="listitem">
+                            <p><b>stop_reason</b> – The reason
+                                why Anthropic Claude stopped generating the response.</p>
+                            <div class="itemizedlist">
+                                 
+                                 
+                                 
+                                 
+                                 
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p><b>end_turn</b> – The
+                                        model reached a natural stopping point</p>
+                                </li><li class="listitem">
+                                    <p><b>max_tokens</b> – The
+                                        generated text exceeded the value of the
+                                            <code class="code">max_tokens</code> input field or exceeded the
+                                        maximum number of tokens that the model supports.' .</p>
+                                </li><li class="listitem">
+                                    <p><b>stop_sequence</b> – The
+                                        model generated one of the stop sequences that you specified
+                                        in the <code class="code">stop_sequences</code> input field. </p>
+                                </li><li class="listitem">
+                                    <p><b>refusal</b> – The model was blocked by a content classifier before completing its response. The response may contain partial content if the classifier fired mid-stream. See <code class="code">stop_details</code> for additional information about the restriction. This stop reason occurs at a materially higher rate on Claude Fable 5 due to its dual-use content classifiers.</p>
+                                </li><li class="listitem">
+                                    <p><b>tool_use</b> – Claude is calling a tool and expects you to execute it</p>
+                                </li><li class="listitem">
+                                    <p><b>model_context_window_exceeded</b> – the model stopped generation due to hitting the context window limit.</p>
+                                    <div class="itemizedlist">
+                                         
+                                    <ul class="itemizedlist"><li class="listitem">
+                                            <p>New with Claude Sonnet 4.5</p>
+                                        </li></ul></div>
+                                </li></ul></div>
+                        </li><li class="listitem">
+                            <p><b>stop_sequence</b> – The stop
+                                sequence that ended the generation.</p>
+                        </li><li class="listitem">
+                            <p><b>stop_details</b> (object | null) – Additional information about why the response stopped. Present when <code class="code">stop_reason</code> is <code class="code">"refusal"</code>. May be null even on a refusal.</p>
+                            <div class="itemizedlist">
+                                 
+                                 
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p><b>type</b> (string) – Always <code class="code">"refusal"</code> when present.</p>
+                                </li><li class="listitem">
+                                    <p><b>category</b> (string or null) – The content category that triggered the restriction (e.g., <code class="code">"cyber"</code>, <code class="code">"bio"</code>). Null when the refusal does not map to a named category.</p>
+                                </li><li class="listitem">
+                                    <p><b>explanation</b> (string or null) – Human-readable explanation of the restriction. Not guaranteed to be stable across requests — do not parse programmatically.</p>
+                                </li></ul></div>
+                            <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>Branch on <code class="code">stop_reason</code>, not on <code class="code">stop_details</code>. The <code class="code">stop_details</code> field is informational and can be null even when <code class="code">stop_reason</code> is <code class="code">"refusal"</code>. Refusals can also occur mid-stream: the classifier may fire after some content has already been streamed. In streaming mode, the refusal arrives as the final <code class="code">message_delta</code> event with <code class="code">stop_reason: "refusal"</code>; any content blocks streamed before the refusal are valid partial output.</p></div></div>
+                        </li><li class="listitem">
+                            <p><b>type</b> – The type of
+                                response. The value is always <code class="code">message</code>.</p>
+                        </li><li class="listitem">
+                            <p><b>role</b> – The conversational
+                                role of the generated message. The value is always
+                                    <code class="code">assistant</code>.</p>
+                        </li><li class="listitem">
+                            <p><b>content</b> – The content
+                                generated by the model. Returned as an array. There are three types
+                                of content, <em>text</em>, <em>tool_use</em>
+                                and <em>image</em>.</p>
+
+                            <div class="itemizedlist">
+                                 
+                                 
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p><em>text</em> – A text
+                                        response.</p>
+                                    <div class="itemizedlist">
+                                         
+                                         
+                                    <ul class="itemizedlist"><li class="listitem">
+                                            <p><b>type</b> – The
+                                                type of the content. This value is
+                                                <code class="code">text</code>. </p>
+                                        </li><li class="listitem">
+                                            <p><b>text</b> – If
+                                                the value of <code class="code">type</code> is text, contains the
+                                                text of the content. </p>
+                                        </li></ul></div>
+                                </li><li class="listitem">
+                                    <p><em>tool use</em> – A
+                                        request from the model to use a tool.</p>
+                                    <div class="itemizedlist">
+                                         
+                                         
+                                         
+                                         
+                                    <ul class="itemizedlist"><li class="listitem">
+                                            <p><b>type</b> – The
+                                                type of the content. This value is
+                                                  <code class="code">tool_use</code>.</p>
+                                        </li><li class="listitem">
+                                            <p><b>id</b> – The ID
+                                                for the tool that the model is requesting use
+                                                of.</p>
+                                        </li><li class="listitem">
+                                            <p><b>name</b> –
+                                                Contains the name of the requested tool. </p>
+                                        </li><li class="listitem">
+                                            <p><b>input</b> – The
+                                                input parameters to pass to the tool.</p>
+                                        </li></ul></div>
+                                </li><li class="listitem">
+                                    <p><em>Image</em> – A
+                                        request from the model to use a tool.</p>
+                                    <div class="itemizedlist">
+                                         
+                                         
+                                    <ul class="itemizedlist"><li class="listitem">
+                                            <p><b>type</b> – The
+                                                type of the content. This value is
+                                                  <code class="code">image</code>.</p>
+                                        </li><li class="listitem">
+                                            <p><b>source</b> –
+                                                Contains the image. For more information, see <a href="./model-parameters-anthropic-claude-messages.html#model-parameters-anthropic-claude-messages-multimodal-prompts">Multimodal prompts</a>.</p>
+                                        </li></ul></div>
+                                </li></ul></div>
+                        </li><li class="listitem">
+                            <p><b>usage</b> – Container for the
+                                number of tokens that you supplied in the request and the number
+                                tokens of that the model generated in the response.</p>
+                            <div class="itemizedlist">
+                                 
+                                 
+                                 
+                            <ul class="itemizedlist"><li class="listitem">
+                                    <p><b>input_tokens</b> – The
+                                        number of input tokens in the request.</p>
+                                </li><li class="listitem">
+                                    <p><b>output_tokens</b> – The
+                                        number tokens of that the model generated in the
+                                        response.</p>
+                                </li><li class="listitem">
+                                    <p><b>stop_sequence</b> – The
+                                        model generated one of the stop sequences that you specified
+                                        in the <code class="code">stop_sequences</code> input field. </p>
+                                </li></ul></div>
+                        </li></ul></div>
+                </dd>
+        </dl></awsdocs-tabs>
+            <h2 id="model-parameters-anthropic-claude-effort-parameter">Effort parameter (beta)</h2>
+            
+            <p>The <code class="code">effort</code> parameter is an alternative to thinking token budgets for Claude Opus 4.5. This parameter tells Claude how liberally it should spend tokens to produce the best result, adjusting token usage across thinking, tool calls, and user communication. It can be used with or without extended thinking mode.</p>
+            
+            <p>The effort parameter can be set to:</p>
+                
+            <div class="itemizedlist">
+                 
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p><code class="code">high</code> (default) – Claude spends as many tokens as needed for the best result</p>
+                </li><li class="listitem">
+                    <p><code class="code">medium</code> – Balanced token usage</p>
+                </li><li class="listitem">
+                    <p><code class="code">low</code> – Conservative token usage</p>
+                </li></ul></div>
+            
+            <p>To use this feature you must pass the beta header <code class="code">effort-2025-11-24</code>.</p>
+            
+            <p>Request example:</p>
+            
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+    "anthropic_version": "bedrock-2023-05-31",
+    "anthropic_beta": [
+        "effort-2025-11-24"
+    ],
+    "max_tokens": 4096,
+    "output_config": <span>{</span>
+        "effort": "medium"
+    },
+    "messages": [<span>{</span>
+        "role": "user",
+        "content": "Analyze this complex dataset and provide insights"
+    }]
+}</code></pre>
+            
+        <awsdocs-copyright class="copyright-print"></awsdocs-copyright><awsdocs-thumb-feedback right-edge="{{$ctrl.thumbFeedbackRightEdge}}"></awsdocs-thumb-feedback></div><noscript><div><div><div><div id="js_error_message"><p><img src="https://d1ge0kk1l5kms0.cloudfront.net/images/G/01/webservices/console/warning.png" alt="Warning" /> <strong>Javascript is disabled or is unavailable in your browser.</strong></p><p>To use the Amazon Web Services Documentation, Javascript must be enabled. Please refer to your browser's Help pages for instructions.</p></div></div></div></div></noscript><div id="main-col-footer" class="awsui-util-font-size-0"><div id="doc-conventions"><a target="_top" href="/general/latest/gr/docconventions.html">Document Conventions</a></div><div class="prev-next"><div id="previous" class="prev-link" accesskey="p" href="./claude-messages-thinking-differences.html">Differences in thinking across model versions</div><div id="next" class="next-link" accesskey="n" href="./api-inference-examples-claude-messages-code-examples.html">Code examples</div></div></div><awsdocs-page-utilities></awsdocs-page-utilities></div><div id="quick-feedback-yes" style="display: none;"><div class="title">Did this page help you? - Yes</div><div class="content"><p>Thanks for letting us know we're doing a good job!</p><p>If you've got a moment, please tell us what we did right so we can do more of it.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html"></awsui-button></p></div></div><div id="quick-feedback-no" style="display: none;"><div class="title">Did this page help you? - No</div><div class="content"><p>Thanks for letting us know this page needs work. We're sorry we let you down.</p><p>If you've got a moment, please tell us how we can make the documentation better.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html"></awsui-button></p></div></div></div></body></div></awsdocs-view><div class="page-loading-indicator" id="page-loading-indicator"><awsui-spinner size="large"></awsui-spinner></div></div><div id="tools-panel" dom-region="tools"><awsdocs-tools-panel id="awsdocs-tools-panel"></awsdocs-tools-panel></div></awsui-app-layout><awsdocs-cookie-banner class="doc-cookie-banner"></awsdocs-cookie-banner></div></body></html>

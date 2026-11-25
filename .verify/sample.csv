@@ -1,0 +1,3 @@
+﻿模型标识,状态,纯净度评分,测试结论,来源验真,验真置信度,Token 总消耗,输入 Token,输出 Token,缓存率,平均延迟,提示词注入,首 Token,有效 TTFT 均值,鹈鹕测试,Thinking,Signature 防伪,Tool Use,结论摘要
+claude-sonnet-5-5,完成,92,正品 AWS Bedrock,通过,高,180,130,50,15.4%,1234ms,无注入,600ms,900ms,卓越,-,400 拦截,-,正品 Bedrock <script>alert(1)</script>
+claude-haiku-5-5,未执行,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-

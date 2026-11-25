@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title>Extended thinking - Amazon Bedrock</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="assets_root" content="/assets" /><meta name="target_state" content="claude-messages-extended-thinking" /><meta name="default_state" content="claude-messages-extended-thinking" /><link rel="icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="shortcut icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-extended-thinking.html" /><link rel="alternate" type="text/markdown" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-extended-thinking.md" title="Markdown version" /><meta name="description" content="Learn how to use Anthropic Claude's extended thinking capabilities for complex reasoning tasks, with step-by-step thought processes and enhanced problem-solving abilities." /><meta name="deployment_region" content="IAD" /><meta name="product" content="Amazon Bedrock" /><meta name="guide" content="User Guide" /><meta name="abstract" content="User Guide for the Amazon Bedrock service." /><meta name="guide-locale" content="en_us" /><meta name="tocs" content="toc-contents.json" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-extended-thinking.html" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="id-id" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="id" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="de-de" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="de" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="en-us" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="en" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="es-es" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="es" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="fr-fr" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="fr" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="it-it" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="it" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="ja-jp" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="ja" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="ko-kr" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="ko" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="pt-br" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="pt" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_cn/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="zh-cn" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_tw/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="zh-tw" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-extended-thinking.html" hreflang="x-default" /><meta name="feedback-folder" content="2d8c2a09-1dac-41bf-9893-c0333d272b2c" /><meta name="feedback-item" content="Bedrock" /><meta name="this_doc_product" content="Amazon Bedrock" /><meta name="this_doc_guide" content="User Guide" /><head xmlns="http://www.w3.org/1999/xhtml"> <script defer="" src="/assets/r/awsdocs-doc-page.2.0.0.js"></script><link href="/assets/r/awsdocs-doc-page.2.0.0.css" rel="stylesheet"/></head>
+<script defer="" id="awsc-panorama-bundle" type="text/javascript" src="https://prod.pa.cdn.uis.awsstatic.com/panorama-nav-init.js" data-config="{'appEntity':'aws-documentation','region':'us-east-1','service':'bedrock'}"></script><meta id="panorama-serviceSubSection" value="User Guide" /><meta id="panorama-serviceConsolePage" value="Extended thinking" /></head><body class="awsdocs awsui"><div class="awsdocs-container"><p><a href="claude-messages-extended-thinking.md">View a markdown version of this page</a></p><awsdocs-header></awsdocs-header><awsui-app-layout id="app-layout" class="awsui-util-no-gutters" ng-controller="ContentController as $ctrl" header-selector="awsdocs-header" navigation-hide="false" navigation-width="$ctrl.navWidth" navigation-open="$ctrl.navOpen" navigation-change="$ctrl.onNavChange($event)" tools-hide="$ctrl.hideTools" tools-width="$ctrl.toolsWidth" tools-open="$ctrl.toolsOpen" tools-change="$ctrl.onToolsChange($event)"><div id="guide-toc" dom-region="navigation"><awsdocs-toc></awsdocs-toc></div><div id="main-column" dom-region="content" tabindex="-1"><awsdocs-view class="awsdocs-view"><div id="awsdocs-content"><head><title>Extended thinking - Amazon Bedrock</title><meta name="pdf" content="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#claude-messages-extended-thinking" /><meta name="rss" content="bedrock-ug.rss" /><meta name="forums" content="https://repost.aws/tags/TAQeKlaPaNRQ2tWB6P7KrMag" /><meta name="feedback" content="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-extended-thinking.html" /><meta name="feedback-yes" content="feedbackyes.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-extended-thinking.html" /><meta name="feedback-no" content="feedbackno.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-extended-thinking.html" /><meta name="keywords" content="Amazon Bedrock,bedrock,model inference,foundation models,prompts,text generation,embeddings,Anthropic,Messages API,Claude,extended thinking,reasoning" /><script type="application/ld+json">
+{
+    "@context" : "https://schema.org",
+    "@type" : "BreadcrumbList",
+    "itemListElement" : [
+      {
+        "@type" : "ListItem",
+        "position" : 1,
+        "name" : "AWS",
+        "item" : "https://aws.amazon.com"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 2,
+        "name" : "Amazon Bedrock",
+        "item" : "https://docs.aws.amazon.com/bedrock/index.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 3,
+        "name" : "User Guide",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 4,
+        "name" : "Build",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/build.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 5,
+        "name" : "Making inference requests",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 6,
+        "name" : "Inference using Anthropic Messages API",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-messages-api.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 7,
+        "name" : "Extended thinking",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-messages-api.html"
+      }
+    ]
+}
+</script></head><body><div id="main"><div style="display: none"><a href="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#claude-messages-extended-thinking" target="_blank" rel="noopener noreferrer" title="Open PDF"></a></div><div id="breadcrumbs" class="breadcrumb"><a href="/index.html">Documentation</a><a href="/bedrock/index.html">Amazon Bedrock</a><a href="what-is-bedrock.html">User Guide</a></div><div id="page-toc-src"><a href="#claude-messages-extended-thinking-bps">Best practices</a><a href="#claude-messages-how-extended-thinking-works">How extended thinking works</a><a href="#claude-messages-use-extended-thinking">How to use extended thinking</a><a href="#claude-messages-extended-thinking-tool-use">Extended thinking with tool use</a><a href="#claude-messages-thinking-block-clearing">Thinking block clearing (beta)</a><a href="#claude-messages-extended-thinking-prompt-caching">Extended thinking with prompt caching</a><a href="#claude-messages-extended-thinking-caching-behavior">Understanding thinking block caching behavior</a><a href="#claude-messages-extended-thinking-max-tokens">Max tokens and context window size with extended thinking</a><a href="#claude-messages-extended-thinking-cost">Extended thinking token cost considerations</a></div><div id="main-content" class="awsui-util-container"><div id="main-col-body"><awsdocs-language-banner data-service="$ctrl.pageService"></awsdocs-language-banner><h1 class="topictitle" id="claude-messages-extended-thinking">Extended thinking</h1><div class="awsdocs-page-header-container"><awsdocs-page-header></awsdocs-page-header><awsdocs-filter-selector id="awsdocs-filter-selector"></awsdocs-filter-selector></div><div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>See also</h6></div><div class="awsdocs-note-text"><div class="itemizedlist">
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p><a href="./claude-messages-thinking-encryption.html">Thinking encryption</a> –
+                        encrypted-thinking and redaction behavior specific to Claude 3.7 Sonnet.</p>
+                </li><li class="listitem">
+                    <p><a href="./claude-messages-thinking-differences.html">Differences in thinking across model versions</a> –
+                        differences in how Claude 3.7 Sonnet and Claude 4 models return
+                        thinking output.</p>
+                </li></ul></div></div></div><p>Extended thinking gives Claude enhanced reasoning capabilities for complex tasks,
+            while providing varying levels of transparency into its step-by-step thought process
+            before it delivers its final answer. Whenever you enable Claude's thinking mode, you
+            will need to set a budget for the maximum number of tokens that Claude can use for its
+            internal reasoning process.</p><p>The supported models are as follows:</p><div class="table-container"><div class="table-contents"><table id="w660aac15c14c35c15b9"><thead>
+                <tr>
+                    <th>Model</th>
+                    <th>Model ID</th>
+                </tr>
+            </thead>
+                <tr>
+                    <td tabindex="-1"><p>Claude Opus 4.5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-opus-4-5-20251101-v1:0</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Opus 4</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-opus-4-20250514-v1:0</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Sonnet 4</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-sonnet-4-20250514-v1:0</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Sonnet 4.5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-sonnet-4-5-20250929-v1:0</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Sonnet 4.6</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-sonnet-4-6</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Opus 4.6</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-opus-4-6-v1</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Haiku 4.5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-haiku-4-5-20251001-v1:0</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude 3.7 Sonnet</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-3-7-sonnet-20250219-v1:0</code></p></td>
+                </tr>
+            </table></div></div><div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>Claude Fable 5.1, Claude Mythos 5.1, Claude Mythos 5, and Claude Fable 5 do not support extended thinking. Requests with <code class="code">thinking.type: "enabled"</code> or <code class="code">thinking.type: "disabled"</code> will return a 400 error. These models use adaptive thinking exclusively. See <a href="./claude-messages-adaptive-thinking.html">Adaptive thinking</a> for details.</p><p><b>Migration from extended thinking:</b></p><div class="itemizedlist">
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem"><p>Replace <code class="code"><span>{</span>"type": "enabled", "budget_tokens": N}</code> with <code class="code"><span>{</span>"type": "adaptive"}</code> and use <code class="code">output_config.effort</code> to control thinking depth.</p></li><li class="listitem"><p>Remove <code class="code"><span>{</span>"type": "disabled"}</code> — omitting the thinking parameter entirely gives you adaptive thinking by default.</p></li></ul></div></div></div><div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>API behavior differs between Claude 3.7 and Claude 4 models. For more
+                information, see <a href="./claude-messages-thinking-differences.html">Differences in thinking across model versions</a>.</p></div></div><div class="highlights" id="inline-topiclist"><h6>Topics</h6><ul><li><p><a href="#claude-messages-extended-thinking-bps">Best practices and considerations for extended thinking</a></p></li><li><p><a href="#claude-messages-how-extended-thinking-works">How extended thinking works</a></p></li><li><p><a href="#claude-messages-use-extended-thinking">How to use extended thinking</a></p></li><li><p><a href="#claude-messages-extended-thinking-tool-use">Extended thinking with tool use</a></p></li><li><p><a href="#claude-messages-thinking-block-clearing">Thinking block clearing (beta)</a></p></li><li><p><a href="#claude-messages-extended-thinking-prompt-caching">Extended thinking with prompt caching</a></p></li><li><p><a href="#claude-messages-extended-thinking-caching-behavior">Understanding thinking block caching behavior</a></p></li><li><p><a href="#claude-messages-extended-thinking-max-tokens">Max tokens and context window size with extended thinking</a></p></li><li><p><a href="#claude-messages-extended-thinking-cost">Extended thinking token cost considerations</a></p></li></ul></div>
+            <h2 id="claude-messages-extended-thinking-bps">Best practices and considerations for extended thinking</h2>
+
+            <p>Usage guidelines</p>
+            <div class="itemizedlist">
+                 
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p><b>Task selection</b>: Use extended thinking for
+                        particularly complex tasks that benefit from step-by-step reasoning like
+                        math, coding, and analysis.</p>
+                </li><li class="listitem">
+                    <p><b>Context handling</b>: You do not need to
+                        remove previous thinking blocks yourself. The Anthropic API automatically
+                        ignores thinking blocks from previous turns and they are not included when
+                        calculating context usage.</p>
+                </li><li class="listitem">
+                    <p><b>Prompt engineering</b>: Review Anthropic's
+                        <a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/extended-thinking-tips" rel="noopener noreferrer" target="_blank"><span>extended thinking prompting tips</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a> if you want to maximize Claude's thinking
+                        capabilities.</p>
+                </li></ul></div>
+
+            <p>Performance considerations</p>
+            <div class="itemizedlist">
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p><b>Response times</b>: Be prepared for
+                        potentially longer response times due to the additional processing required
+                        for the reasoning process. Factor in that generating thinking blocks might
+                        increase the overall response time.</p>
+                </li><li class="listitem">
+                    <p><b>Streaming requirements</b>: Streaming is
+                        required when <code class="code">max_tokens</code> is greater than 21,333. When
+                        streaming, be prepared to handle both <code class="code">thinking</code> and
+                            <code class="code">text</code> content blocks as they arrive.</p>
+                </li></ul></div>
+
+            <p>Feature compatibility</p>
+            <div class="itemizedlist">
+                 
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p>Thinking isn't compatible with <code class="code">temperature</code>,
+                        <code class="code">top_p</code>, or <code class="code">top_k</code> modifications or <a href="https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use#forcing-tool-use" rel="noopener noreferrer" target="_blank"><span>forced tool
+                        use</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a>.</p>
+                </li><li class="listitem">
+                    <p>You cannot pre-fill responses when thinking is enabled.</p>
+                </li><li class="listitem">
+                    <p>Changes to the thinking budget invalidate cached prompt prefixes that
+                        include messages. However, cached system prompts and tool definitions will
+                        continue to work when thinking parameters change.</p>
+                </li></ul></div>
+
+            <p>Working with thinking budgets</p>
+            <div class="itemizedlist">
+                 
+                 
+                 
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p><b>Budget optimizations</b>: The minimum budget is 1,024 tokens. Anthropic suggests starting at the minimum and increasing the thinking budget incrementally to find the optimal range for your use case. Larger token counts might allow for more comprehensive and nuanced reasoning, but there can also be diminishing returns depending on the task. The thinking budget is a target rather than a strict limit - actual token usage may vary based on the task.</p>
+                </li><li class="listitem">
+                    <p><b>Minimum and optimal settings</b>: The minimum
+                        budget is 1,024 tokens. We suggest starting at the minimum and increasing
+                        the thinking budget incrementally to find the optimal range for Claude to
+                        perform well for your use case. Higher token counts might allow you to
+                        achieve more comprehensive and nuanced reasoning, but there might also be
+                        diminishing returns depending on the task. The thinking budget is a target
+                        rather than a strict limit - actual token usage can vary based on the
+                        task.</p>
+                </li><li class="listitem">
+                    <p><b>Experimentation</b>: The model might perform
+                        differently at different max thinking budget settings. Increasing the max
+                        thinking budget can make the model think better or harder, at the tradeoff
+                        of increased latency. For critical tasks, consider testing different budget
+                        settings to find the optimal balance between quality and performance.</p>
+                </li><li class="listitem">
+                    <p><b>Large budgets</b>: For thinking budgets above
+                        32K, we recommend using batch processing to avoid networking issues.
+                        Requests pushing the model to think above 32K tokens causes long running
+                        requests that might result in system timeouts and open connection limits.
+                        Please note that <code class="code">max_tokens</code> limits vary among Claude
+                        models. For more information, see <a href="#claude-messages-extended-thinking-max-tokens">Max tokens and context window size with extended thinking</a>.</p>
+                </li><li class="listitem">
+                    <p><b>Token usage tracking</b>: Monitor thinking
+                        token usage to optimize costs and performance.</p>
+                </li></ul></div>
+         
+            <h2 id="claude-messages-how-extended-thinking-works">How extended thinking works</h2>
+
+            <p>When extended thinking is turned on, Claude creates <code class="code">thinking</code> content blocks
+                where it outputs its internal reasoning. Claude incorporates insights from this
+                reasoning before crafting a final response. The API response will include <code class="code">thinking</code>
+                content blocks, followed by <code class="code">text</code> content blocks.</p>
+            <p>Here's an example of the default response format:</p>
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (JSON)--><code class="JSON "><span>{</span>
+  "content": [
+    <span>{</span>
+      "type": "thinking",
+      "thinking": "Let me analyze this step by step...",
+      "signature": "WaUjzkypQ2mUEVM36O2TxuC06KN8xyfbJwyem2dw3URve/op91XWHOEBLLqIOMfFG/UvLEczmEsUjavL...."
+    },
+    <span>{</span>
+      "type": "text", 
+      "text": "Based on my analysis..."
+    }
+  ]
+}</code></pre>
+            <p>For more information about the response format of extended thinking, see 
+                Anthropic's Messages API <a href="./model-parameters-anthropic-claude-messages-request-response.html">Request and Response</a>.</p>
+
+         
+            <h2 id="claude-messages-use-extended-thinking">How to use extended thinking</h2>
+
+            <p>To turn on extended thinking, add a <code class="code">thinking</code> object, with the
+                    <code class="code">thinking</code> parameter set to enabled and the
+                    <code class="code">budget_tokens</code> set to a specified token budget for extended
+                thinking.</p>
+
+            <p>The <code class="code">budget_tokens</code> parameter determines the maximum number of tokens
+                Claude is allowed to use for its internal reasoning process. In Claude 4 models, this limit applies to full thinking tokens, and not to the summarized output. Larger budgets can
+                improve response quality by enabling more thorough analysis for complex problems,
+                although Claude might not use the entire budget allocated, especially at ranges
+                above 32K.</p>
+            
+            <p>The value of <code class="code">budget_tokens</code> must be set to a value less than <code class="code">max_tokens</code>. However, when using <a href="#claude-messages-extended-thinking-tool-use-interleaved">Interleaved thinking (beta)</a> with tools, you can exceed this limit because the token limit becomes your entire context window (200K tokens).</p>
+            
+             
+                <h3 id="claude-messages-use-extended-thinking-summarized">Summarized thinking</h3>
+            
+                <p>With extended thinking enabled, the Messages API for Claude 4 models returns a
+                    summary of Claude's full thinking process. Summarized thinking provides the full intelligence benefits of extended thinking, while preventing misuse.</p>
+            
+            <p>Here are some important considerations for summarized thinking:</p>
+            <div class="itemizedlist">
+                 
+                 
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p>You're charged for the full thinking tokens generated by the original
+                        request, not the summary tokens.</p>
+                </li><li class="listitem">
+                    <p>The billed output token count will not match the count of tokens you see
+                        in the response.</p>
+                </li><li class="listitem">
+                    <p>The prompt provided to the summarizer model is subject to change.</p>
+                </li><li class="listitem">
+                    <p>The first few lines of thinking output are more verbose, providing detailed reasoning that's particularly helpful for prompt engineering purposes.</p>
+                </li></ul></div>
+            
+            <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>Claude 3.7 Sonnet still returns the full thinking output.</p></div></div>
+             
+             
+                <h3 id="claude-messages-use-extended-thinking-streaming">Streaming thinking</h3>
+
+                <p>You can stream extended thinking responses using server-sent events (SSE).
+                    When streaming is enabled for extended thinking, you receive thinking content
+                    through <code class="code">thinking_delta</code> events. Streamed events are not guaranteed to
+                    return at a constant rate. There can be delays between streaming events. For
+                    more documentation on streaming through the Messages API, see <a href="https://docs.anthropic.com/en/docs/build-with-claude/streaming" rel="noopener noreferrer" target="_blank"><span>Streaming messages</span><awsui-icon class="awsdocs-link-icon" name="external"></awsui-icon></a>.</p>
+                
+            <p>Here's how to handle streaming with thinking using <b>InvokeModelWithResponseStream</b>:</p>
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (JSON)--><code class="JSON "><span>{</span>
+    "anthropic_version": "bedrock-2023-05-31",
+    "max_tokens": 10000,
+    "thinking": <span>{</span>
+        "type": "enabled",
+        "budget_tokens": 4000
+    },
+    "messages": [
+        <span>{</span>
+            "role": "user",
+            "content": "What is 27 * 453?"
+        }
+    ]
+}</code></pre>
+            <p>Response:</p>
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (JSON)--><code class="JSON ">event: message_start
+data: <span>{</span>"type": "message_start", "message": <span>{</span>"id": "msg_01...", "type": "message", "role": "assistant", "content": [], "model": "claude-3-7-sonnet-20250219", "stop_reason": null, "stop_sequence": null}}
+
+event: content_block_start
+data: <span>{</span>"type": "content_block_start", "index": 0, "content_block": <span>{</span>"type": "thinking", "thinking": ""}}
+
+event: content_block_delta
+data: <span>{</span>"type": "content_block_delta", "index": 0, "delta": <span>{</span>"type": "thinking_delta", "thinking": "Let me solve this step by step:\n\n1. First break down 27 * 453"}}
+
+event: content_block_delta
+data: <span>{</span>"type": "content_block_delta", "index": 0, "delta": <span>{</span>"type": "thinking_delta", "thinking": "\n2. 453 = 400 + 50 + 3"}}
+
+// Additional thinking deltas...
+
+event: content_block_delta
+data: <span>{</span>"type": "content_block_delta", "index": 0, "delta": <span>{</span>"type": "signature_delta", "signature": "EqQBCgIYAhIM1gbcDa9GJwZA2b3hGgxBdjrkzLoky3dl1pkiMOYds..."}}
+
+event: content_block_stop
+data: <span>{</span>"type": "content_block_stop", "index": 0}
+
+event: content_block_start
+data: <span>{</span>"type": "content_block_start", "index": 1, "content_block": <span>{</span>"type": "text", "text": ""}}
+
+event: content_block_delta
+data: <span>{</span>"type": "content_block_delta", "index": 1, "delta": <span>{</span>"type": "text_delta", "text": "27 * 453 = 12,231"}}
+
+// Additional text deltas...
+
+event: content_block_stop
+data: <span>{</span>"type": "content_block_stop", "index": 1}
+
+event: message_delta
+data: <span>{</span>"type": "message_delta", "delta": <span>{</span>"stop_reason": "end_turn", "stop_sequence": null}}
+
+event: message_stop
+data: <span>{</span>"type": "message_stop"}</code></pre>
+
+            <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>About streaming behavior with thinking</h6></div><div class="awsdocs-note-text"><p>When using streaming with thinking enabled, you might notice that text
+                    sometimes arrives in larger chunks alternating with smaller, token-by-token
+                    delivery. This is expected behavior, especially for thinking content. The
+                    streaming system needs to process content in batches for optimal performance,
+                    which can result in this delivery pattern.</p></div></div>
+             
+         
+            <h2 id="claude-messages-extended-thinking-tool-use">Extended thinking with tool use</h2>
+
+            <p>Extended thinking can be used alongside <a href="./model-parameters-anthropic-claude-messages-tool-use.html">Anthropic Claude tool use</a> allowing Claude to reason
+                through tool selection and results processing. When using extended thinking with
+                tool use, be aware of the following limitations:</p>
+            <div class="itemizedlist">
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p><b>Tool choice limitation</b>: Tool use with
+                        thinking only supports <code class="code">tool_choice: auto</code> (default) or <code class="code">tool_choice: none</code>. It does not support
+                        forced tool use (<code class="code">any</code> or specifying a specific tool).</p>
+                </li><li class="listitem">
+                    <p><b>Preserving thinking blocks</b>: During tool
+                        use, you must pass thinking blocks back to the API for the last assistant
+                        message. Include the complete unmodified block back to the API to maintain
+                        reasoning continuity.</p>
+                </li></ul></div>
+
+            <p>Here is how context window management works with tools:</p>
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (JSON)--><code class="JSON "><span>{</span>
+    "anthropic_version": "bedrock-2023-05-31",
+    "max_tokens": 10000,
+    "thinking": <span>{</span>
+        "type": "enabled",
+        "budget_tokens": 4000
+    },
+  "tools": [
+  <span>{</span>
+    "name": "get_weather",
+    "description": "Get current weather for a location",
+    "input_schema": <span>{</span>
+      "type": "object",
+      "properties": <span>{</span>
+        "location": <span>{</span>
+          "type": "string"
+        }
+      },
+      "required": [
+        "location"
+      ]
+    }
+  }
+],
+    "messages": [
+        <span>{</span>
+            "role": "user",
+            "content": "What's the weather in Paris?"
+        }
+    ]
+}</code></pre>
+            <p>The first response is the following:</p>
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (JSON)--><code class="JSON "><span>{</span>
+    "content": [
+        <span>{</span>
+            "type": "thinking",
+            "thinking": "The user wants to know the current weather in Paris. I have access to a function `get_weather`...",
+            "signature": "BDaL4VrbR2Oj0hO4XpJxT28J5TILnCrrUXoKiiNBZW9P+nr8XSj1zuZzAl4egiCCpQNvfyUuFFJP5CncdYZEQPPmLxYsNrcs...."
+        },
+        <span>{</span>
+            "type": "text",
+            "text": "I can help you get the current weather information for Paris. Let me check that for you"
+        },
+        <span>{</span>
+            "type": "tool_use",
+            "id": "toolu_01CswdEQBMshySk6Y9DFKrfq",
+            "name": "get_weather",
+            "input": <span>{</span>
+                "location": "Paris"
+            }
+        }
+    ]
+}</code></pre>
+            <p>Continuing the conversation with tool use will generate another response. Notice that the <code class="code">thinking_block</code> is passed in as well as the <code class="code">tool_use_block</code>. If this is not passed in, an error occurs.</p>
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (JSON)--><code class="JSON "><span>{</span>
+  "anthropic_version": "bedrock-2023-05-31",
+  "max_tokens": 10000,
+  "thinking": <span>{</span>
+    "type": "enabled",
+    "budget_tokens": 4000
+  },
+  "tools": [
+    <span>{</span>
+      "name": "get_weather",
+      "description": "Get current weather for a location",
+      "input_schema": <span>{</span>
+        "type": "object",
+        "properties": <span>{</span>
+          "location": <span>{</span>
+            "type": "string"
+          }
+        },
+        "required": [
+          "location"
+        ]
+      }
+    }
+  ],
+      "messages": [
+        <span>{</span>
+          "role": "user",
+          "content": "What's the weather in Paris?"
+        },
+        <span>{</span>
+          "role": "assistant",
+          "content": [
+            <span>{</span>
+              "type": "thinking",
+              "thinking": "The user wants to know the current weather in Paris. I have access to a function `get_weather`…",
+              "signature": "BDaL4VrbR2Oj0hO4XpJxT28J5TILnCrrUXoKiiNBZW9P+nr8XSj1zuZzAl4egiCCpQNvfyUuFFJP5CncdYZEQPPmLxY",
+            },
+            <span>{</span>
+              "type": "tool_use",
+              "id": "toolu_01CswdEQBMshySk6Y9DFKrfq",
+              "name": "get_weather",
+              "input": <span>{</span>
+                "location": "Paris"
+              }
+            }
+          ]
+        },
+        <span>{</span>
+          "role": "user",
+          "content": [
+            <span>{</span>
+              "type": "tool_result",
+              "tool_use_id": "toolu_01CswdEQBMshySk6Y9DFKrfq",
+              "content": "Current temperature: 88°F"
+            }
+          ]
+        }
+      ]
+    }</code></pre>
+            <p>The API response will now only include text</p>
+            <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (JSON)--><code class="JSON "><span>{</span>
+  "content": [
+    <span>{</span>
+      "type": "text",
+      "text": "Currently in Paris, the temperature is 88°F (31°C)"
+    }
+  ]
+}</code></pre>
+
+             
+                <h3 id="claude-messages-extended-thinking-tool-use-thinking-blocks">Preserve thinking blocks</h3>
+                <p>During tool use, you must pass thinking blocks back to the API, and you must
+                    include the complete unmodified block back to the API. This is critical for
+                    maintaining the model's reasoning flow and conversation integrity.</p>
+
+                <div class="awsdocs-note awsdocs-tip"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Tip</h6></div><div class="awsdocs-note-text"><p>While you can omit <code class="code">thinking</code> blocks from prior <code class="code">assistant</code> role turns, we
+                        suggest always passing back all thinking blocks to the API for any
+                        multi-turn conversation. The API will do the following:</p><div class="itemizedlist">
+                         
+                         
+                         
+                    <ul class="itemizedlist"><li class="listitem">
+                            <p>Automatically filter the provided thinking blocks</p>
+                        </li><li class="listitem">
+                            <p>Use the relevant thinking blocks necessary to preserve the model's
+                                reasoning</p>
+                        </li><li class="listitem">
+                            <p>Only bill for the input tokens for the blocks shown to
+                                Claude</p>
+                        </li></ul></div></div></div>
+
+                <p>When Claude invokes tools, it is pausing its construction of a response to
+                    await external information. When tool results are returned, Claude will
+                    continue building that existing response. This necessitates preserving thinking
+                    blocks during tool use, for the following reasons:</p>
+                <div class="itemizedlist">
+                     
+                     
+                <ul class="itemizedlist"><li class="listitem">
+                        <p><b>Reasoning continuity</b>: The thinking
+                            blocks capture Claude's step-by-step reasoning that led to tool
+                            requests. When you post tool results, including the original thinking
+                            ensures Claude can continue its reasoning from where it left
+                            oﬀ.</p>
+                    </li><li class="listitem">
+                        <p><b>Context maintenance</b>: While tool
+                            results appear as user messages in the API structure, they're part of a
+                            continuous reasoning flow. Preserving thinking blocks maintains this
+                            conceptual flow across multiple API calls.</p>
+                    </li></ul></div>
+                <div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Important</h6></div><div class="awsdocs-note-text"><p>When providing thinking blocks, the entire sequence of consecutive
+                        thinking blocks must match the outputs generated by the model during the
+                        original request; you cannot rearrange or modify the sequence of these
+                        blocks.</p></div></div>
+             
+
+             
+                <h3 id="claude-messages-extended-thinking-tool-use-interleaved">Interleaved thinking (beta)</h3>
+
+                <div class="awsdocs-note awsdocs-warning"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Warning</h6></div><div class="awsdocs-note-text"><p>Interleaved thinking is made available to you as a 'Beta Service' as
+                        defined in the AWS Service Terms. It is subject to your Agreement with
+                        AWS and the AWS Service Terms, and the applicable model EULA.</p></div></div>
+
+                <p>Claude 4 models support interleaved thinking, a feature that enables
+                    Claude to think between tool calls and run more sophisticated reasoning after
+                    receiving tool results. This allows for more complex agentic interactions where
+                    Claude can do the following:</p>
+                <div class="itemizedlist">
+                     
+                     
+                     
+                <ul class="itemizedlist"><li class="listitem">
+                        <p>Reason about the results of a tool call before deciding what to do
+                            next</p>
+                    </li><li class="listitem">
+                        <p>Chain multiple tool calls with reasoning steps in between</p>
+                    </li><li class="listitem">
+                        <p>Make more nuanced decisions based on intermediate results</p>
+                    </li></ul></div>
+
+                <p>To enable interleaved thinking, add the beta header
+                        <code class="code">interleaved-thinking-2025-05-14</code> to your API request.</p>
+                <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>With interleaved thinking, the <code class="code">budget_tokens</code> can exceed the
+                            <code class="code">max_tokens</code> parameter because it represents the total budget
+                        across all thinking blocks within one assistant turn.</p></div></div>
+             
+         
+        <h2 id="claude-messages-thinking-block-clearing">Thinking block clearing (beta)</h2>
+
+        <div class="awsdocs-note awsdocs-warning"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Warning</h6></div><div class="awsdocs-note-text"><p>Thinking block clearing is made available as a "Beta Service" as defined in
+                the AWS Service Terms.</p></div></div>
+
+        <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>This feature is currently supported on Claude Sonnet 4/4.5, Claude Haiku 4.5, and Claude Opus 4/4.1/4.5.</p></div></div>
+
+        <p>Thinking block clearing is an Anthropic Claude model capability (in beta).
+            With this feature, Claude can automatically clear
+            older thinking blocks from previous turns. To use Thinking block clearing, you need to add
+            <code class="code">context-management-2025-06-27</code> to the list of beta headers on the
+            anthropic_beta request parameter. You will also need to specify the use of
+            <code class="code">clear_thinking_20251015</code> and choose from the following configuration
+            options.</p>
+
+        <p>These are the available controls for the <code class="code">clear_thinking_20251015</code> context
+            management strategy. All are optional or have defaults:</p>
+
+        <div class="table-container"><div class="table-contents"><table id="w660aac15c14c35c15c25c11"><thead>
+                    <tr>
+                        <th><b>Configuration Option</b></th>
+                        <th><b>Description</b></th>
+                    </tr>
+                </thead>
+                    <tr>
+                        <td tabindex="-1">
+                            <p><code class="code">keep</code></p>
+                            <p>default: 1 thinking turn</p>
+                        </td>
+                        <td tabindex="-1">
+                            <p>Defines how many recent assistant turns with thinking blocks to preserve.
+                                Use <code class="code"><span>{</span>"type": "thinking_turns", "value": N}</code> where N must be &gt; 0 to
+                                keep the last N turns, or <code class="code"><span>{</span>"type": "all"}</code> to keep all thinking blocks.</p>
+                        </td>
+                    </tr>
+                </table></div></div>
+
+        <awsdocs-tabs><dl style="display: none">
+            <dt>Request</dt><dd tab-id="request">
+                    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+      "anthropic_version": "bedrock-2023-05-31",
+      "max_tokens": 10000,
+      "anthropic_beta": [
+        "context-management-2025-06-27"
+      ],
+      "thinking": <span>{</span>
+        "type": "enabled",
+        "budget_tokens": 4000
+      },
+      "tools": [
+        <span>{</span>
+          "name": "get_weather",
+          "description": "Get current weather for a location",
+          "input_schema": <span>{</span>
+            "type": "object",
+            "properties": <span>{</span>
+              "location": <span>{</span>
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ]
+          }
+        }
+      ],
+      "messages": [
+        <span>{</span>
+          "role": "user",
+          "content": "What's the weather in Paris?"
+        },
+        <span>{</span>
+          "role": "assistant",
+          "content": [
+            <span>{</span>
+              "type": "thinking",
+              "thinking": "The user is asking for the weather in Paris. I have access to a get_weather function that takes a location as a parameter. I have all the information I need to make this call - the location is \"Paris\".\n\nLet me call the get_weather function with \"Paris\" as the location.",
+              "signature": "ErgDCkgIChABGAIqQC/Ccv8GC+5VfcMEiq78XmpU2Ef2cT+96pHKMedKcRNuPz1x0kFlo5HBpW0r1NcQFVQUPuj6PDmP7jdHY7GsrUwSDKNBMogjaM7wYkwfPhoMswjlmfF09JLjZfFlIjB03NkghGOxLbr3VCQHIY0lMaV9UBvt7ZwTpJKzlz+mulBysfvAmDfcnvdJ/6CZre4qnQJsTZaiXdEgASwPIc5jOExBguerrtYSWVC/oPjSi7KZM8PfhP/SPXupyLi8hwYxeqomqkeG7AQhD+3487ecerZJcpJSOSsf0I1OaMpmQEE/b7ehnvTV/A4nLhxIjP4msyIBW+dVwHNFRFlpJLBHUJvN99b4run6YmqBSf4y9TyNMfOr+FtfxedGE0HfJMBd4FHXmUFyW5y91jAHMWqwNxDgacaKkFCAMaqce5rm0ShOxXn1uwDUAS3jeRP26Pynihq8fw5DQwlqOpo7vvXtqb5jjiCmqfOe6un5xeIdhhbzWddhEk1Vmtg7I817pM4MZjVaeQN02drPs8QgDxihnP6ZooGhd6FCBP2X3Ymdlj5zMlbVHxmSkA4wcNtg4IAYAQ=="
+            },
+            <span>{</span>
+              "type": "tool_use",
+              "id": "toolu_bdrk_01U7emCvL5v5z5GT7PDr2vzc",
+              "name": "get_weather",
+              "input": <span>{</span>
+                "location": "Paris"
+              }
+            }
+          ]
+        },
+        <span>{</span>
+          "role": "user",
+          "content": [
+            <span>{</span>
+              "type": "tool_result",
+              "tool_use_id": "toolu_bdrk_01U7emCvL5v5z5GT7PDr2vzc",
+              "content": "Current temperature: 88°F"
+            }
+          ]
+        }
+      ],
+      "context_management": <span>{</span>
+        "edits": [
+          <span>{</span>
+            "type": "clear_thinking_20251015",
+            "keep": <span>{</span>
+              "type": "thinking_turns",
+              "value": 1
+            }
+          }
+        ]
+      }
+    }</code></pre>
+                </dd>
+            <dt>Response</dt><dd tab-id="response">
+                    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+      "model": "claude-haiku-4-5-20251001",
+      "id": "msg_bdrk_01KyTbyFbdG2kzPwWMJY1kum",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        <span>{</span>
+          "type": "text",
+          "text": "The current weather in Paris is **88°F** (approximately 31°C). It's quite warm! If you need more detailed information like humidity, wind conditions, or a forecast, please let me know."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": <span>{</span>
+        "input_tokens": 736,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": <span>{</span>
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 47
+      },
+      "context_management": <span>{</span>
+        "applied_edits": [...]
+      }
+    }</code></pre>
+                </dd>
+        </dl></awsdocs-tabs>
+         
+            <h2 id="claude-messages-extended-thinking-prompt-caching">Extended thinking with prompt caching</h2>
+
+            <p><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html">Prompt caching</a> with thinking has several important considerations:</p>
+
+            <p><b>Thinking block context removal</b></p>
+            <div class="itemizedlist">
+                 
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p>Thinking blocks from previous turns are removed from context, which can affect cache breakpoints.</p>
+                </li><li class="listitem">
+                    <p>When continuing conversations with tool use, thinking blocks are cached and count as input tokens when read from cache. This creates a tradeoff where thinking blocks don't consume context window space visually, but they will still count towards your input token usage when cached.</p>
+                </li><li class="listitem">
+                    <p>If thinking becomes disabled, requests will fail if you pass thinking content in the current tool use turn. In other contexts, thinking content passed to the API is simply ignored.</p>
+                </li></ul></div>
+
+            <p><b>Cache invalidation patterns</b></p>
+            <div class="itemizedlist">
+                 
+                 
+                 
+            <ul class="itemizedlist"><li class="listitem">
+                    <p>Changes to thinking parameters (such as enabling, disabling, or altering
+                        the budget allocation) invalidate message cache breakpoints.</p>
+                </li><li class="listitem">
+                    <p><a href="#claude-messages-extended-thinking-tool-use-interleaved">Interleaved thinking (beta)</a> amplifies cache invalidation, as thinking blocks can
+                        occur between multiple tool calls.</p>
+                </li><li class="listitem">
+                    <p>System prompts and tools remain cached despite thinking parameter changes
+                        or block removal.</p>
+                </li></ul></div>
+
+            <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>While thinking blocks are removed for caching and context calculations, they
+                    must be preserved when continuing conversations with tool use, especially with
+                    interleaved thinking.</p></div></div>
+         
+         <h2 id="claude-messages-extended-thinking-caching-behavior">Understanding thinking block caching behavior</h2>
+         
+         <p>When using extended thinking with tool use, thinking blocks exhibit specific caching behavior that affects token counting. The following sequence demonstrates how this works.</p>
+         <div class="orderedlist">
+              
+              
+              
+              
+         <ol><li><p>Caching only occurs when you make a subsequent request that includes tool results.</p></li><li><p>When the subsequent request is made, the previous conversation history (including thinking blocks) can be cached.</p></li><li><p>These cached thinking blocks count as input tokens in your usage metrics when they are read from the cache.</p></li><li><p>When a non-tool-result user block is included, all previous thinking blocks are ignored and stripped from context.</p></li></ol></div>
+         
+         <p>Here is a detailed example flow:</p>
+         <p>Request 1:</p>
+         <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">User: "What's the weather in Paris?"</code></pre>
+         
+         <p>Response 1:</p>
+         <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">[thinking_block 1] + [tool_use block 1]</code></pre>
+         
+         <p>Request 2:</p>
+         <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">User: "What's the weather in Paris?",
+Assistant: [thinking_block_1] + [tool_use block 1],
+User: [tool_result_1, cache=True]</code></pre>
+         
+         <p>Response 2:</p>
+         <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">[thinking_block 2] + [text block 2]</code></pre>
+         <p>Request 2 writes a cache of the request content (not the response). The cache includes the original user message, the first thinking block, tool use block, and the tool result.</p> 
+         
+         <p>Request 3:</p>
+         <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">User: ["What's the weather in Paris?"],
+Assistant: [thinking_block_1] + [tool_use block 1],
+User: [tool_result_1, cache=True],
+Assistant: [thinking_block_2] + [text block 2],
+User: [Text response, cache=True]</code></pre>
+         <p>Because a non-tool-result user block was included, all previous thinking blocks are ignored. This request will be processed the same as the following request:</p>
+         
+         <p>Request 3 Alternate:</p>
+         <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">User: ["What's the weather in Paris?"]
+Assistant: [tool_use block 1]
+User: [tool_result_1, cache=True]
+Assistant: [text block 2]
+User: [Text response, cache=True]</code></pre>
+         
+         <p>This behavior is consistent whether using regular thinking or interleaved thinking.</p>
+      
+            <h2 id="claude-messages-extended-thinking-max-tokens">Max tokens and context window size with extended thinking</h2>
+
+            <p>In older Claude models (before Claude 3.7 Sonnet), if the sum of prompt tokens
+                and max_tokens exceeded the model's context window, the system would automatically
+                adjust max_tokens to fit within the context limit. This meant you could set a large
+                max_tokens value and the system would silently reduce it as needed. With Claude
+                3.7 and 4 models, <code class="code">max_tokens</code> (which includes your thinking budget when
+                thinking is enabled) is enforced as a strict limit. The system now returns a
+                validation error if prompt tokens + max_tokens exceeds the context window
+                size.</p>
+
+             
+                <h3 id="claude-messages-extended-thinking-max-tokens-calculate">The context window with extended thinking</h3>
+
+                <p>When calculating context window usage with thinking enabled, there are some
+                    considerations to be aware of:</p>
+                <div class="itemizedlist">
+                     
+                     
+                <ul class="itemizedlist"><li class="listitem">
+                        <p>Thinking blocks from previous turns are removed and not counted
+                            towards your context window.</p>
+                    </li><li class="listitem">
+                        <p>Current turn thinking counts towards your <code class="code">max_tokens</code>
+                            limit for that turn.</p>
+                    </li></ul></div>
+
+                <p>The eﬀective context window is calculated as: context window = (current input
+                    tokens - previous thinking tokens) + (thinking tokens + encrypted thinking
+                    tokens + text output tokens).</p>
+             
+            
+             
+                <h3 id="claude-messages-extended-thinking-max-tokens-manage-tool">Managing tokens with extended thinking and tool use</h3>
+                
+                <p>When using extended thinking with tool use, thinking blocks must be explicitly preserved and returned with the tool results. The effective context window calculation for extended thinking with tool use becomes the following:</p>
+                <p><code class="code">context window = (current input tokens + previous thinking tokens + tool use tokens) + (thinking tokens + encrypted thinking tokens + text output tokens)</code></p>
+             
+
+             
+                <h3 id="claude-messages-extended-thinking-max-tokens-manage">Managing tokens with extended thinking</h3>
+
+                <p>Given the context window and <code class="code">max_tokens</code> behavior with extended
+                    thinking Claude 3.7 and 4 models, you might need to perform one of the
+                    following actions:</p>
+                <div class="itemizedlist">
+                     
+                     
+                     
+                <ul class="itemizedlist"><li class="listitem">
+                        <p>More actively monitor and manage your token usage.</p>
+                    </li><li class="listitem">
+                        <p>Adjust <code class="code">max_tokens</code> values as your prompt length
+                            changes.</p>
+                    </li><li class="listitem">
+                        <p>Be aware that previous thinking blocks don't accumulate in your
+                            context window. This change has been made to provide more predictable
+                            and transparent behavior, especially as maximum token limits have
+                            increased significantly.</p>
+                    </li></ul></div>
+             
+         
+         <h2 id="claude-messages-extended-thinking-cost">Extended thinking token cost considerations</h2>
+         
+         <p>The thinking process incurs charges for the following:</p>
+         <div class="itemizedlist">
+              
+              
+              
+         <ul class="itemizedlist"><li class="listitem">
+                 <p>Tokens used during thinking (output tokens)</p>
+             </li><li class="listitem">
+                 <p>Thinking blocks from the last assistant turn included in subsequent
+                     requests (input tokens)</p>
+             </li><li class="listitem">
+                 <p>Standard text output tokens</p>
+             </li></ul></div>
+         
+         <div class="awsdocs-note awsdocs-tip"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Tip</h6></div><div class="awsdocs-note-text"><p>When extended thinking is enabled, a specialized 28 or 29 token system prompt
+                 is automatically included to support this feature.</p></div></div>
+         
+         <p>The <code class="code">budget_tokens</code> parameter determines the maximum number of tokens
+             Claude is allowed to use for its internal reasoning process. Larger budgets can
+             improve response quality by enabling more thorough analysis for complex problems,
+             although Claude may not use the entire budget allocated, especially at ranges
+             above 32K.</p>
+         <p>With interleaved thinking, the <code class="code">budget_tokens</code> can exceed the
+             <code class="code">max_tokens</code> parameter as it represents the total budget across all
+             thinking blocks within one assistant turn.</p>
+         <p>When using summarized thinking, keep the following information in mind:</p>
+         <div class="itemizedlist">
+              
+              
+              
+              
+              
+              
+         <ul class="itemizedlist"><li class="listitem">
+                 <p><b>Input tokens</b>: Tokens in your original
+                     request</p>
+             </li><li class="listitem">
+                 <p><b>Output tokens (billed)</b>: The original
+                     thinking tokens that Claude generated internally</p>
+             </li><li class="listitem">
+                 <p><b>Output tokens (visible)</b>: The summarized
+                     thinking tokens you see in the response</p>
+             </li><li class="listitem">
+                 <p><b>No charge</b>: Tokens used to generate the
+                     summary</p>
+             </li><li class="listitem">
+                 <p>The <code class="code">summary_status</code> field can indicate if token limits aﬀected
+                     summarization</p>
+             </li><li class="listitem">
+                 <p>The billed output token count will not match the visible token count in
+                     the response. You are billed for the full thinking process, not the summary
+                     you see.</p>
+             </li></ul></div>
+     <awsdocs-copyright class="copyright-print"></awsdocs-copyright><awsdocs-thumb-feedback right-edge="{{$ctrl.thumbFeedbackRightEdge}}"></awsdocs-thumb-feedback></div><noscript><div><div><div><div id="js_error_message"><p><img src="https://d1ge0kk1l5kms0.cloudfront.net/images/G/01/webservices/console/warning.png" alt="Warning" /> <strong>Javascript is disabled or is unavailable in your browser.</strong></p><p>To use the Amazon Web Services Documentation, Javascript must be enabled. Please refer to your browser's Help pages for instructions.</p></div></div></div></div></noscript><div id="main-col-footer" class="awsui-util-font-size-0"><div id="doc-conventions"><a target="_top" href="/general/latest/gr/docconventions.html">Document Conventions</a></div><div class="prev-next"><div id="previous" class="prev-link" accesskey="p" href="./inference-messages-api.html">Messages API</div><div id="next" class="next-link" accesskey="n" href="./claude-messages-adaptive-thinking.html">Adaptive thinking</div></div></div><awsdocs-page-utilities></awsdocs-page-utilities></div><div id="quick-feedback-yes" style="display: none;"><div class="title">Did this page help you? - Yes</div><div class="content"><p>Thanks for letting us know we're doing a good job!</p><p>If you've got a moment, please tell us what we did right so we can do more of it.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-extended-thinking.html"></awsui-button></p></div></div><div id="quick-feedback-no" style="display: none;"><div class="title">Did this page help you? - No</div><div class="content"><p>Thanks for letting us know this page needs work. We're sorry we let you down.</p><p>If you've got a moment, please tell us how we can make the documentation better.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-extended-thinking.html"></awsui-button></p></div></div></div></body></div></awsdocs-view><div class="page-loading-indicator" id="page-loading-indicator"><awsui-spinner size="large"></awsui-spinner></div></div><div id="tools-panel" dom-region="tools"><awsdocs-tools-panel id="awsdocs-tools-panel"></awsdocs-tools-panel></div></awsui-app-layout><awsdocs-cookie-banner class="doc-cookie-banner"></awsdocs-cookie-banner></div></body></html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude API 纯净度检测报告 CPG-20261120-003220-FA426AE7</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#1f2733;font:13px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.page{max-width:1120px;margin:24px auto;background:#fff;padding:40px 48px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1f3a5f;padding-bottom:16px}
+.head h1{margin:0;font-size:24px;color:#1f3a5f;letter-spacing:1px}.head .sub{color:#5b6675;font-size:12px;margin-top:4px}
+.rid{text-align:right;font-size:12px;color:#5b6675}.rid b{display:block;font:600 14px Consolas,monospace;color:#1f2733}
+h2{font-size:16px;color:#1f3a5f;border-left:4px solid #1f3a5f;padding-left:8px;margin:28px 0 10px}
+h3{font-size:14px;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+th,td{border:1px solid #d5dbe3;padding:6px 8px;text-align:left;vertical-align:top;word-break:break-word}
+th{background:#f2f5f9;color:#33404f;font-weight:600;white-space:nowrap}
+table.kv th{width:160px}
+.mono{font-family:Consolas,monospace}
+.ok{color:#0a7a3f;font-weight:600}.warn{color:#a86500;font-weight:600}.bad{color:#b4232a;font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;border:1px solid currentColor;font-size:11px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.card{border:1px solid #d5dbe3;border-radius:6px;padding:10px;text-align:center}.card b{display:block;font-size:20px;color:#1f3a5f}.card span{font-size:11px;color:#5b6675}
+.model{border:1px solid #d5dbe3;border-radius:6px;padding:14px 18px;margin:14px 0;page-break-inside:avoid}
+.model .title{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e3e8ee;padding-bottom:6px}
+.note{background:#f7f9fb;border:1px solid #e3e8ee;border-radius:6px;padding:10px 14px;color:#33404f;font-size:12px}
+.pre{white-space:pre-line}
+ul{margin:4px 0;padding-left:20px}
+img.svg{max-width:260px;max-height:200px;border:1px solid #d5dbe3;background:#fff}
+.sign{display:flex;justify-content:space-between;margin-top:30px;gap:20px}.sign div{flex:1;border-top:1px solid #8a94a3;padding-top:6px;color:#5b6675;font-size:12px}
+.foot{margin-top:24px;font-size:11px;color:#7a8594;border-top:1px solid #e3e8ee;padding-top:10px}
+.hash{font:11px Consolas,monospace;word-break:break-all}
+.noprint{position:fixed;right:20px;top:20px}.noprint button{padding:8px 16px;background:#1f3a5f;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:13px}
+@media print{body{background:#fff}.page{box-shadow:none;margin:0;max-width:none;padding:0}.noprint{display:none}@page{size:A4 landscape;margin:12mm}}
+</style></head>
+<body><div class="noprint"><button onclick="window.print()">打印 / 另存为 PDF</button></div>
+<div class="page">
+<div class="head"><div><h1>Claude API 纯净度与来源验真检测报告</h1><div class="sub">Claude Purity Guard 批量验真系统 · 自动化黑盒检测</div></div>
+<div class="rid">报告编号<b>CPG-20261120-003220-FA426AE7</b>出具时间：2026/11/20 00:32:20</div></div>
+
+<h2>一、检测对象</h2>
+<table class="kv"><tbody>
+<tr><th>中转节点 Base URL</th><td class="mono">https://relay.example.com</td></tr>
+<tr><th>API Key（脱敏）</th><td class="mono">sk-a…cdef</td></tr>
+<tr><th>声称来源（待验证）</th><td>AWS Bedrock</td></tr>
+<tr><th>受检模型数</th><td>2 个（产生有效结果 1 个）</td></tr>
+</tbody></table>
+
+<h2>二、检测结论摘要</h2>
+<div class="cards">
+<div class="card"><b class="ok">1</b><span>正品通道</span></div>
+<div class="card"><b class="warn">0</b><span>疑似降智 / 掺水</span></div>
+<div class="card"><b class="bad">0</b><span>伪造 / 来源不符 / 失败</span></div>
+<div class="card"><b>92</b><span>平均纯度得分</span></div>
+</div>
+<p class="note">已测模型全部判定为正品 Claude 通道。 本批次共消耗 180 Token，平均缓存率 15.4%。</p>
+
+<h2>三、模型检测总表</h2>
+<table><thead><tr><th>模型标识</th><th>状态</th><th>纯净度评分</th><th>测试结论</th><th>来源验真</th><th>验真置信度</th><th>Token 总消耗</th><th>输入 Token</th><th>输出 Token</th><th>缓存率</th><th>平均延迟</th><th>提示词注入</th><th>首 Token</th><th>有效 TTFT 均值</th><th>鹈鹕测试</th><th>Thinking</th><th>Signature 防伪</th><th>Tool Use</th><th>结论摘要</th></tr></thead>
+<tbody><tr><td class="mono">claude-sonnet-5-5</td><td>完成</td><td>92</td><td class="ok">正品 AWS Bedrock</td><td>通过</td><td>高</td><td>180</td><td>130</td><td>50</td><td>15.4%</td><td>1234ms</td><td>无注入</td><td>600ms</td><td>900ms</td><td>卓越</td><td>-</td><td>400 拦截</td><td>-</td><td>正品 Bedrock &lt;script&gt;alert(1)&lt;/script&gt;</td></tr><tr><td class="mono">claude-haiku-5-5</td><td>未执行</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr></tbody></table>
+
+<h2>四、检测方法</h2>
+<table><thead><tr><th>检测维度</th><th>方法说明</th></tr></thead><tbody><tr><td>协议一致性</td><td>Anthropic Messages / OpenAI 兼容接口的请求与响应结构、错误码是否与官方一致</td></tr><tr><td>来源指纹</td><td>响应头、消息 ID 前缀、限流头、系统提示词身份、官方专属服务端工具，用于区分 Claude 官方 API / AWS Bedrock / ccmax 订阅</td></tr><tr><td>Thinking 与 Signature</td><td>原生思考链是否返回；篡改 thinking signature 后是否被后端以 400 拦截（伪造通道无法校验签名）</td></tr><tr><td>Prompt Cache</td><td>两次相同长前缀请求的 cache_creation / cache_read Token 是否符合官方缓存行为</td></tr><tr><td>能力陷阱题</td><td>strawberry 字母计数、浮点比较、Alice 推理、知识截止日期，检测降智或替换为其他模型</td></tr><tr><td>Tool Use / Prefill / Vision</td><td>原生工具调用、assistant 预填充、图片识别、参数边界的行为</td></tr><tr><td>Canary 注入审计</td><td>极简请求的 input_tokens 与内容回显，检测中转私自注入的系统提示词</td></tr><tr><td>鹈鹕 SVG 基准</td><td>生成&quot;骑自行车的鹈鹕&quot;SVG，按结构完整度评分</td></tr><tr><td>时延</td><td>端到端平均延迟、首 Token 时间（含 thinking）、有效 TTFT（首个可见输出）</td></tr></tbody></table>
+<p class="note">评分规则：各细项 0–100 分，综合纯度得分为加权结果；来源探针（category = source）只用于来源验真，不计入纯度得分。来源验真置信度"高"表示有后端专属的消息 ID 或响应头作证，"中"表示由行为差异推断，"低"表示证据不足。</p>
+
+<h2>五、各模型检测明细</h2>
+<div class="model">
+<div class="title"><b class="mono">1. claude-sonnet-5-5</b><span class="tag ok">正品 AWS Bedrock · 92 分</span></div>
+<p><b>正品 Bedrock &lt;script&gt;alert(1)&lt;/script&gt;</b></p>
+<table class="kv"><tbody>
+<tr><th>综合纯度得分</th><td><b>92</b> / 100</td><th>测试结论</th><td class="ok">正品 AWS Bedrock</td></tr>
+<tr><th>Token 消耗</th><td>180（普通输入 100 / 缓存创建 10 / 缓存命中 20 / 输出 50）</td><th>缓存率</th><td>15.4%</td></tr>
+<tr><th>平均端到端延迟</th><td>1234ms</td><th>提示词注入</th><td>无注入（极简请求 input 8 tok）</td></tr>
+<tr><th>首 Token 时间</th><td>均值 600ms，最快 500ms，最慢 700ms（3 次）</td><th>有效 TTFT 均值</th><td>900ms（2 次）</td></tr>
+<tr><th>模型代际</th><td>-</td><th>Bedrock 置信度</th><td>95%</td></tr>
+<tr><th>测试时间</th><td colspan="3">2026/11/20 10:00:00</td></tr>
+</tbody></table>
+<h3>来源验真：是否为「AWS Bedrock」 <span class="ok">通过</span>（置信度：高）</h3>
+<p>msg_bdrk 前缀</p>
+<table><thead><tr><th>支持的证据（1）</th><th>矛盾的证据（0）</th></tr></thead>
+<tbody><tr><td><ul><li>a</li></ul></td><td><span style="color:#7a8594">无</span></td></tr></tbody></table>
+
+<h3>快速判断：<span class="ok">通过</span></h3>
+<p>ok</p>
+<table><thead><tr><th>指标</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td>协议</td><td class="ok">通过</td><td>ok</td></tr></tbody></table>
+<h3>鉴定结论</h3><div class="note pre">第一行
+第二行</div>
+<p><b>使用建议：</b>可用</p>
+<h3>细项测试（2 项）</h3>
+<table><thead><tr><th>#</th><th>测试项</th><th>类别</th><th>结果</th><th>得分</th><th>耗时</th><th>判定说明</th></tr></thead><tbody><tr><td>1</td><td>鹈鹕</td><td>benchmark</td><td class="ok">通过</td><td>95</td><td>-</td><td>ok</td></tr><tr><td>2</td><td>签名</td><td>thinking</td><td class="ok">通过</td><td>100</td><td>-</td><td>=cmd|calc</td></tr></tbody></table>
+<h3>鹈鹕 SVG 渲染（得分 95）</h3><img class="svg" alt="鹈鹕 SVG 渲染结果" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2250%22%20height%3D%2250%22%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2225%22%20r%3D%2220%22%2F%3E%3C%2Fsvg%3E">
+</div>
+<div class="model"><div class="title"><b class="mono">2. claude-haiku-5-5</b><span class="tag bad">未执行</span></div><p>该模型未产生有效测试结果。</p></div>
+
+<h2>六、声明与局限</h2>
+<div class="note"><ul>
+<li>本报告由检测工具在出具时间对上述节点自动执行黑盒探测后生成，只反映检测时刻的通道表现；中转站可随时切换上游，结论不代表其他时间段。</li>
+<li>来源判断基于响应头、消息 ID、协议行为等可观测指纹。中转若完整伪造这些特征，黑盒检测无法发现，置信度为"中""低"的结论应结合其他证据使用。</li>
+<li>本报告为工具自动生成的技术检测记录，不是 Anthropic、AWS 或任何第三方机构出具的认证文件。</li>
+<li>报告中的 API Key 已脱敏，完整 Key 不会写入任何导出文件。</li>
+</ul></div>
+
+<div class="sign"><div>检测执行：Claude Purity Guard 批量验真系统</div><div>复核人：</div><div>日期：</div></div>
+
+<div class="foot">
+<div><b>完整性校验</b>：下方 SHA-256 为本报告内嵌原始数据（页面源码中 id="report-data" 的 JSON）的摘要。复核方法：在浏览器控制台执行 JSON.stringify(JSON.parse(document.getElementById('report-data').textContent))，对结果计算 SHA-256，与此值一致即说明检测数据未被修改。同批导出的 JSON 文件中 data 字段按同样方法计算，也应得到此值。</div>
+<div class="hash">SHA-256: fa426ae79be62c00252d75d4ba67850cef726b8e708c4f0ac7f37d647bab0f48</div>
+<div>数据格式：claude-purity-guard/report@1</div>
+</div>
+</div>
+<script type="application/json" id="report-data">{"schema":"claude-purity-guard/report@1","tool":"Claude Purity Guard 批量验真系统","generatedAt":"2026-11-19T16:32:20.690Z","target":{"baseUrl":"https://relay.example.com","apiKeyMasked":"sk-a…cdef","claimedSource":"AWS Bedrock"},"summary":{"testedCount":1,"genuineCount":1,"dilutedCount":0,"abnormalCount":0,"avgScore":92,"totalTokens":180,"avgCacheRate":15.4},"models":[{"model":"claude-sonnet-5-5","status":"completed","report":{"overallScore":92,"level":"AWS_BEDROCK","claimedSource":"aws-bedrock","source":"aws-bedrock","summary":"正品 Bedrock \u003cscript>alert(1)\u003c/script>","detailedConclusion":"第一行\n第二行","recommendation":"可用","bedrockProbability":95,"testedAt":"2026/11/20 10:00:00","testedModel":"claude-sonnet-5-5","latencyAvgMs":1234,"injectionCheck":{"status":"clean","inputTokens":8,"detail":"ok"},"ttft":{"firstTokenAvgMs":600,"firstTokenMinMs":500,"firstTokenMaxMs":700,"effectiveAvgMs":900,"samples":3,"effectiveSamples":2},"tokenMetrics":{"inputTokens":100,"outputTokens":50,"cacheCreationTokens":10,"cacheReadTokens":20,"totalTokens":180,"cacheRate":15.4},"sourceVerdict":{"verdict":"match","confidence":"high","reason":"msg_bdrk 前缀","supporting":["a"],"contradicting":[]},"quickCheck":{"status":"pass","reason":"ok","deepSkipped":false,"indicators":[{"label":"协议","status":"pass","detail":"ok"}]},"results":[{"id":"test-benchmark-pelican","name":"鹈鹕","category":"benchmark","status":"success","score":95,"verdict":"ok","title":"","description":"","extractedSvg":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"50\" height=\"50\">\u003ccircle cx=\"25\" cy=\"25\" r=\"20\"/>\u003c/svg>"},{"id":"test-thinking-signature","name":"签名","category":"thinking","status":"success","score":100,"verdict":"=cmd|calc","title":"","description":""}]}},{"model":"claude-haiku-5-5","status":"not-run"}]}</script>
+</body></html>

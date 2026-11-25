@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title>Adaptive thinking - Amazon Bedrock</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="assets_root" content="/assets" /><meta name="target_state" content="claude-messages-adaptive-thinking" /><meta name="default_state" content="claude-messages-adaptive-thinking" /><link rel="icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="shortcut icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" /><link rel="alternate" type="text/markdown" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.md" title="Markdown version" /><meta name="description" content="Learn how to use Anthropic Claude's adaptive thinking capabilities, which dynamically decides when and how much to think based on request complexity." /><meta name="deployment_region" content="IAD" /><meta name="product" content="Amazon Bedrock" /><meta name="guide" content="User Guide" /><meta name="abstract" content="User Guide for the Amazon Bedrock service." /><meta name="guide-locale" content="en_us" /><meta name="tocs" content="toc-contents.json" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="id-id" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="id" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="de-de" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="de" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="en-us" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="en" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="es-es" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="es" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="fr-fr" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="fr" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="it-it" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="it" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="ja-jp" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="ja" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="ko-kr" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="ko" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="pt-br" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="pt" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_cn/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="zh-cn" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_tw/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="zh-tw" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" hreflang="x-default" /><meta name="feedback-folder" content="2d8c2a09-1dac-41bf-9893-c0333d272b2c" /><meta name="feedback-item" content="Bedrock" /><meta name="this_doc_product" content="Amazon Bedrock" /><meta name="this_doc_guide" content="User Guide" /><head xmlns="http://www.w3.org/1999/xhtml"> <script defer="" src="/assets/r/awsdocs-doc-page.2.0.0.js"></script><link href="/assets/r/awsdocs-doc-page.2.0.0.css" rel="stylesheet"/></head>
+<script defer="" id="awsc-panorama-bundle" type="text/javascript" src="https://prod.pa.cdn.uis.awsstatic.com/panorama-nav-init.js" data-config="{'appEntity':'aws-documentation','region':'us-east-1','service':'bedrock'}"></script><meta id="panorama-serviceSubSection" value="User Guide" /><meta id="panorama-serviceConsolePage" value="Adaptive thinking" /></head><body class="awsdocs awsui"><div class="awsdocs-container"><p><a href="claude-messages-adaptive-thinking.md">View a markdown version of this page</a></p><awsdocs-header></awsdocs-header><awsui-app-layout id="app-layout" class="awsui-util-no-gutters" ng-controller="ContentController as $ctrl" header-selector="awsdocs-header" navigation-hide="false" navigation-width="$ctrl.navWidth" navigation-open="$ctrl.navOpen" navigation-change="$ctrl.onNavChange($event)" tools-hide="$ctrl.hideTools" tools-width="$ctrl.toolsWidth" tools-open="$ctrl.toolsOpen" tools-change="$ctrl.onToolsChange($event)"><div id="guide-toc" dom-region="navigation"><awsdocs-toc></awsdocs-toc></div><div id="main-column" dom-region="content" tabindex="-1"><awsdocs-view class="awsdocs-view"><div id="awsdocs-content"><head><title>Adaptive thinking - Amazon Bedrock</title><meta name="pdf" content="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#claude-messages-adaptive-thinking" /><meta name="rss" content="bedrock-ug.rss" /><meta name="forums" content="https://repost.aws/tags/TAQeKlaPaNRQ2tWB6P7KrMag" /><meta name="feedback" content="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" /><meta name="feedback-yes" content="feedbackyes.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" /><meta name="feedback-no" content="feedbackno.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" /><meta name="keywords" content="Amazon Bedrock,bedrock,model inference,foundation models,prompts,text generation,embeddings,Anthropic,Messages API,Claude,adaptive thinking,extended thinking,reasoning" /><script type="application/ld+json">
+{
+    "@context" : "https://schema.org",
+    "@type" : "BreadcrumbList",
+    "itemListElement" : [
+      {
+        "@type" : "ListItem",
+        "position" : 1,
+        "name" : "AWS",
+        "item" : "https://aws.amazon.com"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 2,
+        "name" : "Amazon Bedrock",
+        "item" : "https://docs.aws.amazon.com/bedrock/index.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 3,
+        "name" : "User Guide",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 4,
+        "name" : "Build",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/build.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 5,
+        "name" : "Making inference requests",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 6,
+        "name" : "Inference using Anthropic Messages API",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-messages-api.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 7,
+        "name" : "Adaptive thinking",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-messages-api.html"
+      }
+    ]
+}
+</script></head><body><div id="main"><div style="display: none"><a href="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#claude-messages-adaptive-thinking" target="_blank" rel="noopener noreferrer" title="Open PDF"></a></div><div id="breadcrumbs" class="breadcrumb"><a href="/index.html">Documentation</a><a href="/bedrock/index.html">Amazon Bedrock</a><a href="what-is-bedrock.html">User Guide</a></div><div id="page-toc-src"><a href="#claude-messages-adaptive-thinking-how-it-works">How adaptive thinking works</a><a href="#claude-messages-adaptive-thinking-effort">Adaptive thinking with the effort parameter</a><a href="#claude-messages-adaptive-thinking-display">Controlling thinking visibility with the display parameter</a><a href="#claude-messages-adaptive-thinking-converse">Using adaptive thinking with the Converse API</a><a href="#claude-messages-adaptive-thinking-per-turn-effort">Setting effort per turn (beta)</a><a href="#claude-messages-adaptive-thinking-prompt-caching">Prompt caching</a><a href="#claude-messages-adaptive-thinking-tuning">Tuning thinking behavior</a><a href="#claude-messages-adaptive-thinking-connector-summarization">Connector text summarization (beta)</a></div><div id="main-content" class="awsui-util-container"><div id="main-col-body"><awsdocs-language-banner data-service="$ctrl.pageService"></awsdocs-language-banner><h1 class="topictitle" id="claude-messages-adaptive-thinking">Adaptive thinking</h1><div class="awsdocs-page-header-container"><awsdocs-page-header></awsdocs-page-header><awsdocs-filter-selector id="awsdocs-filter-selector"></awsdocs-filter-selector></div><p>Adaptive thinking lets Claude dynamically decide when and how much to think based on the complexity of each request, instead of requiring a fixed thinking token budget. It is supported on Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5, Claude Sonnet 5, and other thinking-capable models. Adaptive thinking reliably drives better performance than extended thinking with a fixed <code class="code">budget_tokens</code>. No beta header is required.</p><p>The supported models are as follows:</p><div class="table-container"><div class="table-contents"><table id="w660aac15c14c35c17b7"><thead>
+                <tr>
+                    <th>Model</th>
+                    <th>Model ID</th>
+                </tr>
+            </thead>
+                <tr>
+                    <td tabindex="-1"><p>Claude Haiku 5.5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-haiku-5-5</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Sonnet 5.5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-sonnet-5-5</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Opus 5.5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-opus-5-5</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Fable 5.1</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-fable-5-1</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Mythos 5.1</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-mythos-5-1</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Opus 5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-opus-5</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Sonnet 5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-sonnet-5</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Mythos 5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-mythos-5</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Fable 5</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-fable-5</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Opus 4.8</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-opus-4-8</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Opus 4.7</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-opus-4-7</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Opus 4.6</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-opus-4-6-v1</code></p></td>
+                </tr>
+                <tr>
+                    <td tabindex="-1"><p>Claude Sonnet 4.6</p></td>
+                    <td tabindex="-1"><p><code class="code">anthropic.claude-sonnet-4-6</code></p></td>
+                </tr>
+            </table></div></div><div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>Claude Fable 5.1, Claude Mythos 5.1, Claude Mythos 5, and Claude Fable 5 <em>only</em> support adaptive thinking. Manual extended thinking (<code class="code">thinking.type: "enabled"</code> with <code class="code">budget_tokens</code>) and disabled thinking (<code class="code">thinking.type: "disabled"</code>) are not supported on these models and will return a 400 error. Use <code class="code">thinking.type: "adaptive"</code> with <code class="code">output_config.effort</code> to control thinking behavior.</p><p>Claude Opus 4.8 and Claude Opus 4.7 support adaptive and disabled thinking. To turn thinking off, use <code class="code">thinking.type: "disabled"</code>. Manual extended thinking (<code class="code">thinking.type: "enabled"</code> with <code class="code">budget_tokens</code>) is not supported on these models and will return a 400 error.</p><p><code class="code">thinking.type: "enabled"</code> and <code class="code">budget_tokens</code> are deprecated on Claude Opus 4.6 and Claude Sonnet 4.6 and will be removed in a future model release. Use <code class="code">thinking.type: "adaptive"</code> with the effort parameter instead.</p><p>Older models (Claude Sonnet 4.5, Claude Opus 4.5, etc.) do not support adaptive thinking and require <code class="code">thinking.type: "enabled"</code> with <code class="code">budget_tokens</code>.</p></div></div><div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Important</h6></div><div class="awsdocs-note-text"><p><b>Adaptive thinking is on by default on Claude Sonnet 5 and Claude Opus 5.</b> A request that omits the <code class="code">thinking</code> field runs with adaptive thinking. This is a change from Claude Sonnet 4.6, where the same request ran without thinking, so an application migrated from Claude Sonnet 4.6 without changes will produce thinking output — and be billed for those thinking tokens as output tokens — even though the request body did not change.</p><p>To turn thinking off entirely on these models, pass <code class="code">"thinking": <span>{</span>"type": "disabled"}</code> explicitly. Omitting the <code class="code">thinking</code> field does not turn thinking off — it selects adaptive thinking. A client setting that expresses "no thinking" as a zero or reduced thinking token budget also does not turn it off: <code class="code">thinking.type: "enabled"</code> with <code class="code">budget_tokens</code> is not supported on Claude Sonnet 5 and returns a <code class="code">ValidationException</code>. Only the explicit <code class="code">disabled</code> type turns thinking off.</p><p>Because <code class="code">max_tokens</code> is a hard limit on total output — thinking plus response text — revisit <code class="code">max_tokens</code> for workloads that previously ran without thinking. If you were using disabled thinking on Claude Sonnet 4.6, consider adaptive thinking with a lower <code class="code">output_config.effort</code> level on Claude Sonnet 5 instead of disabling it.</p></div></div>
+        <h2 id="claude-messages-adaptive-thinking-how-it-works">How adaptive thinking works</h2>
+
+        <p>In adaptive mode, Claude evaluates the complexity of each request and decides whether and how much to think. At the default effort level (<code class="code">high</code>), Claude will almost always think. At lower effort levels, Claude may skip thinking for simpler problems.</p>
+
+        <p>Adaptive thinking also automatically enables <a href="./claude-messages-extended-thinking.html#claude-messages-extended-thinking-tool-use-interleaved">Interleaved thinking (beta)</a>. This means Claude can think between tool calls, making it especially effective for agentic workflows.</p>
+
+        <p>Set <code class="code">thinking.type</code> to <code class="code">"adaptive"</code> in your API request:</p>
+
+        <awsdocs-tabs><dl style="display: none">
+            <dt>CLI</dt><dd tab-id="cli">
+                    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws bedrock-runtime invoke-model \
+--model-id "us.anthropic.claude-opus-4-6-v1" \
+--body '<span>{</span>
+"anthropic_version": "bedrock-2023-05-31",
+"max_tokens": 16000,
+"thinking": <span>{</span>
+"type": "adaptive"
+},
+"messages": [
+<span>{</span>
+"role": "user",
+"content": "Three players A, B, C play a game. Each has a jar with 100 balls numbered 1-100. Simultaneously, each draws one ball. A beats B if As number &gt; Bs number (mod 100, treating 100 as 0 for comparison). Similarly for B vs C and C vs A. The overall winner is determined by majority of pairwise wins (ties broken randomly). Is there a mixed strategy Nash equilibrium where each player draws uniformly? If not, characterize the equilibrium."
+}
+]
+}' \
+--cli-binary-format raw-in-base64-out \
+output.json &amp;&amp; cat output.json | jq '.content[] | <span>{</span>type, thinking: .thinking[0:200], text}'</code></pre>
+                </dd>
+            <dt>Python</dt><dd tab-id="python">
+                    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (python)--><code class="python ">import boto3
+import json
+
+bedrock_runtime = boto3.client(
+    service_name='bedrock-runtime',
+    region_name='us-east-2'
+)
+
+response = bedrock_runtime.invoke_model(
+    modelId="us.anthropic.claude-opus-4-6-v1",
+    body=json.dumps(<span>{</span>
+        "anthropic_version": "bedrock-2023-05-31",
+        "max_tokens": 16000,
+        "thinking": <span>{</span>
+            "type": "adaptive"
+        },
+        "messages": [<span>{</span>
+            "role": "user",
+            "content": "Explain why the sum of two even numbers is always even."
+        }]
+    })
+)
+
+response_body = json.loads(response["body"].read())
+
+for block in response_body["content"]:
+    if block["type"] == "thinking":
+        print(f"\nThinking: <span>{</span>block['thinking']}")
+    elif block["type"] == "text":
+        print(f"\nResponse: <span>{</span>block['text']}")</code></pre>
+                </dd>
+            <dt>TypeScript</dt><dd tab-id="typescript">
+                    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (typescript)--><code class="typescript ">import <span>{</span> BedrockRuntimeClient, InvokeModelCommand } from "@aws-sdk/client-bedrock-runtime";
+
+async function main() <span>{</span>
+    const client = new BedrockRuntimeClient(<span>{</span>});
+
+    const command = new InvokeModelCommand(<span>{</span>
+        modelId: "us.anthropic.claude-opus-4-6-v1",
+        body: JSON.stringify(<span>{</span>
+            anthropic_version: "bedrock-2023-05-31",
+            max_tokens: 16000,
+            thinking: <span>{</span>
+                type: "adaptive"
+            },
+            messages: [<span>{</span>
+                role: "user",
+                content: "Explain why the sum of two even numbers is always even."
+            }]
+        })
+    });
+
+    const response = await client.send(command);
+    const responseBody = JSON.parse(new TextDecoder().decode(response.body));
+
+    for (const block of responseBody.content) <span>{</span>
+        if (block.type === "thinking") <span>{</span>
+            console.log(`\nThinking: $<span>{</span>block.thinking}`);
+        } else if (block.type === "text") <span>{</span>
+            console.log(`\nResponse: $<span>{</span>block.text}`);
+        }
+    }
+}
+
+main().catch(console.error);</code></pre>
+                </dd>
+        </dl></awsdocs-tabs>
+     
+        <h2 id="claude-messages-adaptive-thinking-effort">Adaptive thinking with the effort parameter</h2>
+
+        <p>You can combine adaptive thinking with the effort parameter to guide how much thinking Claude does. The effort level acts as soft guidance for Claude's thinking allocation:</p>
+
+        <div class="table-container"><div class="table-contents"><table id="w660aac15c14c35c17c15b5"><thead>
+                    <tr>
+                        <th>Effort level</th>
+                        <th>Thinking behavior</th>
+                    </tr>
+                </thead>
+                    <tr>
+                        <td tabindex="-1"><code class="code">max</code></td>
+                        <td tabindex="-1">Claude always thinks with no constraints on thinking depth. Claude Haiku 5.5, Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, and Claude Sonnet 4.6 support <code class="code">max</code>. Requests using <code class="code">max</code> on unsupported models return an error.</td>
+                    </tr>
+                    <tr>
+                        <td tabindex="-1"><code class="code">xhigh</code></td>
+                        <td tabindex="-1">Claude always thinks with extended depth. Claude Haiku 5.5, Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5, Claude Opus 4.8, and Claude Opus 4.7 only.</td>
+                    </tr>
+                    <tr>
+                        <td tabindex="-1"><code class="code">high</code> (default)</td>
+                        <td tabindex="-1">Claude always thinks. Provides deep reasoning on complex tasks.</td>
+                    </tr>
+                    <tr>
+                        <td tabindex="-1"><code class="code">medium</code></td>
+                        <td tabindex="-1">Claude uses moderate thinking. May skip thinking for very simple queries.</td>
+                    </tr>
+                    <tr>
+                        <td tabindex="-1"><code class="code">low</code></td>
+                        <td tabindex="-1">Claude minimizes thinking. Skips thinking for simple tasks where speed matters most.</td>
+                    </tr>
+                </table></div></div>
+        
+        <div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Important</h6></div><div class="awsdocs-note-text"><p>The <code class="code">effort</code> parameter must be placed inside a separate <code class="code">output_config</code> object in your request body — not inside the <code class="code">thinking</code> object. Placing <code class="code">effort</code> inside <code class="code">thinking</code> will result in a <code class="code">ValidationException</code>.</p></div></div>
+
+        <div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Important</h6></div><div class="awsdocs-note-text"><p><b>Effort cap when thinking is disabled (Claude Opus 5):</b> Claude Opus 5 supports <code class="code">"thinking": <span>{</span>"type": "disabled"}</code>, but when thinking is disabled, <code class="code">output_config.effort</code> is capped at <code class="code">high</code>. Requests with <code class="code">xhigh</code> or <code class="code">max</code> effort combined with disabled thinking will return an <code class="code">invalid_request_error</code>. This cap also applies to per-turn effort set through a mid-conversation system message. To use <code class="code">xhigh</code> or <code class="code">max</code> effort, enable adaptive thinking (the default) or omit the <code class="code">thinking</code> parameter entirely.</p></div></div>
+
+        <div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Important</h6></div><div class="awsdocs-note-text"><p><b>Claude Haiku 5.5 effort levels and cap:</b> On Claude Haiku 5.5, <code class="code">output_config.effort</code> accepts <code class="code">low</code>, <code class="code">medium</code>, <code class="code">high</code>, <code class="code">xhigh</code>, and <code class="code">max</code>, with no beta header required, and the default effort level is <code class="code">medium</code>. Claude Haiku 5.5 uses adaptive thinking by default and also supports disabled thinking (<code class="code">"thinking": <span>{</span>"type": "disabled"}</code>). When thinking is disabled, <code class="code">output_config.effort</code> is capped at <code class="code">high</code>; requests that combine <code class="code">xhigh</code> or <code class="code">max</code> effort with disabled thinking return a <code class="code">400 invalid_request_error</code>. Manual extended thinking (<code class="code">thinking.type: "enabled"</code> with <code class="code">budget_tokens</code>) is not available on Claude Haiku 5.5.</p></div></div>
+        
+        <p>The following example shows how to set the effort level when using the InvokeModel API:</p>
+        
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+    "anthropic_version": "bedrock-2023-05-31",
+    "max_tokens": 16000,
+    "thinking": <span>{</span>
+        "type": "adaptive"
+    },
+    "output_config": <span>{</span>
+        "effort": "high"
+    },
+    "messages": [<span>{</span>
+        "role": "user",
+        "content": "Your prompt here"
+    }]
+}</code></pre>
+     
+        <h2 id="claude-messages-adaptive-thinking-display">Controlling thinking visibility with the display parameter</h2>
+
+        <p>When you use adaptive thinking, the <code class="code">display</code> field controls whether Claude returns the text of its reasoning. Set it inside the <code class="code">thinking</code> object, alongside <code class="code">"type": "adaptive"</code>:</p>
+
+        <div class="table-container"><div class="table-contents"><table id="w660aac15c14c35c17c17b5"><thead>
+                    <tr>
+                        <th>Display value</th>
+                        <th>Behavior</th>
+                    </tr>
+                </thead>
+                    <tr>
+                        <td tabindex="-1"><code class="code">omitted</code> (default)</td>
+                        <td tabindex="-1">The response still contains a thinking block, but its <code class="code">thinking</code> text is empty. The block carries a signature, so you can pass it back unchanged in multi-turn conversations.</td>
+                    </tr>
+                    <tr>
+                        <td tabindex="-1"><code class="code">summarized</code></td>
+                        <td tabindex="-1">The thinking block contains a summary of Claude's reasoning as text.</td>
+                    </tr>
+                </table></div></div>
+
+        <p>Both values are generally available and don't require a beta header. A value other than <code class="code">summarized</code> or <code class="code">omitted</code> returns a <code class="code">400</code> error.</p>
+
+        <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>Setting <code class="code">summarized</code> doesn't guarantee that reasoning text is returned. Some models accept the parameter but return no thinking text, and some don't return a thinking block at all. Read the <code class="code">thinking</code> field of the response rather than assuming that a request accepted with <code class="code">summarized</code> produced reasoning text.</p></div></div>
+
+        <p>The following example requests summarized reasoning when using the InvokeModel API:</p>
+
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+    "anthropic_version": "bedrock-2023-05-31",
+    "max_tokens": 16000,
+    "thinking": <span>{</span>
+        "type": "adaptive",
+        "display": "summarized"
+    },
+    "messages": [<span>{</span>
+        "role": "user",
+        "content": "Your prompt here"
+    }]
+}</code></pre>
+     
+        <h2 id="claude-messages-adaptive-thinking-converse">Using adaptive thinking with the Converse API</h2>
+
+        <p>When using the <a href="./conversation-inference.html">Converse API</a>, pass the <code class="code">thinking</code> and <code class="code">effort</code> parameters inside <code class="code">additionalModelRequestFields</code>. The following example shows adaptive thinking with the default effort level:</p>
+
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (python)--><code class="python ">import boto3, json
+
+bedrock_runtime = boto3.client(service_name='bedrock-runtime', region_name='us-east-2')
+
+response = bedrock_runtime.converse(
+    modelId="us.anthropic.claude-opus-4-6-v1",
+    messages=[<span>{</span>
+        "role": "user",
+        "content": [<span>{</span>"text": "Explain why the sum of two even numbers is always even."}]
+    }],
+    additionalModelRequestFields=<span>{</span>
+        "thinking": <span>{</span>
+            "type": "adaptive"
+        }
+    }
+)
+
+print(json.dumps(response["output"], indent=2, default=str))</code></pre>
+
+        <p>To specify an effort level, add the <code class="code">effort</code> field inside a separate <code class="code">output_config</code> object in <code class="code">additionalModelRequestFields</code>:</p>
+
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (python)--><code class="python ">response = bedrock_runtime.converse(
+    modelId="us.anthropic.claude-opus-4-6-v1",
+    messages=[<span>{</span>
+        "role": "user",
+        "content": [<span>{</span>"text": "What is 2 + 2?"}]
+    }],
+    additionalModelRequestFields=<span>{</span>
+        "thinking": <span>{</span>
+            "type": "adaptive"
+        },
+        "output_config": <span>{</span>
+            "effort": "low"
+        }
+    }
+)</code></pre>
+     
+        <h2 id="claude-messages-adaptive-thinking-per-turn-effort">Setting effort per turn (beta)</h2>
+
+        <p>This feature is a Beta Service as defined in the AWS Service Terms. On Claude Haiku 5.5, Claude Sonnet 5.5, Claude Opus 5.5, Claude Fable 5.1, and Claude Mythos 5.1, you can change the effort level partway through a conversation instead of setting it once for the whole request. Insert a system message that carries an <code class="code">output_config.effort</code> value at any point in the <code class="code">messages</code> array. The new effort level applies to the turns that follow it. The request returns 200 with no change to the response shape.</p>
+
+        <p>To use per-turn effort, include one of the following <code class="code">anthropic_beta</code> values: <code class="code">mid-conversation-output-config-2026-07-01</code>, <code class="code">mid-conversation-effort-2026-08-01</code>, <code class="code">per-turn-control-2026-07-01</code>, or <code class="code">per-message-effort-2026-07-01</code>.</p>
+
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+    "anthropic_version": "bedrock-2023-05-31",
+    "anthropic_beta": ["mid-conversation-effort-2026-08-01"],
+    "max_tokens": 16000,
+    "output_config": <span>{</span>"effort": "high"},
+    "messages": [
+        <span>{</span>"role": "user", "content": "First question"},
+        <span>{</span>"role": "assistant", "content": "First answer"},
+        <span>{</span>"role": "system", "content": [], "output_config": <span>{</span>"effort": "low"}},
+        <span>{</span>"role": "user", "content": "A simpler follow-up question"}
+    ]
+}</code></pre>
+
+        <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><h6>Note</h6></div><div class="awsdocs-note-text"><p>Without one of the listed beta values — or on a model that does not support per-turn effort — a request that includes <code class="code">output_config</code> on a system message returns <code class="code">400 messages.N.output_config: Extra inputs are not permitted</code>. A per-turn <code class="code">task_budget</code> is not supported and also returns a 400.</p></div></div>
+     
+        <h2 id="claude-messages-adaptive-thinking-prompt-caching">Prompt caching</h2>
+
+        <p>Consecutive requests using <code class="code">adaptive</code> thinking preserve prompt cache breakpoints. However, switching between <code class="code">adaptive</code> and <code class="code">enabled</code>/<code class="code">disabled</code> thinking modes breaks cache breakpoints for messages. System prompts and tool definitions remain cached regardless of mode changes.</p>
+     
+        <h2 id="claude-messages-adaptive-thinking-tuning">Tuning thinking behavior</h2>
+
+        <p>If Claude is thinking more or less often than you'd like, you can add guidance to your system prompt:</p>
+
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">Extended thinking adds latency and should only be used when it
+will meaningfully improve answer quality — typically for problems
+that require multi-step reasoning. When in doubt, respond directly.</code></pre>
+
+        <div class="awsdocs-note awsdocs-warning"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><h6>Warning</h6></div><div class="awsdocs-note-text"><p>Steering Claude to think less often may reduce quality on tasks that benefit from reasoning. Measure the impact on your specific workloads before deploying prompt-based tuning to production. Consider testing with lower effort levels first.</p></div></div>
+     
+        <h2 id="claude-messages-adaptive-thinking-connector-summarization">Connector text summarization (beta)</h2>
+
+        <p>On Claude Fable 5, text that the model emits between tool calls (sometimes called "connector text" — for example, "Let me check that file next...") is summarized server-side and returned as a thinking block rather than a plain text content block. The thinking block uses the same shape as any other thinking block (empty text with a signature under the default <code class="code">omitted</code> display, described in <a href="#claude-messages-adaptive-thinking-display">Controlling thinking visibility with the display parameter</a>).</p>
+
+        <p><b>Customer impact:</b></p>
+        <div class="itemizedlist">
+             
+             
+             
+        <ul class="itemizedlist"><li class="listitem"><p><b>Response shape:</b> Tool-use responses from Claude Fable 5 may contain additional thinking blocks where previous models emitted plain text between <code class="code">tool_use</code> blocks. There is no new content block type. Final assistant answers (after all tool use is complete) are unaffected and remain plain text.</p></li><li class="listitem"><p><b>Multi-turn handling:</b> Pass these thinking blocks back unchanged in multi-turn conversations — the same handling as protected thinking (signature validated on passback; silently stripped if sent to a different model).</p></li><li class="listitem"><p><b>Scope:</b> Connector summarization applies only after a <code class="code">tool_result</code> exists in the conversation. Narration before the first tool call in a fresh conversation remains plain text. Short text segments may pass through as plain text without summarization.</p></li></ul></div>
+
+        <p>This feature is enabled server-side for Claude Fable 5. There is no customer opt-in or opt-out.</p>
+    <awsdocs-copyright class="copyright-print"></awsdocs-copyright><awsdocs-thumb-feedback right-edge="{{$ctrl.thumbFeedbackRightEdge}}"></awsdocs-thumb-feedback></div><noscript><div><div><div><div id="js_error_message"><p><img src="https://d1ge0kk1l5kms0.cloudfront.net/images/G/01/webservices/console/warning.png" alt="Warning" /> <strong>Javascript is disabled or is unavailable in your browser.</strong></p><p>To use the Amazon Web Services Documentation, Javascript must be enabled. Please refer to your browser's Help pages for instructions.</p></div></div></div></div></noscript><div id="main-col-footer" class="awsui-util-font-size-0"><div id="doc-conventions"><a target="_top" href="/general/latest/gr/docconventions.html">Document Conventions</a></div><div class="prev-next"><div id="previous" class="prev-link" accesskey="p" href="./claude-messages-extended-thinking.html">Extended thinking</div><div id="next" class="next-link" accesskey="n" href="./claude-messages-thinking-block-binding.html">Preserved thinking</div></div></div><awsdocs-page-utilities></awsdocs-page-utilities></div><div id="quick-feedback-yes" style="display: none;"><div class="title">Did this page help you? - Yes</div><div class="content"><p>Thanks for letting us know we're doing a good job!</p><p>If you've got a moment, please tell us what we did right so we can do more of it.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-adaptive-thinking.html"></awsui-button></p></div></div><div id="quick-feedback-no" style="display: none;"><div class="title">Did this page help you? - No</div><div class="content"><p>Thanks for letting us know this page needs work. We're sorry we let you down.</p><p>If you've got a moment, please tell us how we can make the documentation better.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-messages-adaptive-thinking.html"></awsui-button></p></div></div></div></body></div></awsdocs-view><div class="page-loading-indicator" id="page-loading-indicator"><awsui-spinner size="large"></awsui-spinner></div></div><div id="tools-panel" dom-region="tools"><awsdocs-tools-panel id="awsdocs-tools-panel"></awsdocs-tools-panel></div></awsui-app-layout><awsdocs-cookie-banner class="doc-cookie-banner"></awsdocs-cookie-banner></div></body></html>

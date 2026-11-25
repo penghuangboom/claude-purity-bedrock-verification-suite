@@ -1,0 +1,3415 @@
+{
+  "sha": "cf95ecc5e0ba846faaf1b11de574367de89fd00c",
+  "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/cf95ecc5e0ba846faaf1b11de574367de89fd00c",
+  "tree": [
+    {
+      "path": ".dockerignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed6c9f32c5e06093575aa274d3932f99850f327c",
+      "size": 891,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ed6c9f32c5e06093575aa274d3932f99850f327c"
+    },
+    {
+      "path": ".env.example",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ea0a991dbe9743808a345cf87114fe9bbb53b47",
+      "size": 8033,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8ea0a991dbe9743808a345cf87114fe9bbb53b47"
+    },
+    {
+      "path": ".eslintrc.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30281309cb554da3bfd73f2c2d228bf7212fec58",
+      "size": 1901,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/30281309cb554da3bfd73f2c2d228bf7212fec58"
+    },
+    {
+      "path": ".gitattributes",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6313b56c57848efce05faa7aa7e901ccfc2886ea",
+      "size": 19,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6313b56c57848efce05faa7aa7e901ccfc2886ea"
+    },
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "de753add3c9b64cc2b16fb5f232ac945cc2bf122",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/de753add3c9b64cc2b16fb5f232ac945cc2bf122"
+    },
+    {
+      "path": ".github/AUTO_RELEASE_GUIDE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "383be0dc34c728a45effc1e6b46914f55fef6f26",
+      "size": 3871,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/383be0dc34c728a45effc1e6b46914f55fef6f26"
+    },
+    {
+      "path": ".github/DOCKER_HUB_SETUP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7718864df2d91560bbb050f52ef5e5507da20cb",
+      "size": 2924,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b7718864df2d91560bbb050f52ef5e5507da20cb"
+    },
+    {
+      "path": ".github/FUNDING.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5217c07c4deb5e04cf123eee681eb95362841dca",
+      "size": 695,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5217c07c4deb5e04cf123eee681eb95362841dca"
+    },
+    {
+      "path": ".github/RELEASE_PROCESS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ba1d3c43ee6c1b747c4bf41fe233e392dc61a2f",
+      "size": 2726,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9ba1d3c43ee6c1b747c4bf41fe233e392dc61a2f"
+    },
+    {
+      "path": ".github/TELEGRAM_SETUP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82f4f8e57576f81039592e077831ccf4ede6c8f9",
+      "size": 3173,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/82f4f8e57576f81039592e077831ccf4ede6c8f9"
+    },
+    {
+      "path": ".github/WORKFLOW_USAGE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4a657800c3150ae943c7e2b647a6aceb90bbcae",
+      "size": 2998,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b4a657800c3150ae943c7e2b647a6aceb90bbcae"
+    },
+    {
+      "path": ".github/cliff.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f78621d3cfc5553193261dae83b963d6ba0112fc",
+      "size": 2438,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f78621d3cfc5553193261dae83b963d6ba0112fc"
+    },
+    {
+      "path": ".github/secret_scanning.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9350743b984840e87a70803683ecd77d7afac9fb",
+      "size": 201,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9350743b984840e87a70803683ecd77d7afac9fb"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9977a4503fe15bad9ba3a30e125a1217a044896c",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/9977a4503fe15bad9ba3a30e125a1217a044896c"
+    },
+    {
+      "path": ".github/workflows/auto-release-pipeline.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e29adc7fca37c22f00f876192003b3c2b8f3d64",
+      "size": 19708,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/4e29adc7fca37c22f00f876192003b3c2b8f3d64"
+    },
+    {
+      "path": ".github/workflows/pr-lint-check.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17de780e1e6425c039ea7c6e42c3ab3b2059498d",
+      "size": 11345,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/17de780e1e6425c039ea7c6e42c3ab3b2059498d"
+    },
+    {
+      "path": ".github/workflows/sync-model-pricing.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da6fb56ca1677d9f5c3c0f42a6332a1a4bf9da0c",
+      "size": 2096,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/da6fb56ca1677d9f5c3c0f42a6332a1a4bf9da0c"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71121e389c9dd4bae4909473675c405fc7ab68ee",
+      "size": 3002,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/71121e389c9dd4bae4909473675c405fc7ab68ee"
+    },
+    {
+      "path": ".prettierrc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c104027017578a00e26bf5a80d406c6ead3f7eb",
+      "size": 286,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7c104027017578a00e26bf5a80d406c6ead3f7eb"
+    },
+    {
+      "path": "CLAUDE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e567752d25fd1b6ecfe09a6727101bb1cbc66ac7",
+      "size": 8733,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e567752d25fd1b6ecfe09a6727101bb1cbc66ac7"
+    },
+    {
+      "path": "Dockerfile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "932506a00e838595a3833faffce9c795750bbf7e",
+      "size": 2129,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/932506a00e838595a3833faffce9c795750bbf7e"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2bf91f733ababcc020aad504db4dc8560c3fddc",
+      "size": 1090,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c2bf91f733ababcc020aad504db4dc8560c3fddc"
+    },
+    {
+      "path": "Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "688df46bc203f37321f3ba26189f04d627b7a674",
+      "size": 6985,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/688df46bc203f37321f3ba26189f04d627b7a674"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54066b374aa9fb3c273f59141c9003b3aca719cf",
+      "size": 28940,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/54066b374aa9fb3c273f59141c9003b3aca719cf"
+    },
+    {
+      "path": "README_EN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c3fa99581cc2c09b9ab81209ed586cd9e63c67b",
+      "size": 19899,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6c3fa99581cc2c09b9ab81209ed586cd9e63c67b"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "034e848032092eaf8ef96eac731b6ed5961987f3",
+      "size": 619,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/034e848032092eaf8ef96eac731b6ed5961987f3"
+    },
+    {
+      "path": "VERSION",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86a301f978ab4715f251304a07aa856a7ce19def",
+      "size": 8,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/86a301f978ab4715f251304a07aa856a7ce19def"
+    },
+    {
+      "path": "cli",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "98bb5a8ee1255a2407c1e8455fc93e51dc489ec3",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/98bb5a8ee1255a2407c1e8455fc93e51dc489ec3"
+    },
+    {
+      "path": "cli/index.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5514c30a7ae19a167a9d7010fc7962bc54257a45",
+      "size": 30603,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5514c30a7ae19a167a9d7010fc7962bc54257a45"
+    },
+    {
+      "path": "config",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "088d07d753111fada3c39e1871791169e83e409d",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/088d07d753111fada3c39e1871791169e83e409d"
+    },
+    {
+      "path": "config/config.example.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "097c5a6825cbae63c5f37fa405c894eb0c889210",
+      "size": 12209,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/097c5a6825cbae63c5f37fa405c894eb0c889210"
+    },
+    {
+      "path": "config/models.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84a65108b0086d3efb61bcdc697fc973498f234e",
+      "size": 3613,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/84a65108b0086d3efb61bcdc697fc973498f234e"
+    },
+    {
+      "path": "config/pricingSource.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "235503f614b1bfebbce27413a62311ce3c78785f",
+      "size": 780,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/235503f614b1bfebbce27413a62311ce3c78785f"
+    },
+    {
+      "path": "docker-compose.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8f78a242a098326cd14d747f96032a4456a77d8",
+      "size": 5307,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d8f78a242a098326cd14d747f96032a4456a77d8"
+    },
+    {
+      "path": "docker-entrypoint.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4e37c50d8081ae7492d47b1d1d6247a0c421409",
+      "size": 1961,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b4e37c50d8081ae7492d47b1d1d6247a0c421409"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0b0c98dc43d9f58fc4952b5c1ae1eb5933c4a98a",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/0b0c98dc43d9f58fc4952b5c1ae1eb5933c4a98a"
+    },
+    {
+      "path": "docs/claude-code-gemini3-guide",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e3d0a911491a692cdcc6f6276fb484b087f06251",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/e3d0a911491a692cdcc6f6276fb484b087f06251"
+    },
+    {
+      "path": "docs/claude-code-gemini3-guide/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8d7189ed6ca16164ea16a32a690e172d6ae1bb4",
+      "size": 5708,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e8d7189ed6ca16164ea16a32a690e172d6ae1bb4"
+    },
+    {
+      "path": "docs/claude-code-gemini3-guide/model-mapping.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "460dc9015a9b6da0dc03fc2398ad0cd07b239f02",
+      "size": 92696,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/460dc9015a9b6da0dc03fc2398ad0cd07b239f02"
+    },
+    {
+      "path": "nodemon.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4b3c5fb67d4367181ef42222c7ff32cf4b82e93",
+      "size": 88,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c4b3c5fb67d4367181ef42222c7ff32cf4b82e93"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9ebcff03ac37757cf1b7777eae29a2ea09c286f",
+      "size": 344248,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d9ebcff03ac37757cf1b7777eae29a2ea09c286f"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9efc01b142eb462ef95286193e3d81282db94ff",
+      "size": 4136,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b9efc01b142eb462ef95286193e3d81282db94ff"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e8dc0fbfc98745061aa3722ec12fa9c9544f72a",
+      "size": 210898,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9e8dc0fbfc98745061aa3722ec12fa9c9544f72a"
+    },
+    {
+      "path": "resources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5933b99f9413635425ac5e597ec2cbdd58eacfa0",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/5933b99f9413635425ac5e597ec2cbdd58eacfa0"
+    },
+    {
+      "path": "resources/model-pricing",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "22dde2c13d8cf3a86945033e88dedd2dec80fc76",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/22dde2c13d8cf3a86945033e88dedd2dec80fc76"
+    },
+    {
+      "path": "resources/model-pricing/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d755de7303341bcb04cf7f74db16c4fd9cefde27",
+      "size": 1452,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d755de7303341bcb04cf7f74db16c4fd9cefde27"
+    },
+    {
+      "path": "resources/model-pricing/model_prices_and_context_window.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03265db3b7e97a0a03ce5800f5d93b41ed47f265",
+      "size": 194438,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/03265db3b7e97a0a03ce5800f5d93b41ed47f265"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "52efefba581b6c86827ba00b819774dfa30c41fe",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/52efefba581b6c86827ba00b819774dfa30c41fe"
+    },
+    {
+      "path": "scripts/analyze-log-sessions.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da76521e901707585c98be11f362582b94448f49",
+      "size": 18955,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/da76521e901707585c98be11f362582b94448f49"
+    },
+    {
+      "path": "scripts/check-redis-keys.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93d70fb1651b52935deb644b45746a9ebc89a744",
+      "size": 1242,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/93d70fb1651b52935deb644b45746a9ebc89a744"
+    },
+    {
+      "path": "scripts/data-transfer-enhanced.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c8655b9f07af72f7784b2d934bab9c65ad64aac",
+      "size": 43793,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3c8655b9f07af72f7784b2d934bab9c65ad64aac"
+    },
+    {
+      "path": "scripts/data-transfer.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39ca10d35284c0cd389d3bcbe849050fa7cc0e49",
+      "size": 22419,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/39ca10d35284c0cd389d3bcbe849050fa7cc0e49"
+    },
+    {
+      "path": "scripts/debug-redis-keys.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4cd7e9d3d09c7b3ca6fce6519166b1bf6f41617d",
+      "size": 3767,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/4cd7e9d3d09c7b3ca6fce6519166b1bf6f41617d"
+    },
+    {
+      "path": "scripts/fix-inquirer.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c21592bb4312987a089f3c69a6c6111c1587e4b6",
+      "size": 861,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c21592bb4312987a089f3c69a6c6111c1587e4b6"
+    },
+    {
+      "path": "scripts/fix-usage-stats.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af9cf984297cd1ca25237c6bd03a3adb8cceeb34",
+      "size": 7923,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/af9cf984297cd1ca25237c6bd03a3adb8cceeb34"
+    },
+    {
+      "path": "scripts/generate-test-data.js",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "6429f90a9998237fdf277e0fc31efcc742393260",
+      "size": 11063,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6429f90a9998237fdf277e0fc31efcc742393260"
+    },
+    {
+      "path": "scripts/manage-session-windows.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "781af5ccf44009694e7ca516aef85b40057e7e46",
+      "size": 18543,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/781af5ccf44009694e7ca516aef85b40057e7e46"
+    },
+    {
+      "path": "scripts/manage.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df8a14f036731c0a51aae9e7f5646e00cd5bd241",
+      "size": 8877,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/df8a14f036731c0a51aae9e7f5646e00cd5bd241"
+    },
+    {
+      "path": "scripts/manage.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "11ef91811b273051ddd83e0d481481047f2e6948",
+      "size": 56981,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/11ef91811b273051ddd83e0d481481047f2e6948"
+    },
+    {
+      "path": "scripts/migrate-apikey-expiry.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b418169f6f55720ea1039e14d65ee315b6455b98",
+      "size": 5722,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b418169f6f55720ea1039e14d65ee315b6455b98"
+    },
+    {
+      "path": "scripts/migrate-usage-index.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcbb1629bad230e57376df7d857e056e5c9620da",
+      "size": 4106,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/bcbb1629bad230e57376df7d857e056e5c9620da"
+    },
+    {
+      "path": "scripts/monitor-enhanced.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "fc7c8c40e478eedd3183b9838926441f7e452c02",
+      "size": 10268,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fc7c8c40e478eedd3183b9838926441f7e452c02"
+    },
+    {
+      "path": "scripts/reset-request-detail-retention-hours.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2313c4401a82a7a20e6da68ad291c4551c2073c7",
+      "size": 3890,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2313c4401a82a7a20e6da68ad291c4551c2073c7"
+    },
+    {
+      "path": "scripts/setup.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ad76a9babb4187d25e63f4eea3aaaf49ec64d25",
+      "size": 4638,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1ad76a9babb4187d25e63f4eea3aaaf49ec64d25"
+    },
+    {
+      "path": "scripts/status-unified.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "878f9c4dab0008a3181c85d29036d8022036a0c3",
+      "size": 8625,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/878f9c4dab0008a3181c85d29036d8022036a0c3"
+    },
+    {
+      "path": "scripts/test-account-display.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de5daad042a25ef46dcd2fa5ae1082c93b7ffb69",
+      "size": 5171,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/de5daad042a25ef46dcd2fa5ae1082c93b7ffb69"
+    },
+    {
+      "path": "scripts/test-api-response.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ed3f0ee53a5a1d889603ae78fec6c5c405764ec",
+      "size": 5581,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7ed3f0ee53a5a1d889603ae78fec6c5c405764ec"
+    },
+    {
+      "path": "scripts/test-bedrock-models.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad325b8176f8c6dd9dad6fbc549ecea0be2c3703",
+      "size": 964,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ad325b8176f8c6dd9dad6fbc549ecea0be2c3703"
+    },
+    {
+      "path": "scripts/test-billing-events.js",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "68edc3f6a126c7d218338c114020fe9f71402c6c",
+      "size": 9331,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/68edc3f6a126c7d218338c114020fe9f71402c6c"
+    },
+    {
+      "path": "scripts/test-dedicated-accounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b22202298152f6c5c0cc45a70d6f098531bb5d3",
+      "size": 3972,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7b22202298152f6c5c0cc45a70d6f098531bb5d3"
+    },
+    {
+      "path": "scripts/test-gemini-refresh.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2ac6386ac84367ed9c57190cd19e2816fb772868",
+      "size": 5102,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2ac6386ac84367ed9c57190cd19e2816fb772868"
+    },
+    {
+      "path": "scripts/test-group-scheduling.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a604e6d03b3bb36906c12f593822504812245898",
+      "size": 17692,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a604e6d03b3bb36906c12f593822504812245898"
+    },
+    {
+      "path": "scripts/test-model-mapping.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ade02e7f6e9e3c7ceff8e9ee1e95d4277c2f4137",
+      "size": 1167,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ade02e7f6e9e3c7ceff8e9ee1e95d4277c2f4137"
+    },
+    {
+      "path": "scripts/test-official-models.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d87953fafd3751956c83fa9bc462401c60f16b45",
+      "size": 3785,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d87953fafd3751956c83fa9bc462401c60f16b45"
+    },
+    {
+      "path": "scripts/test-pricing-fallback.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "039d00e8e94dc6acc5a539b8f821a62034d94eb0",
+      "size": 3070,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/039d00e8e94dc6acc5a539b8f821a62034d94eb0"
+    },
+    {
+      "path": "scripts/test-web-dist.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48964fcf98f1dfa853458fc3c12468c122a53b80",
+      "size": 5935,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/48964fcf98f1dfa853458fc3c12468c122a53b80"
+    },
+    {
+      "path": "scripts/test-window-remaining.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "79551eea9c65c02516cca155c6e213f3b65310a9",
+      "size": 2857,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/79551eea9c65c02516cca155c6e213f3b65310a9"
+    },
+    {
+      "path": "scripts/update-model-pricing.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e670f246f9dd27dccee89b81d9201e734fa5baf",
+      "size": 8323,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3e670f246f9dd27dccee89b81d9201e734fa5baf"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "355c91c34ae4243277c24bdaf51bdebfde70b3a8",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/355c91c34ae4243277c24bdaf51bdebfde70b3a8"
+    },
+    {
+      "path": "src/app.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c7e6f3887d2473a8076f45018a014f8eadc7c94",
+      "size": 35080,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9c7e6f3887d2473a8076f45018a014f8eadc7c94"
+    },
+    {
+      "path": "src/cli",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3fd663b007a665dd9c1fa3f2ac8df3858a9acc2a",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/3fd663b007a665dd9c1fa3f2ac8df3858a9acc2a"
+    },
+    {
+      "path": "src/cli/initCosts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35ab75d477aafb78ef19a563860be3cfb4414255",
+      "size": 916,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/35ab75d477aafb78ef19a563860be3cfb4414255"
+    },
+    {
+      "path": "src/handlers",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "baa01a8909dddd5bdfeb7528fdd287abafa24cb5",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/baa01a8909dddd5bdfeb7528fdd287abafa24cb5"
+    },
+    {
+      "path": "src/handlers/geminiHandlers.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0acf94a38a912603191a7187db075cf2d29a4e9",
+      "size": 94266,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d0acf94a38a912603191a7187db075cf2d29a4e9"
+    },
+    {
+      "path": "src/middleware",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4da751038097ae83cc443448ad6dcca5a25ecbc6",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/4da751038097ae83cc443448ad6dcca5a25ecbc6"
+    },
+    {
+      "path": "src/middleware/auth.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8e0cd2163defe7a4fb81c47ee8645e081b6ad4e",
+      "size": 79221,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e8e0cd2163defe7a4fb81c47ee8645e081b6ad4e"
+    },
+    {
+      "path": "src/middleware/browserFallback.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed82532c204526bd84d5cdbacc815688ee92a655",
+      "size": 2422,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ed82532c204526bd84d5cdbacc815688ee92a655"
+    },
+    {
+      "path": "src/models",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e776b409e295dafbcd4de3eab89055a0435b0a2a",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/e776b409e295dafbcd4de3eab89055a0435b0a2a"
+    },
+    {
+      "path": "src/models/redis.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41feef4f257f401b07461bf611e68b5dd8891ed5",
+      "size": 187803,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/41feef4f257f401b07461bf611e68b5dd8891ed5"
+    },
+    {
+      "path": "src/routes",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a3dd04741b81f7bdeac753fe74a763e933c2b468",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/a3dd04741b81f7bdeac753fe74a763e933c2b468"
+    },
+    {
+      "path": "src/routes/admin",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6c01685a4f7e1d3f848c6ec0e2e2f4565dba5fc3",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/6c01685a4f7e1d3f848c6ec0e2e2f4565dba5fc3"
+    },
+    {
+      "path": "src/routes/admin/accountBalance.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b23c9a7ed6934adebb62b5990a3fb8e38e7aaaec",
+      "size": 7370,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b23c9a7ed6934adebb62b5990a3fb8e38e7aaaec"
+    },
+    {
+      "path": "src/routes/admin/accountGroups.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ec837e75bc7be94c07c52cced0a04ea2a4f9ee5",
+      "size": 5257,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5ec837e75bc7be94c07c52cced0a04ea2a4f9ee5"
+    },
+    {
+      "path": "src/routes/admin/apiKeys.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d4a3fada4a0331852460879b0b790341e2f881c7",
+      "size": 91018,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d4a3fada4a0331852460879b0b790341e2f881c7"
+    },
+    {
+      "path": "src/routes/admin/azureOpenaiAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "58170a176502ac1f379f8a23de146d38d8367480",
+      "size": 15583,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/58170a176502ac1f379f8a23de146d38d8367480"
+    },
+    {
+      "path": "src/routes/admin/balanceScripts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef7ffa01e90bf5a09ced882f42e50dc8f7517c77",
+      "size": 1463,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ef7ffa01e90bf5a09ced882f42e50dc8f7517c77"
+    },
+    {
+      "path": "src/routes/admin/bedrockAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0c119219cdd1cc86211803a432ca7f284b606150",
+      "size": 12563,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0c119219cdd1cc86211803a432ca7f284b606150"
+    },
+    {
+      "path": "src/routes/admin/ccrAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66657a648dd168cc3d98eb5c5652fcdca9b2df79",
+      "size": 17483,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/66657a648dd168cc3d98eb5c5652fcdca9b2df79"
+    },
+    {
+      "path": "src/routes/admin/claudeAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff1215d28f55cdab047bd39b8ff60072e9cfd221",
+      "size": 41352,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ff1215d28f55cdab047bd39b8ff60072e9cfd221"
+    },
+    {
+      "path": "src/routes/admin/claudeConsoleAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b907d3e6d6bca7b1ab29bc08bb05e730b513c6c0",
+      "size": 18679,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b907d3e6d6bca7b1ab29bc08bb05e730b513c6c0"
+    },
+    {
+      "path": "src/routes/admin/claudeRelayConfig.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43453b8e244fb5864468fcc0141252184763a130",
+      "size": 10783,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/43453b8e244fb5864468fcc0141252184763a130"
+    },
+    {
+      "path": "src/routes/admin/concurrency.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9325b5a8849bde5392444f1a198b32e4751db048",
+      "size": 9527,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9325b5a8849bde5392444f1a198b32e4751db048"
+    },
+    {
+      "path": "src/routes/admin/dashboard.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c717f55ce060a6b286b163d19f743ae77689c20f",
+      "size": 22039,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c717f55ce060a6b286b163d19f743ae77689c20f"
+    },
+    {
+      "path": "src/routes/admin/droidAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de0dd02f87442487c95068c2949187b517ed7bc5",
+      "size": 25422,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/de0dd02f87442487c95068c2949187b517ed7bc5"
+    },
+    {
+      "path": "src/routes/admin/errorHistory.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "314383f48d5fa4c2e4ea88928b3ad43d6112b366",
+      "size": 1450,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/314383f48d5fa4c2e4ea88928b3ad43d6112b366"
+    },
+    {
+      "path": "src/routes/admin/geminiAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f756b46cd86c140356616ea9c83d768bfa2eae82",
+      "size": 20811,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f756b46cd86c140356616ea9c83d768bfa2eae82"
+    },
+    {
+      "path": "src/routes/admin/geminiApiAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "568380ae3d8e677d6a5c6a8aab66bcb7d6ad0766",
+      "size": 20254,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/568380ae3d8e677d6a5c6a8aab66bcb7d6ad0766"
+    },
+    {
+      "path": "src/routes/admin/grokAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c4d2ad25707df61aa2e594da8ae3f520ca3f392",
+      "size": 18202,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8c4d2ad25707df61aa2e594da8ae3f520ca3f392"
+    },
+    {
+      "path": "src/routes/admin/index.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e83fd589df0d56c96cb88967c6ebb6dc5d1d16b",
+      "size": 2636,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7e83fd589df0d56c96cb88967c6ebb6dc5d1d16b"
+    },
+    {
+      "path": "src/routes/admin/openaiAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0c350e95069b5111e08f3bf9ed28b865a6721a6",
+      "size": 28187,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f0c350e95069b5111e08f3bf9ed28b865a6721a6"
+    },
+    {
+      "path": "src/routes/admin/openaiResponsesAccounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a3409e6cfa57515cee2949571a5b2c5451344e8",
+      "size": 18921,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5a3409e6cfa57515cee2949571a5b2c5451344e8"
+    },
+    {
+      "path": "src/routes/admin/quotaCards.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "67fc1a68b857ff4b4736a7196869b0bbe9d37250",
+      "size": 6840,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/67fc1a68b857ff4b4736a7196869b0bbe9d37250"
+    },
+    {
+      "path": "src/routes/admin/requestDetails.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fbdfad1696d06afd5bd2f7e910380ac5e41348b6",
+      "size": 2542,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fbdfad1696d06afd5bd2f7e910380ac5e41348b6"
+    },
+    {
+      "path": "src/routes/admin/serviceRates.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa8cdaf1056dbb5debdbe15200a626a36fb4f238",
+      "size": 1847,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fa8cdaf1056dbb5debdbe15200a626a36fb4f238"
+    },
+    {
+      "path": "src/routes/admin/sync.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a194f0e68d793476756a45650039d4c735caa171",
+      "size": 15310,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a194f0e68d793476756a45650039d4c735caa171"
+    },
+    {
+      "path": "src/routes/admin/system.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9937a6c6f311df33a7fa11f92a69f4747f0ac47b",
+      "size": 13900,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9937a6c6f311df33a7fa11f92a69f4747f0ac47b"
+    },
+    {
+      "path": "src/routes/admin/usageStats.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2bfe8a6b632d0b6c0274fba7452be49b33c09d4c",
+      "size": 121123,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2bfe8a6b632d0b6c0274fba7452be49b33c09d4c"
+    },
+    {
+      "path": "src/routes/admin/utils.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49c020157ff85d2906a50e5d1f0c7b984e065b19",
+      "size": 2227,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/49c020157ff85d2906a50e5d1f0c7b984e065b19"
+    },
+    {
+      "path": "src/routes/api.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1bad7731321d9543ff5dd49e92c61a3a55463750",
+      "size": 71139,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1bad7731321d9543ff5dd49e92c61a3a55463750"
+    },
+    {
+      "path": "src/routes/apiStats.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4016c5110a6bd8f07cb5c0e700b9daf18f97926",
+      "size": 56488,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a4016c5110a6bd8f07cb5c0e700b9daf18f97926"
+    },
+    {
+      "path": "src/routes/azureOpenaiRoutes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9cf14318b79cb29a0be691f7d76ab096f871c28c",
+      "size": 17260,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9cf14318b79cb29a0be691f7d76ab096f871c28c"
+    },
+    {
+      "path": "src/routes/droidRoutes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e471ceecccbeb3512bbed95cff3a9a9ac6c85f3",
+      "size": 5198,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7e471ceecccbeb3512bbed95cff3a9a9ac6c85f3"
+    },
+    {
+      "path": "src/routes/geminiRoutes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fdbcd45bb67f8f25d40a932edce7faa86fd0b73",
+      "size": 3710,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8fdbcd45bb67f8f25d40a932edce7faa86fd0b73"
+    },
+    {
+      "path": "src/routes/grokRoutes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d298aa61dc255d081630b3aaece61b00e8d57d3f",
+      "size": 4137,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d298aa61dc255d081630b3aaece61b00e8d57d3f"
+    },
+    {
+      "path": "src/routes/openaiClaudeRoutes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "89fba4b4cabd26abbe7ee9ec74bc83f516d4e9ae",
+      "size": 19866,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/89fba4b4cabd26abbe7ee9ec74bc83f516d4e9ae"
+    },
+    {
+      "path": "src/routes/openaiGeminiRoutes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c019375d4c02199991f946d68d5d289e44f67e86",
+      "size": 27196,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c019375d4c02199991f946d68d5d289e44f67e86"
+    },
+    {
+      "path": "src/routes/openaiRoutes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "505ca29247bc1eb3364649aec2ed5e6690bcdddc",
+      "size": 60570,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/505ca29247bc1eb3364649aec2ed5e6690bcdddc"
+    },
+    {
+      "path": "src/routes/standardGeminiRoutes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fefe611a0a00c0167315802a4b1f832b809242b3",
+      "size": 7378,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fefe611a0a00c0167315802a4b1f832b809242b3"
+    },
+    {
+      "path": "src/routes/unified.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69eef3b080e70283d104b33868b64b348c3c4d79",
+      "size": 29699,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/69eef3b080e70283d104b33868b64b348c3c4d79"
+    },
+    {
+      "path": "src/routes/userRoutes.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55cbcc4f85bb14af5dea06edf1d8af9aca4d9ddc",
+      "size": 27682,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/55cbcc4f85bb14af5dea06edf1d8af9aca4d9ddc"
+    },
+    {
+      "path": "src/routes/web.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "547b9869b94cebc7210a14b26309a8aa84e7b824",
+      "size": 11901,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/547b9869b94cebc7210a14b26309a8aa84e7b824"
+    },
+    {
+      "path": "src/routes/webhook.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "98cd3d44105709d0bd62685e6f68006c4f62184b",
+      "size": 12465,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/98cd3d44105709d0bd62685e6f68006c4f62184b"
+    },
+    {
+      "path": "src/services",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ffefeb2bf9280a1f3a791f67d6f99f1255d227c2",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/ffefeb2bf9280a1f3a791f67d6f99f1255d227c2"
+    },
+    {
+      "path": "src/services/account",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e2977914209a02f39832dabc36463b8ae8e724c7",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/e2977914209a02f39832dabc36463b8ae8e724c7"
+    },
+    {
+      "path": "src/services/account/accountBalanceService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7a95de55271b3b16bf9dad5f0226f5329fa5d9b",
+      "size": 24618,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e7a95de55271b3b16bf9dad5f0226f5329fa5d9b"
+    },
+    {
+      "path": "src/services/account/azureOpenaiAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f611d82167e56afb08ee8c97d03d7dd1826febe",
+      "size": 18747,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6f611d82167e56afb08ee8c97d03d7dd1826febe"
+    },
+    {
+      "path": "src/services/account/bedrockAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f1c7bfde3dd2cefc2c391e690c25acddb292bbb7",
+      "size": 29387,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f1c7bfde3dd2cefc2c391e690c25acddb292bbb7"
+    },
+    {
+      "path": "src/services/account/ccrAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e26f6636231649c0b0b985887bc86f211460b3d8",
+      "size": 31866,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e26f6636231649c0b0b985887bc86f211460b3d8"
+    },
+    {
+      "path": "src/services/account/claudeAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8597ba70643474fc4a56a41deccf254b665a63d1",
+      "size": 134892,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8597ba70643474fc4a56a41deccf254b665a63d1"
+    },
+    {
+      "path": "src/services/account/claudeConsoleAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b83c6f286d85d842a71afe4f970dc63e67fc86d",
+      "size": 56823,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1b83c6f286d85d842a71afe4f970dc63e67fc86d"
+    },
+    {
+      "path": "src/services/account/droidAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd9b7980131a4a398dddf2a12449e41387a36b27",
+      "size": 53424,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/cd9b7980131a4a398dddf2a12449e41387a36b27"
+    },
+    {
+      "path": "src/services/account/geminiAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7dc0f419ceaf6e011eb1d7891de5193226c0c255",
+      "size": 58994,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7dc0f419ceaf6e011eb1d7891de5193226c0c255"
+    },
+    {
+      "path": "src/services/account/geminiApiAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a455c922c99a6e45ca1f237e5a6a62b3b77c7c09",
+      "size": 19583,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a455c922c99a6e45ca1f237e5a6a62b3b77c7c09"
+    },
+    {
+      "path": "src/services/account/grokAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f4c0e31579ffa676287db277691a3259784bc07",
+      "size": 23002,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9f4c0e31579ffa676287db277691a3259784bc07"
+    },
+    {
+      "path": "src/services/account/openaiAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fa80861c58d2b083c288847acbe8b4a8aa8bbfc",
+      "size": 42570,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8fa80861c58d2b083c288847acbe8b4a8aa8bbfc"
+    },
+    {
+      "path": "src/services/account/openaiResponsesAccountService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "484df602c63d63aeae54fb1a8f46352ca5fb49fc",
+      "size": 21165,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/484df602c63d63aeae54fb1a8f46352ca5fb49fc"
+    },
+    {
+      "path": "src/services/accountGroupService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ae37ce3e5b2963a2662f97ac50821135f97a08f",
+      "size": 19875,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6ae37ce3e5b2963a2662f97ac50821135f97a08f"
+    },
+    {
+      "path": "src/services/accountNameCacheService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "670f3d3394d42ae4025c8de1afb49c5143d3bc26",
+      "size": 9971,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/670f3d3394d42ae4025c8de1afb49c5143d3bc26"
+    },
+    {
+      "path": "src/services/accountTestSchedulerService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0a21cebe333480888ef9a59acb4819a4a3ab80d",
+      "size": 12426,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c0a21cebe333480888ef9a59acb4819a4a3ab80d"
+    },
+    {
+      "path": "src/services/anthropicGeminiBridgeService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7200bbe7dc8fbe38ad8cd2f473a8776ff674dc91",
+      "size": 101063,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7200bbe7dc8fbe38ad8cd2f473a8776ff674dc91"
+    },
+    {
+      "path": "src/services/antigravityClient.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dcdf4f1fef1beb61ce0541ced48ea524b2f284d8",
+      "size": 17430,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/dcdf4f1fef1beb61ce0541ced48ea524b2f284d8"
+    },
+    {
+      "path": "src/services/apiKeyIndexService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a5963a16ac7dd2d66f00dca9ad8ef567926ab29",
+      "size": 20100,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1a5963a16ac7dd2d66f00dca9ad8ef567926ab29"
+    },
+    {
+      "path": "src/services/apiKeyService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c8c4caaa5fed4b72d7c4d11657ee189bb734239",
+      "size": 102637,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2c8c4caaa5fed4b72d7c4d11657ee189bb734239"
+    },
+    {
+      "path": "src/services/balanceProviders",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6f41b1f5b9183cbbf02050786ac47b400115dfa5",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/6f41b1f5b9183cbbf02050786ac47b400115dfa5"
+    },
+    {
+      "path": "src/services/balanceProviders/baseBalanceProvider.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ececd2e5e54611409744462bec870c864b74218b",
+      "size": 3572,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ececd2e5e54611409744462bec870c864b74218b"
+    },
+    {
+      "path": "src/services/balanceProviders/claudeBalanceProvider.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "897830282b9e009930d48d6c5ec129d2101957dc",
+      "size": 870,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/897830282b9e009930d48d6c5ec129d2101957dc"
+    },
+    {
+      "path": "src/services/balanceProviders/claudeConsoleBalanceProvider.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f5441047cb6c60e558327d1cb3e47ae6efd1f5fc",
+      "size": 390,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f5441047cb6c60e558327d1cb3e47ae6efd1f5fc"
+    },
+    {
+      "path": "src/services/balanceProviders/geminiBalanceProvider.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f7fb7830918aed02f532a827b8ffe8d3f56f27d",
+      "size": 6568,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0f7fb7830918aed02f532a827b8ffe8d3f56f27d"
+    },
+    {
+      "path": "src/services/balanceProviders/genericBalanceProvider.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b3efe2b5a23680748e0e6588b1847b4cc2a1883",
+      "size": 564,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6b3efe2b5a23680748e0e6588b1847b4cc2a1883"
+    },
+    {
+      "path": "src/services/balanceProviders/index.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "47806f1dd1a6a46dd29dcbeb0f848ebaa5857051",
+      "size": 1349,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/47806f1dd1a6a46dd29dcbeb0f848ebaa5857051"
+    },
+    {
+      "path": "src/services/balanceProviders/openaiResponsesBalanceProvider.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ff8433eac9acf8f784f362a53c08c657bfe9caa",
+      "size": 1467,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9ff8433eac9acf8f784f362a53c08c657bfe9caa"
+    },
+    {
+      "path": "src/services/balanceScriptService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d348d33540192661b69971cd43701b393d2e918",
+      "size": 5940,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3d348d33540192661b69971cd43701b393d2e918"
+    },
+    {
+      "path": "src/services/billingEventPublisher.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82631d40811330c8f81c5fbcbde7d0057503c645",
+      "size": 6652,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/82631d40811330c8f81c5fbcbde7d0057503c645"
+    },
+    {
+      "path": "src/services/claudeCodeHeadersService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8990e3175c2c2d6ec3119d0a97635ebeb548a565",
+      "size": 6747,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8990e3175c2c2d6ec3119d0a97635ebeb548a565"
+    },
+    {
+      "path": "src/services/claudeRelayConfigService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f668af08e58df09de12b61a733ad1819fa8f4b3b",
+      "size": 13839,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f668af08e58df09de12b61a733ad1819fa8f4b3b"
+    },
+    {
+      "path": "src/services/codexToOpenAI.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e040c3187b94b6e951ef1419f411b1d900932c08",
+      "size": 20341,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e040c3187b94b6e951ef1419f411b1d900932c08"
+    },
+    {
+      "path": "src/services/costInitService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a926d2c872fa2a03a8413ca4885611cf4a829dfe",
+      "size": 10538,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a926d2c872fa2a03a8413ca4885611cf4a829dfe"
+    },
+    {
+      "path": "src/services/costRankService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "edd9acdeb3506f74a5d3665f38e20431a3c125fa",
+      "size": 17083,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/edd9acdeb3506f74a5d3665f38e20431a3c125fa"
+    },
+    {
+      "path": "src/services/geminiToOpenAI.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82a60eee02176b2ad7be8eebc7ed858d6e998f57",
+      "size": 11317,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/82a60eee02176b2ad7be8eebc7ed858d6e998f57"
+    },
+    {
+      "path": "src/services/ldapService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86fdb88da53cca880cc2d73f2b9fd44841f4bdd3",
+      "size": 23966,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/86fdb88da53cca880cc2d73f2b9fd44841f4bdd3"
+    },
+    {
+      "path": "src/services/modelService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ac47ec80ab1cf7a670ccbf4dce262db16e4e619",
+      "size": 3746,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3ac47ec80ab1cf7a670ccbf4dce262db16e4e619"
+    },
+    {
+      "path": "src/services/openaiToClaude.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f335f0e0be8b5aa2081ec162f2188b7f0d7b927",
+      "size": 13682,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1f335f0e0be8b5aa2081ec162f2188b7f0d7b927"
+    },
+    {
+      "path": "src/services/pricingService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87ef77bbd6f468f358e6af3abb60032b5515de63",
+      "size": 29838,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/87ef77bbd6f468f358e6af3abb60032b5515de63"
+    },
+    {
+      "path": "src/services/quotaCardService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "986250963129c00eca7b2613b5296ba990087581",
+      "size": 22050,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/986250963129c00eca7b2613b5296ba990087581"
+    },
+    {
+      "path": "src/services/rateLimitCleanupService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1107c90bd176dc54f4db34d9bb147a639edd3fe8",
+      "size": 19088,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1107c90bd176dc54f4db34d9bb147a639edd3fe8"
+    },
+    {
+      "path": "src/services/relay",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "59487c0df24296335673c685a3e559a7d2de7cc8",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/59487c0df24296335673c685a3e559a7d2de7cc8"
+    },
+    {
+      "path": "src/services/relay/antigravityRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1513ed59c2e2fb38e9d63a060741985f990d9c8d",
+      "size": 4441,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1513ed59c2e2fb38e9d63a060741985f990d9c8d"
+    },
+    {
+      "path": "src/services/relay/azureOpenaiRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed6e5dc9c96982c36dc2d5facd36b74ee5a57f98",
+      "size": 25466,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ed6e5dc9c96982c36dc2d5facd36b74ee5a57f98"
+    },
+    {
+      "path": "src/services/relay/bedrockRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b36aa618318305a66a1a775a15ef64caae340494",
+      "size": 32213,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b36aa618318305a66a1a775a15ef64caae340494"
+    },
+    {
+      "path": "src/services/relay/ccrRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c6cd76df7f4fa06606d25c3263131454c7a29b7e",
+      "size": 37185,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c6cd76df7f4fa06606d25c3263131454c7a29b7e"
+    },
+    {
+      "path": "src/services/relay/claudeConsoleRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b8be5ce9a89ebf78141962becb5f8774b826c54",
+      "size": 61917,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2b8be5ce9a89ebf78141962becb5f8774b826c54"
+    },
+    {
+      "path": "src/services/relay/claudeRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3acdfcc130d51298572a6aaaea2fbd5fd449d39",
+      "size": 137021,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a3acdfcc130d51298572a6aaaea2fbd5fd449d39"
+    },
+    {
+      "path": "src/services/relay/droidRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f98c977b941c5e70b2e8f235832debe9f317c4dd",
+      "size": 50084,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f98c977b941c5e70b2e8f235832debe9f317c4dd"
+    },
+    {
+      "path": "src/services/relay/geminiRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5aee7c19b9b48c1ec66258506adef0706da529e4",
+      "size": 16319,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5aee7c19b9b48c1ec66258506adef0706da529e4"
+    },
+    {
+      "path": "src/services/relay/grokRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ef3863168713017cb236995535aa010ea65d4ad",
+      "size": 14442,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8ef3863168713017cb236995535aa010ea65d4ad"
+    },
+    {
+      "path": "src/services/relay/openaiResponsesRelayService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dbe65cceaa702c392b1bf76d8777c291ba8d5985",
+      "size": 33571,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/dbe65cceaa702c392b1bf76d8777c291ba8d5985"
+    },
+    {
+      "path": "src/services/requestBodyRuleService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2632fe90e145927debeab4225c758fcc34ac79f",
+      "size": 4635,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f2632fe90e145927debeab4225c758fcc34ac79f"
+    },
+    {
+      "path": "src/services/requestDetailService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "901b2d3568e85d2ff92e01015e57a9324606da50",
+      "size": 49777,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/901b2d3568e85d2ff92e01015e57a9324606da50"
+    },
+    {
+      "path": "src/services/requestIdentityService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c10fb5e807a50a674cdd8c8c040a78a12fa81629",
+      "size": 10684,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c10fb5e807a50a674cdd8c8c040a78a12fa81629"
+    },
+    {
+      "path": "src/services/scheduler",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8989d261cb72521193e332ada79717518998b75d",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/8989d261cb72521193e332ada79717518998b75d"
+    },
+    {
+      "path": "src/services/scheduler/droidScheduler.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba6796aa3ffb60096f5b53762da02c8bc1d63991",
+      "size": 6466,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ba6796aa3ffb60096f5b53762da02c8bc1d63991"
+    },
+    {
+      "path": "src/services/scheduler/grokScheduler.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d4b87062a7be7912f104867e1f9d62490b7f07f5",
+      "size": 5147,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d4b87062a7be7912f104867e1f9d62490b7f07f5"
+    },
+    {
+      "path": "src/services/scheduler/unifiedClaudeScheduler.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "220a0f378d53974fdb41b06aec98c6e6da6eddc9",
+      "size": 74058,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/220a0f378d53974fdb41b06aec98c6e6da6eddc9"
+    },
+    {
+      "path": "src/services/scheduler/unifiedGeminiScheduler.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80f1bc74cf69fcc69b029c6afb59761284b120d1",
+      "size": 32888,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/80f1bc74cf69fcc69b029c6afb59761284b120d1"
+    },
+    {
+      "path": "src/services/scheduler/unifiedOpenAIScheduler.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "05fbd1bc6bad2632f59d31a99de4f23afe674600",
+      "size": 38059,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/05fbd1bc6bad2632f59d31a99de4f23afe674600"
+    },
+    {
+      "path": "src/services/serviceRatesService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13ff637e025ee57852ad907999347ba763eb5ba2",
+      "size": 6220,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/13ff637e025ee57852ad907999347ba763eb5ba2"
+    },
+    {
+      "path": "src/services/tokenRefreshService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48e1cc7f1ccfad9ceee616b0bee4c3e741590692",
+      "size": 4146,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/48e1cc7f1ccfad9ceee616b0bee4c3e741590692"
+    },
+    {
+      "path": "src/services/userMessageQueueService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6bf46c72eb5b76319fb45b0c54ab2db44104fb69",
+      "size": 11664,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6bf46c72eb5b76319fb45b0c54ab2db44104fb69"
+    },
+    {
+      "path": "src/services/userService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c8b4b0f8802fb8870cb28f5cf75fc290810b4162",
+      "size": 18839,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c8b4b0f8802fb8870cb28f5cf75fc290810b4162"
+    },
+    {
+      "path": "src/services/webhookConfigService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea689853058e2501d9fab6cbe439860e20b51799",
+      "size": 13223,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ea689853058e2501d9fab6cbe439860e20b51799"
+    },
+    {
+      "path": "src/services/webhookService.js",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d380b32990333fbd7f342248c46479e64e447190",
+      "size": 23507,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d380b32990333fbd7f342248c46479e64e447190"
+    },
+    {
+      "path": "src/services/weeklyClaudeCostInitService.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5031bdddd2d3377491947c8012b1fbeca380a520",
+      "size": 16376,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5031bdddd2d3377491947c8012b1fbeca380a520"
+    },
+    {
+      "path": "src/utils",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "56af21f95e90070b4fc56745cd04b68d2823ce53",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/56af21f95e90070b4fc56745cd04b68d2823ce53"
+    },
+    {
+      "path": "src/utils/accountRollingUsage.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4cb75e0586fc31e9c5b0a3eabc019562c0bc57d",
+      "size": 6088,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e4cb75e0586fc31e9c5b0a3eabc019562c0bc57d"
+    },
+    {
+      "path": "src/utils/anthropicRequestDump.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e755064e667901086ae5f70e362fb9ca975a49c",
+      "size": 2981,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8e755064e667901086ae5f70e362fb9ca975a49c"
+    },
+    {
+      "path": "src/utils/anthropicResponseDump.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c21605bce22ac01c6bd184e1da30485c7f92c753",
+      "size": 3481,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c21605bce22ac01c6bd184e1da30485c7f92c753"
+    },
+    {
+      "path": "src/utils/antigravityModel.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf400dbe1802fe599cc9c2fb27219e420d55b80d",
+      "size": 5110,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/bf400dbe1802fe599cc9c2fb27219e420d55b80d"
+    },
+    {
+      "path": "src/utils/antigravityUpstreamDump.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "56120aa593ec830e1449187b1e55d9a65fbdf96f",
+      "size": 3452,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/56120aa593ec830e1449187b1e55d9a65fbdf96f"
+    },
+    {
+      "path": "src/utils/antigravityUpstreamResponseDump.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "177b1d11243180356363fbf9dbab11db449bdbb3",
+      "size": 5280,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/177b1d11243180356363fbf9dbab11db449bdbb3"
+    },
+    {
+      "path": "src/utils/cacheMonitor.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ece5e478d1b0bfafd1e2e6d6d623d6516efa2b0f",
+      "size": 8713,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ece5e478d1b0bfafd1e2e6d6d623d6516efa2b0f"
+    },
+    {
+      "path": "src/utils/commonHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1af5a00cc1e60637a4aae084e75dcf47bb9e9f40",
+      "size": 11194,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1af5a00cc1e60637a4aae084e75dcf47bb9e9f40"
+    },
+    {
+      "path": "src/utils/contents.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f9bd3dd0db73d71c861974a54174d9eb91d0875",
+      "size": 57109,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1f9bd3dd0db73d71c861974a54174d9eb91d0875"
+    },
+    {
+      "path": "src/utils/costCalculator.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c745997ef96ebe9eaad276a31b11e564af86ad58",
+      "size": 14397,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c745997ef96ebe9eaad276a31b11e564af86ad58"
+    },
+    {
+      "path": "src/utils/dateHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a8a333cc1d5ccee8746a7a38a6422f8034ad011",
+      "size": 3435,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7a8a333cc1d5ccee8746a7a38a6422f8034ad011"
+    },
+    {
+      "path": "src/utils/errorSanitizer.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7cb927f40e1ab6bc0497cc64b24aed27dae38b98",
+      "size": 8017,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7cb927f40e1ab6bc0497cc64b24aed27dae38b98"
+    },
+    {
+      "path": "src/utils/featureFlags.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2dd4f07a45ee7c3aaadf3ac8a8e580a07a240e7",
+      "size": 1372,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c2dd4f07a45ee7c3aaadf3ac8a8e580a07a240e7"
+    },
+    {
+      "path": "src/utils/geminiSchemaCleaner.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa4d1b33189f34c6cbc026107ed237897d71f458",
+      "size": 7701,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fa4d1b33189f34c6cbc026107ed237897d71f458"
+    },
+    {
+      "path": "src/utils/grokHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ddddaf7740bee78e18b9bc068d74b15289d90a7",
+      "size": 26250,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5ddddaf7740bee78e18b9bc068d74b15289d90a7"
+    },
+    {
+      "path": "src/utils/grokQuota.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d056532eab0fc1d6c1bdbdcf08b4cc5a394024a",
+      "size": 13142,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0d056532eab0fc1d6c1bdbdcf08b4cc5a394024a"
+    },
+    {
+      "path": "src/utils/headerFilter.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "89d77fb3a33d9d43e88432e84655408e6d6e7d3e",
+      "size": 2932,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/89d77fb3a33d9d43e88432e84655408e6d6e7d3e"
+    },
+    {
+      "path": "src/utils/inputValidator.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca9232a931bfa2c38f5276e93ca834669e638939",
+      "size": 7824,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ca9232a931bfa2c38f5276e93ca834669e638939"
+    },
+    {
+      "path": "src/utils/logger.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "817aa1b986fcf6c85b6f58c77236564e1f0d80c0",
+      "size": 13873,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/817aa1b986fcf6c85b6f58c77236564e1f0d80c0"
+    },
+    {
+      "path": "src/utils/lruCache.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "993089ba5689de8c1c3bc9a6abfb1fa1c7d7e39a",
+      "size": 3082,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/993089ba5689de8c1c3bc9a6abfb1fa1c7d7e39a"
+    },
+    {
+      "path": "src/utils/metadataUserIdHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d3b990f7718b1e61ed38f19e7077b106efe5507",
+      "size": 2464,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8d3b990f7718b1e61ed38f19e7077b106efe5507"
+    },
+    {
+      "path": "src/utils/modelHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4d42f69cbfb3010bf36f188d89d339329d11723",
+      "size": 8822,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a4d42f69cbfb3010bf36f188d89d339329d11723"
+    },
+    {
+      "path": "src/utils/oauthHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fa3842a1fd439b5ba4be5108405b8b3ae64c46e",
+      "size": 27645,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/4fa3842a1fd439b5ba4be5108405b8b3ae64c46e"
+    },
+    {
+      "path": "src/utils/performanceOptimizer.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29b91ed5d28a60243a7a036add6df7ec79a3e8f9",
+      "size": 4515,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/29b91ed5d28a60243a7a036add6df7ec79a3e8f9"
+    },
+    {
+      "path": "src/utils/projectPaths.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2f3076223d09845b8ae4815f575daaba954dd5c",
+      "size": 213,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c2f3076223d09845b8ae4815f575daaba954dd5c"
+    },
+    {
+      "path": "src/utils/proxyHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d825638355cdb57bbd2c73ffebac798dbbd6975c",
+      "size": 8289,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d825638355cdb57bbd2c73ffebac798dbbd6975c"
+    },
+    {
+      "path": "src/utils/rateLimitHeaderHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0cdd1b46b2737913f8624d0156e12e009c7cfe6c",
+      "size": 7767,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0cdd1b46b2737913f8624d0156e12e009c7cfe6c"
+    },
+    {
+      "path": "src/utils/rateLimitHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4de07d990ef29919727fc3d30ce1f9c61c50592d",
+      "size": 3666,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/4de07d990ef29919727fc3d30ce1f9c61c50592d"
+    },
+    {
+      "path": "src/utils/requestDetailHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80ed433815a48831d7a16540af5b64d0e96d13de",
+      "size": 19478,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/80ed433815a48831d7a16540af5b64d0e96d13de"
+    },
+    {
+      "path": "src/utils/runtimeAddon.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c2e78eae5abf9d0af85a123d0955027f6b75c58",
+      "size": 2739,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7c2e78eae5abf9d0af85a123d0955027f6b75c58"
+    },
+    {
+      "path": "src/utils/safeRotatingAppend.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21afecc6c8483101541747ff09378b1466f3767b",
+      "size": 2592,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/21afecc6c8483101541747ff09378b1466f3767b"
+    },
+    {
+      "path": "src/utils/sessionHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b942626de32b41e206beee3bcaa3df3d41d16fe",
+      "size": 5000,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5b942626de32b41e206beee3bcaa3df3d41d16fe"
+    },
+    {
+      "path": "src/utils/signatureCache.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f691b8e9c1db1a89aa85f20a1e78f00e804f638",
+      "size": 4923,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7f691b8e9c1db1a89aa85f20a1e78f00e804f638"
+    },
+    {
+      "path": "src/utils/sseParser.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "466e0524e5e3ec15a2ad5418d7063c0bc2e67383",
+      "size": 3006,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/466e0524e5e3ec15a2ad5418d7063c0bc2e67383"
+    },
+    {
+      "path": "src/utils/statsHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba75bec77ddba2c88d47b39e548f8728e3445357",
+      "size": 3249,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ba75bec77ddba2c88d47b39e548f8728e3445357"
+    },
+    {
+      "path": "src/utils/streamHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d6c679e73850063729aa8336b5881d5c5220924",
+      "size": 671,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3d6c679e73850063729aa8336b5881d5c5220924"
+    },
+    {
+      "path": "src/utils/tempUnavailablePolicy.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04d98b5197b875b2ed64f05ec5261b995e1e26f9",
+      "size": 1593,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/04d98b5197b875b2ed64f05ec5261b995e1e26f9"
+    },
+    {
+      "path": "src/utils/testPayloadHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66df8305ef2b9fe2fd888058a9a39b1e8a2b1167",
+      "size": 10084,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/66df8305ef2b9fe2fd888058a9a39b1e8a2b1167"
+    },
+    {
+      "path": "src/utils/tokenMask.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa3170529453a27d7eb6470545939ae503938a36",
+      "size": 2816,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/aa3170529453a27d7eb6470545939ae503938a36"
+    },
+    {
+      "path": "src/utils/tokenRefreshLogger.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f90314851efad83041aaabd90c83b35287a1ec18",
+      "size": 4413,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f90314851efad83041aaabd90c83b35287a1ec18"
+    },
+    {
+      "path": "src/utils/unstableUpstreamHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6fa58aca0a4a22428c16b99bdaae18dc1732fe71",
+      "size": 2238,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6fa58aca0a4a22428c16b99bdaae18dc1732fe71"
+    },
+    {
+      "path": "src/utils/upstreamErrorHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1fadb313969a5f34b7ac2a206de3aabd617856ab",
+      "size": 15695,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1fadb313969a5f34b7ac2a206de3aabd617856ab"
+    },
+    {
+      "path": "src/utils/warmupInterceptor.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "430d622d0fa3ac337910626d52ebf7e1cb5e070a",
+      "size": 4556,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/430d622d0fa3ac337910626d52ebf7e1cb5e070a"
+    },
+    {
+      "path": "src/utils/webhookNotifier.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a2704bba9706313c33987878876b51c9b4b59c7",
+      "size": 3719,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0a2704bba9706313c33987878876b51c9b4b59c7"
+    },
+    {
+      "path": "src/utils/workosOAuthHelper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "47f603f6ee2995fb7f651d34d70398d544bfee06",
+      "size": 5402,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/47f603f6ee2995fb7f651d34d70398d544bfee06"
+    },
+    {
+      "path": "src/validators",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dc78212e72debd42520bf3ed826e7714a7511ff9",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/dc78212e72debd42520bf3ed826e7714a7511ff9"
+    },
+    {
+      "path": "src/validators/clientDefinitions.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fe2be5f55ca0b1ebb31ef82eaa2647c248dba704",
+      "size": 3374,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fe2be5f55ca0b1ebb31ef82eaa2647c248dba704"
+    },
+    {
+      "path": "src/validators/clientValidator.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29a5e8f3b522e00e8a959802bf71997632f8a302",
+      "size": 4824,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/29a5e8f3b522e00e8a959802bf71997632f8a302"
+    },
+    {
+      "path": "src/validators/clients",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c2fe60ec2c609057d5d52015c241b554511f6d6f",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/c2fe60ec2c609057d5d52015c241b554511f6d6f"
+    },
+    {
+      "path": "src/validators/clients/claudeCodeValidator.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "498725840109e94bc384a4be27c3401999055606",
+      "size": 6944,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/498725840109e94bc384a4be27c3401999055606"
+    },
+    {
+      "path": "src/validators/clients/codexCliValidator.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aed673233de6d64510a3ac38af19506d0deb51ca",
+      "size": 4765,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/aed673233de6d64510a3ac38af19506d0deb51ca"
+    },
+    {
+      "path": "src/validators/clients/droidCliValidator.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7fde7aa99a701bbba1f0ef035ada0c3f065960df",
+      "size": 1560,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7fde7aa99a701bbba1f0ef035ada0c3f065960df"
+    },
+    {
+      "path": "src/validators/clients/geminiCliValidator.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d4383849ffb300f75ecfe34c1b2f06accc43e1f",
+      "size": 2581,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0d4383849ffb300f75ecfe34c1b2f06accc43e1f"
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ad0226f30e5c98ca8a80279f3ed8586c7637cdd9",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/ad0226f30e5c98ca8a80279f3ed8586c7637cdd9"
+    },
+    {
+      "path": "tests/accountBalanceService.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "479424a5539de2254d714f5d4c0ded36bde1fe48",
+      "size": 8018,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/479424a5539de2254d714f5d4c0ded36bde1fe48"
+    },
+    {
+      "path": "tests/accountRollingUsage.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30ff51ed8bbe3e5fe66532005758dfa5bb475b9d",
+      "size": 4649,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/30ff51ed8bbe3e5fe66532005758dfa5bb475b9d"
+    },
+    {
+      "path": "tests/adminApiKeysPayloadRulesRoute.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57f3c79f3720f42c1a4d801bad61c3a526b2e1b6",
+      "size": 4198,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/57f3c79f3720f42c1a4d801bad61c3a526b2e1b6"
+    },
+    {
+      "path": "tests/apiKeyServiceOpenAIResponsesConfig.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a968a4f7022c7d3bddbdcb4a20a079fde01083e",
+      "size": 7521,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7a968a4f7022c7d3bddbdcb4a20a079fde01083e"
+    },
+    {
+      "path": "tests/claudeAccountFableRateLimit.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19a0c3571db8f629bf538e2be10b1a053fb2b8c4",
+      "size": 4912,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/19a0c3571db8f629bf538e2be10b1a053fb2b8c4"
+    },
+    {
+      "path": "tests/claudeAccountModelRateLimit.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c30ff1ccf3dde5cabd485f924485514c2ad6efa9",
+      "size": 5121,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c30ff1ccf3dde5cabd485f924485514c2ad6efa9"
+    },
+    {
+      "path": "tests/claudeConsoleAccounts.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b9cb52b315fbd50a51d00cfb3ccb24286a12326",
+      "size": 2348,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8b9cb52b315fbd50a51d00cfb3ccb24286a12326"
+    },
+    {
+      "path": "tests/claudeConsoleRelayService.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f81ad8a606ee46671bc259f283f5a1fefd22315c",
+      "size": 2970,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f81ad8a606ee46671bc259f283f5a1fefd22315c"
+    },
+    {
+      "path": "tests/claudeWeeklyScopedModels.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdcbe53306b9f2cc075b059703b724f664e9a099",
+      "size": 9175,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fdcbe53306b9f2cc075b059703b724f664e9a099"
+    },
+    {
+      "path": "tests/concurrencyQueue.integration.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fce15872032a7aee096fac1aeec37ad13e01c6cb",
+      "size": 27916,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fce15872032a7aee096fac1aeec37ad13e01c6cb"
+    },
+    {
+      "path": "tests/concurrencyQueue.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef0ff794bbbb7e4640bc3be4533af9a7af3b7af1",
+      "size": 9733,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ef0ff794bbbb7e4640bc3be4533af9a7af3b7af1"
+    },
+    {
+      "path": "tests/costCalculator.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc883a9116f034d99e4085a16a3199fd7186d9ae",
+      "size": 4841,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/cc883a9116f034d99e4085a16a3199fd7186d9ae"
+    },
+    {
+      "path": "tests/grokAccountModes.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "369c763456eeb0478e8b2000fe4f79a49eaaad89",
+      "size": 6669,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/369c763456eeb0478e8b2000fe4f79a49eaaad89"
+    },
+    {
+      "path": "tests/grokHelper.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5702e4fd63804954df763610ecf46cf6bc244a76",
+      "size": 13259,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5702e4fd63804954df763610ecf46cf6bc244a76"
+    },
+    {
+      "path": "tests/grokQuota.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82987ea8f90230c29b32200bb2dc037b4bfb5993",
+      "size": 8016,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/82987ea8f90230c29b32200bb2dc037b4bfb5993"
+    },
+    {
+      "path": "tests/grokRelayResponseHeaders.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "11d5a160e72190cfb29675ea925e9215a86c8b68",
+      "size": 4176,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/11d5a160e72190cfb29675ea925e9215a86c8b68"
+    },
+    {
+      "path": "tests/metadataUserIdHelper.integration.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d715657c184994fc598cf268dc211989ebe14fb2",
+      "size": 15279,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d715657c184994fc598cf268dc211989ebe14fb2"
+    },
+    {
+      "path": "tests/metadataUserIdHelper.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "42990f8c8e944ca348272ede9193bfdd55a33628",
+      "size": 6747,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/42990f8c8e944ca348272ede9193bfdd55a33628"
+    },
+    {
+      "path": "tests/modelRateLimitFamily.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f42a74ace8ffea24977a327995a96c93ec1ea4a",
+      "size": 1316,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0f42a74ace8ffea24977a327995a96c93ec1ea4a"
+    },
+    {
+      "path": "tests/modelsConfig.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d3ce5ed3f0ac5e8cc560f20eb41d5f296ca325e",
+      "size": 285,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0d3ce5ed3f0ac5e8cc560f20eb41d5f296ca325e"
+    },
+    {
+      "path": "tests/openaiResponsesPayloadToggles.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e522dc8f76502f0c3ed44360cbea019c94fdebdb",
+      "size": 15466,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e522dc8f76502f0c3ed44360cbea019c94fdebdb"
+    },
+    {
+      "path": "tests/pricingService.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3dd7a7494033445a89b4ed2b015d1ce59a1776a",
+      "size": 13052,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d3dd7a7494033445a89b4ed2b015d1ce59a1776a"
+    },
+    {
+      "path": "tests/rateLimitResetWindow.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26096651553f112bb033195cafdd00132d6a616f",
+      "size": 7045,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/26096651553f112bb033195cafdd00132d6a616f"
+    },
+    {
+      "path": "tests/redisApiKeyParse.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54efd340c2b388fb3689b8004a4b2fb01fabdbbb",
+      "size": 1290,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/54efd340c2b388fb3689b8004a4b2fb01fabdbbb"
+    },
+    {
+      "path": "tests/requestBodyRuleService.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de9d022f272a4b64db18f4724e9e6865a8e49257",
+      "size": 2600,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/de9d022f272a4b64db18f4724e9e6865a8e49257"
+    },
+    {
+      "path": "tests/requestDetailHelper.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb959a219b300dcddbea65210435b3998f495b24",
+      "size": 9324,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/bb959a219b300dcddbea65210435b3998f495b24"
+    },
+    {
+      "path": "tests/requestDetailService.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf58b6b7894fa349d06126c4f5ce7a7b374fdc08",
+      "size": 62500,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/cf58b6b7894fa349d06126c4f5ce7a7b374fdc08"
+    },
+    {
+      "path": "tests/requestDetailsRoute.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca01f917116b64f652350d1459fdf6d69e2ce745",
+      "size": 3858,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ca01f917116b64f652350d1459fdf6d69e2ce745"
+    },
+    {
+      "path": "tests/unifiedClaudeSchedulerDedicated.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a435d69748ba33f8e2c50a2175124f16adc202c",
+      "size": 6211,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1a435d69748ba33f8e2c50a2175124f16adc202c"
+    },
+    {
+      "path": "tests/unifiedOpenAIScheduler.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0457da2a9213915d96a7e81c70e562074fac664e",
+      "size": 2268,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0457da2a9213915d96a7e81c70e562074fac664e"
+    },
+    {
+      "path": "tests/unifiedResponsesRouting.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b8425a91558edad0b14d1889e824ad8ce477ca3",
+      "size": 9283,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5b8425a91558edad0b14d1889e824ad8ce477ca3"
+    },
+    {
+      "path": "tests/upstreamErrorTtlCap.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9fc3631362fc86a4f4827003d6737eeeb83776c2",
+      "size": 2085,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9fc3631362fc86a4f4827003d6737eeeb83776c2"
+    },
+    {
+      "path": "tests/userMessageQueue.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fd7adb207a4105d653889a1c4585de609d556ce",
+      "size": 14119,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/4fd7adb207a4105d653889a1c4585de609d556ce"
+    },
+    {
+      "path": "web",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4bfcfe12a222455f9f1366b62ae95e8bb2f48add",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/4bfcfe12a222455f9f1366b62ae95e8bb2f48add"
+    },
+    {
+      "path": "web/admin-spa",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "eeae17b9f39c941228b368df42abbb4b249d84da",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/eeae17b9f39c941228b368df42abbb4b249d84da"
+    },
+    {
+      "path": "web/admin-spa/.env.example",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0bd7a9763b0c24e5e43a01c29e2f258562c2fdb",
+      "size": 1246,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d0bd7a9763b0c24e5e43a01c29e2f258562c2fdb"
+    },
+    {
+      "path": "web/admin-spa/.env.production",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b3e20151a822280f9c870ada65598c7e9e3104e",
+      "size": 147,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/8b3e20151a822280f9c870ada65598c7e9e3104e"
+    },
+    {
+      "path": "web/admin-spa/.eslintrc.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a62505867a1408862947382ef53cc9fa101cd14",
+      "size": 988,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2a62505867a1408862947382ef53cc9fa101cd14"
+    },
+    {
+      "path": "web/admin-spa/.gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "355deb2f249484fb608b5cf88c5716394006f2c6",
+      "size": 400,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/355deb2f249484fb608b5cf88c5716394006f2c6"
+    },
+    {
+      "path": "web/admin-spa/.prettierrc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b31a3d5cd434c4f0dec4381863389136bb3e1370",
+      "size": 379,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b31a3d5cd434c4f0dec4381863389136bb3e1370"
+    },
+    {
+      "path": "web/admin-spa/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c66744294509d73f21b6ddcb183f83079cd8a819",
+      "size": 3751,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c66744294509d73f21b6ddcb183f83079cd8a819"
+    },
+    {
+      "path": "web/admin-spa/components",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "592f9f3c35c2f75fcd86d1e7977204b024568ef4",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/592f9f3c35c2f75fcd86d1e7977204b024568ef4"
+    },
+    {
+      "path": "web/admin-spa/components/.gitkeep",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0661b78ef5b3cfe0028300c41425f81e0a44297f",
+      "size": 44,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0661b78ef5b3cfe0028300c41425f81e0a44297f"
+    },
+    {
+      "path": "web/admin-spa/index.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53328eb7f2e660ceff24ab0a97da2c5d57bd63d8",
+      "size": 303,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/53328eb7f2e660ceff24ab0a97da2c5d57bd63d8"
+    },
+    {
+      "path": "web/admin-spa/package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7aa4b2e12fe71dce5f2ff33c980e8997f3e9b073",
+      "size": 191807,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7aa4b2e12fe71dce5f2ff33c980e8997f3e9b073"
+    },
+    {
+      "path": "web/admin-spa/package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af353d806522643106b80a8b5ce142f159bc9e5b",
+      "size": 1233,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/af353d806522643106b80a8b5ce142f159bc9e5b"
+    },
+    {
+      "path": "web/admin-spa/postcss.config.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b75bd8a7e544d376bfb9e8b80b604c1beb2e466",
+      "size": 78,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2b75bd8a7e544d376bfb9e8b80b604c1beb2e466"
+    },
+    {
+      "path": "web/admin-spa/src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5392464aeb0a953f617dec8039a595f7a106af71",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/5392464aeb0a953f617dec8039a595f7a106af71"
+    },
+    {
+      "path": "web/admin-spa/src/App.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "feb86053eb2dea9bdd6163405de2b612ea9aca93",
+      "size": 784,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/feb86053eb2dea9bdd6163405de2b612ea9aca93"
+    },
+    {
+      "path": "web/admin-spa/src/assets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e5bab7dc80fbb68d8fa4d196849c0fd1bc31a0d7",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/e5bab7dc80fbb68d8fa4d196849c0fd1bc31a0d7"
+    },
+    {
+      "path": "web/admin-spa/src/assets/fonts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9a08009911f9ca5b85d2b5a634a266e8c8c2542b",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/9a08009911f9ca5b85d2b5a634a266e8c8c2542b"
+    },
+    {
+      "path": "web/admin-spa/src/assets/fonts/inter",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4754b36172f97d99c457575ff133140739895205",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/4754b36172f97d99c457575ff133140739895205"
+    },
+    {
+      "path": "web/admin-spa/src/assets/fonts/inter/Inter-Bold.woff2",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9e3cb3b1fde34010b001d0a069b6a5ce2a08d0f",
+      "size": 114840,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b9e3cb3b1fde34010b001d0a069b6a5ce2a08d0f"
+    },
+    {
+      "path": "web/admin-spa/src/assets/fonts/inter/Inter-Light.woff2",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3e012a456aaa0ae6b7efb6b42034fae929dc202",
+      "size": 112592,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f3e012a456aaa0ae6b7efb6b42034fae929dc202"
+    },
+    {
+      "path": "web/admin-spa/src/assets/fonts/inter/Inter-Medium.woff2",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdfdcc699fc1e19eb1943c2896e8d66e17b538ff",
+      "size": 114348,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fdfdcc699fc1e19eb1943c2896e8d66e17b538ff"
+    },
+    {
+      "path": "web/admin-spa/src/assets/fonts/inter/Inter-Regular.woff2",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2bcd222ecfae996d035ff72bf70672305cc29261",
+      "size": 111268,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2bcd222ecfae996d035ff72bf70672305cc29261"
+    },
+    {
+      "path": "web/admin-spa/src/assets/fonts/inter/Inter-SemiBold.woff2",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fbae113d2855e22c06376495bd2dfe5f02411272",
+      "size": 114812,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fbae113d2855e22c06376495bd2dfe5f02411272"
+    },
+    {
+      "path": "web/admin-spa/src/assets/fonts/inter/inter.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d5d03bf07c4f8a50f7f20ae91258f68fbc93ab4",
+      "size": 992,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/4d5d03bf07c4f8a50f7f20ae91258f68fbc93ab4"
+    },
+    {
+      "path": "web/admin-spa/src/assets/styles",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e6167c29a60dd8c92f17dec2b745255fe52a464a",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/e6167c29a60dd8c92f17dec2b745255fe52a464a"
+    },
+    {
+      "path": "web/admin-spa/src/assets/styles/components.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86d5be5d93cf7ad01035004c8375828d69a8e6b2",
+      "size": 11857,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/86d5be5d93cf7ad01035004c8375828d69a8e6b2"
+    },
+    {
+      "path": "web/admin-spa/src/assets/styles/global.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "376a422e513888e0d452df7d69af7b498f4b42c0",
+      "size": 18340,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/376a422e513888e0d452df7d69af7b498f4b42c0"
+    },
+    {
+      "path": "web/admin-spa/src/assets/styles/main.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c75ceb01771f6733d9ef9ce149e76953634296a1",
+      "size": 3185,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c75ceb01771f6733d9ef9ce149e76953634296a1"
+    },
+    {
+      "path": "web/admin-spa/src/assets/styles/variables.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e73d525a73c104fbccc0db6f0c8c139708d7ffb",
+      "size": 366,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1e73d525a73c104fbccc0db6f0c8c139708d7ffb"
+    },
+    {
+      "path": "web/admin-spa/src/components",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1b72e529fc9f7f36e890e069fb8d4faa7295cf48",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/1b72e529fc9f7f36e890e069fb8d4faa7295cf48"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "53798ecb080ef24d7b1c38b5bc322ac8589955c3",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/53798ecb080ef24d7b1c38b5bc322ac8589955c3"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/AccountBalanceScriptModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3f85aa91ca3ddb492d0ea7a08da033bc0d7c660",
+      "size": 9490,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d3f85aa91ca3ddb492d0ea7a08da033bc0d7c660"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/AccountErrorHistoryModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d410d42a0c97309cd7942154253e962c2e8830d6",
+      "size": 8319,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d410d42a0c97309cd7942154253e962c2e8830d6"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/AccountExpiryEditModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09673fa2d0c1848b49db160a97ae98b719336c6a",
+      "size": 13031,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/09673fa2d0c1848b49db160a97ae98b719336c6a"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/AccountForm.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "74735035d36bb0ab5d46da96bb88772d579fac7a",
+      "size": 305927,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/74735035d36bb0ab5d46da96bb88772d579fac7a"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/AccountScheduledTestModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d66dbf345a811cf305255b985489d6bf8013559f",
+      "size": 13673,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d66dbf345a811cf305255b985489d6bf8013559f"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/AccountUsageDetailModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d0d09fcaca41a97350089d7b7ad19aa0baa2245",
+      "size": 28468,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6d0d09fcaca41a97350089d7b7ad19aa0baa2245"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/ApiKeyManagementModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2ac87d8698e7ef03de94157a9c6c1577496c60b2",
+      "size": 33234,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2ac87d8698e7ef03de94157a9c6c1577496c60b2"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/BalanceDisplay.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1afb9e61b245b6a27a26c46bd71174a09819bf03",
+      "size": 12212,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1afb9e61b245b6a27a26c46bd71174a09819bf03"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/CcrAccountForm.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f5662e827a6a1c3bc1970a51de5bfcd46b555cfb",
+      "size": 16176,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f5662e827a6a1c3bc1970a51de5bfcd46b555cfb"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/GroupManagementModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e85b3309506c181a298f34bd07764c5f10bd6f1b",
+      "size": 17253,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e85b3309506c181a298f34bd07764c5f10bd6f1b"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/OAuthFlow.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d570780a17275ab64d506106e840394bd22683df",
+      "size": 53024,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d570780a17275ab64d506106e840394bd22683df"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/ProxyConfig.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c769f325d62c0310e11a0f8069885cd625f5d8c5",
+      "size": 11821,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c769f325d62c0310e11a0f8069885cd625f5d8c5"
+    },
+    {
+      "path": "web/admin-spa/src/components/accounts/TempUnavailablePolicyFields.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48b06e99096a8f93b7de17a2700afcd129b6b6c3",
+      "size": 3048,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/48b06e99096a8f93b7de17a2700afcd129b6b6c3"
+    },
+    {
+      "path": "web/admin-spa/src/components/admin",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bd175d8c7b9f236b27b57675247be961aa314457",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/bd175d8c7b9f236b27b57675247be961aa314457"
+    },
+    {
+      "path": "web/admin-spa/src/components/admin/ChangeRoleModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8bd519313e0049583fc759150e68ee08363f48a",
+      "size": 9602,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e8bd519313e0049583fc759150e68ee08363f48a"
+    },
+    {
+      "path": "web/admin-spa/src/components/admin/RequestDetailModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e378c467aa21365406a8d51282e2466a9e00fa66",
+      "size": 18460,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e378c467aa21365406a8d51282e2466a9e00fa66"
+    },
+    {
+      "path": "web/admin-spa/src/components/admin/UserUsageStatsModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd3c088853b4f72e221a612bc022fa3cda6366bf",
+      "size": 15838,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/cd3c088853b4f72e221a612bc022fa3cda6366bf"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e5afb1a51d5f79869f5a2df8af75c0e2368affb5",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/e5afb1a51d5f79869f5a2df8af75c0e2368affb5"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/BatchApiKeyModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92a27f092cb9b438e6129a1ea4694fd06b4b1f30",
+      "size": 11559,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/92a27f092cb9b438e6129a1ea4694fd06b4b1f30"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/BatchEditApiKeyModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a05f57070374416cc9e380a6c73937e68fafd949",
+      "size": 36234,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a05f57070374416cc9e380a6c73937e68fafd949"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/CreateApiKeyModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "095a63fa0f914e86c8bffe46aa677b1e61d8b60f",
+      "size": 63300,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/095a63fa0f914e86c8bffe46aa677b1e61d8b60f"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/EditApiKeyModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d68982c179e2b13cc3a74bee5a41ac2cade04562",
+      "size": 70264,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d68982c179e2b13cc3a74bee5a41ac2cade04562"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/ExpiryEditModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3865da4bb4a990ed4d758c515063d9d731a74303",
+      "size": 15750,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3865da4bb4a990ed4d758c515063d9d731a74303"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/LimitBadge.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "afe28e1e4d686eb93ab7249a1fc3a20c7cf5bd41",
+      "size": 2336,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/afe28e1e4d686eb93ab7249a1fc3a20c7cf5bd41"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/LimitProgressBar.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f84e1db2cbf5a67dd61aab0d2d9f130e385f2c72",
+      "size": 12734,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f84e1db2cbf5a67dd61aab0d2d9f130e385f2c72"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/NewApiKeyModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df507437abec46d228c0283951fe17647ec36b49",
+      "size": 10842,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/df507437abec46d228c0283951fe17647ec36b49"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/RecordDetailModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "024d053b497f01172482f046191b122594340efc",
+      "size": 8082,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/024d053b497f01172482f046191b122594340efc"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/RenewApiKeyModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a228cf312e79cede552d764a77e6c783e8ea0d8",
+      "size": 6745,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7a228cf312e79cede552d764a77e6c783e8ea0d8"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/TagManagementModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "453d954dfe98d4d9d3d41ea079cb893c9730376b",
+      "size": 9699,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/453d954dfe98d4d9d3d41ea079cb893c9730376b"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/UsageDetailModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "871c9c3f4b372ec416c1d00e629bf5f5b8766931",
+      "size": 19479,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/871c9c3f4b372ec416c1d00e629bf5f5b8766931"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/WindowCountdown.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "50863530669b1cccd9adb3eb4b51e26080a5ddf4",
+      "size": 7961,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/50863530669b1cccd9adb3eb4b51e26080a5ddf4"
+    },
+    {
+      "path": "web/admin-spa/src/components/apikeys/WindowLimitBar.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54c647c3532a743221e8d0d4a3da1d1413e0d74f",
+      "size": 6844,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/54c647c3532a743221e8d0d4a3da1d1413e0d74f"
+    },
+    {
+      "path": "web/admin-spa/src/components/apistats",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0ddf084b109f064098cb9280ef5036f73a99474d",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/0ddf084b109f064098cb9280ef5036f73a99474d"
+    },
+    {
+      "path": "web/admin-spa/src/components/apistats/AggregatedStatsCard.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "276e08069608a81d045c31c4d457333d28b27a67",
+      "size": 5807,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/276e08069608a81d045c31c4d457333d28b27a67"
+    },
+    {
+      "path": "web/admin-spa/src/components/apistats/ApiKeyInput.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "951147869f07732f558140cd5b4a6775070c1edb",
+      "size": 13485,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/951147869f07732f558140cd5b4a6775070c1edb"
+    },
+    {
+      "path": "web/admin-spa/src/components/apistats/LimitConfig.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1efe9c7fa1aa7a6311214f2d353a1c634eb1fec2",
+      "size": 18331,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1efe9c7fa1aa7a6311214f2d353a1c634eb1fec2"
+    },
+    {
+      "path": "web/admin-spa/src/components/apistats/ModelUsageStats.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8a6baca0c6a5e15b499b2c4f48ce7a254b2c913",
+      "size": 7936,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/f8a6baca0c6a5e15b499b2c4f48ce7a254b2c913"
+    },
+    {
+      "path": "web/admin-spa/src/components/apistats/ServiceCostCards.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a69e240eea5c74ae63ff3b1a289e662d4a5ce49",
+      "size": 9478,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3a69e240eea5c74ae63ff3b1a289e662d4a5ce49"
+    },
+    {
+      "path": "web/admin-spa/src/components/apistats/StatsOverview.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b0529d68063f3f2473bce8895d8c8deae07f93bf",
+      "size": 25023,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b0529d68063f3f2473bce8895d8c8deae07f93bf"
+    },
+    {
+      "path": "web/admin-spa/src/components/apistats/TokenDistribution.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e12a540e71e683e4b8c65b92f5536c27a2b3c61",
+      "size": 4079,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3e12a540e71e683e4b8c65b92f5536c27a2b3c61"
+    },
+    {
+      "path": "web/admin-spa/src/components/common",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "cd7f3b510c62153cb852fe73a70f61601803ec85",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/cd7f3b510c62153cb852fe73a70f61601803ec85"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/AccountSelector.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa62486c249f1a76d5b95f4cf947c38f212b1965",
+      "size": 25225,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/aa62486c249f1a76d5b95f4cf947c38f212b1965"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/ActionDropdown.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be7afc46696f849944d7057dcb6be683d869fe55",
+      "size": 5934,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/be7afc46696f849944d7057dcb6be683d869fe55"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/ConfirmModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53f1b8788f114f739422a90d8fe2d2d5fee348c6",
+      "size": 3022,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/53f1b8788f114f739422a90d8fe2d2d5fee348c6"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/CustomDropdown.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a555426bb12b4f8200b7928daa33c1c2beaa6680",
+      "size": 7009,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a555426bb12b4f8200b7928daa33c1c2beaa6680"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/LogoTitle.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f1f756c07b798c0b2ca42aed9399d3977c00c78",
+      "size": 2229,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0f1f756c07b798c0b2ca42aed9399d3977c00c78"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/ModelSelector.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c71e2fa3d8c6d848f6ffc74cb36371a82c79b19",
+      "size": 2300,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/4c71e2fa3d8c6d848f6ffc74cb36371a82c79b19"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/StatCard.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c6878c5a3235f413e7c4f85e699a7f1f92066eb",
+      "size": 1497,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2c6878c5a3235f413e7c4f85e699a7f1f92066eb"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/ThemeToggle.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e4bb81864411cca60f46f6f554aa2d31506172d",
+      "size": 16678,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3e4bb81864411cca60f46f6f554aa2d31506172d"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/ToastNotification.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5153d3391438f4a60646bc9270b64df3568b14e3",
+      "size": 7480,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5153d3391438f4a60646bc9270b64df3568b14e3"
+    },
+    {
+      "path": "web/admin-spa/src/components/common/UnifiedTestModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "797409e0ef5489497208ff2194f972969dae6be5",
+      "size": 22650,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/797409e0ef5489497208ff2194f972969dae6be5"
+    },
+    {
+      "path": "web/admin-spa/src/components/dashboard",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6393324ecbe28d02cb6c5a948c59f8eeef610317",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/6393324ecbe28d02cb6c5a948c59f8eeef610317"
+    },
+    {
+      "path": "web/admin-spa/src/components/dashboard/ModelDistribution.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eff233580ae88dc9589aa08322a7854e17f832bb",
+      "size": 4149,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/eff233580ae88dc9589aa08322a7854e17f832bb"
+    },
+    {
+      "path": "web/admin-spa/src/components/dashboard/UsageTrend.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "581fe3caeb01add6f8004fb7259bfd2bcab057da",
+      "size": 4758,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/581fe3caeb01add6f8004fb7259bfd2bcab057da"
+    },
+    {
+      "path": "web/admin-spa/src/components/layout",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "33fa00ff60ecf7421abc77038621b03cb6e02b50",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/33fa00ff60ecf7421abc77038621b03cb6e02b50"
+    },
+    {
+      "path": "web/admin-spa/src/components/layout/AppHeader.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb2da91d9e79e05a724b5fd9a4296351201da2ad",
+      "size": 18974,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/bb2da91d9e79e05a724b5fd9a4296351201da2ad"
+    },
+    {
+      "path": "web/admin-spa/src/components/layout/MainLayout.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0467f6255b2a7d43de772fbf7a05cac1e9c1e75b",
+      "size": 3685,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0467f6255b2a7d43de772fbf7a05cac1e9c1e75b"
+    },
+    {
+      "path": "web/admin-spa/src/components/layout/TabBar.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9c553b2cff18d4d9f3c28f9e5efa7cb0f227cad",
+      "size": 2646,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a9c553b2cff18d4d9f3c28f9e5efa7cb0f227cad"
+    },
+    {
+      "path": "web/admin-spa/src/components/settings",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c956af846bc26f45ae49cec0c1e981b47ad2b7b2",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/c956af846bc26f45ae49cec0c1e981b47ad2b7b2"
+    },
+    {
+      "path": "web/admin-spa/src/components/settings/ModelPricingSection.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21284e2fd5e94970a29739c85a3554b6c97ba269",
+      "size": 12354,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/21284e2fd5e94970a29739c85a3554b6c97ba269"
+    },
+    {
+      "path": "web/admin-spa/src/components/tutorial",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d3641039841a8175b14e8c484ef5e214b31a142a",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/d3641039841a8175b14e8c484ef5e214b31a142a"
+    },
+    {
+      "path": "web/admin-spa/src/components/tutorial/ClaudeCodeTutorial.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed5524a44c5b603497485898b7f165a07db21be7",
+      "size": 21846,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ed5524a44c5b603497485898b7f165a07db21be7"
+    },
+    {
+      "path": "web/admin-spa/src/components/tutorial/CodexTutorial.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d80ad448c700130ef0cc7c2b65167083e3338400",
+      "size": 6013,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d80ad448c700130ef0cc7c2b65167083e3338400"
+    },
+    {
+      "path": "web/admin-spa/src/components/tutorial/DroidCliTutorial.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff338d66d81687551f34b1dbb47dc77837aadd94",
+      "size": 3418,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ff338d66d81687551f34b1dbb47dc77837aadd94"
+    },
+    {
+      "path": "web/admin-spa/src/components/tutorial/GeminiCliTutorial.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a33369f6b82407a4430adfc76c29a29c7210950",
+      "size": 8176,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/1a33369f6b82407a4430adfc76c29a29c7210950"
+    },
+    {
+      "path": "web/admin-spa/src/components/tutorial/NodeInstallTutorial.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff34a7b56122538b370e6ae9d24f959c68a82256",
+      "size": 10355,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/ff34a7b56122538b370e6ae9d24f959c68a82256"
+    },
+    {
+      "path": "web/admin-spa/src/components/tutorial/VerifyInstall.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "912872330f4c8b99c628f92f713b885c61642d0b",
+      "size": 966,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/912872330f4c8b99c628f92f713b885c61642d0b"
+    },
+    {
+      "path": "web/admin-spa/src/components/user",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fbc9ab42be8379aa2cbf645784184ac8dd88cbc7",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/fbc9ab42be8379aa2cbf645784184ac8dd88cbc7"
+    },
+    {
+      "path": "web/admin-spa/src/components/user/CreateApiKeyModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db1e87342ffd0cab2b1e1f74f44ef60bb417c5ec",
+      "size": 9236,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/db1e87342ffd0cab2b1e1f74f44ef60bb417c5ec"
+    },
+    {
+      "path": "web/admin-spa/src/components/user/UserApiKeysManager.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6343a6be54fcf2003ee6006038ba630c52b55aba",
+      "size": 12229,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6343a6be54fcf2003ee6006038ba630c52b55aba"
+    },
+    {
+      "path": "web/admin-spa/src/components/user/UserUsageStats.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e1309d20c7f84633eba20d6c848f1fa8930e378",
+      "size": 14062,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3e1309d20c7f84633eba20d6c848f1fa8930e378"
+    },
+    {
+      "path": "web/admin-spa/src/components/user/ViewApiKeyModal.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "345cff722b8b85b97bf2b5db9259d42c323d43f7",
+      "size": 8981,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/345cff722b8b85b97bf2b5db9259d42c323d43f7"
+    },
+    {
+      "path": "web/admin-spa/src/main.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3e44a96970cf59aa65e4e754ba2a27fb0947cfb",
+      "size": 806,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b3e44a96970cf59aa65e4e754ba2a27fb0947cfb"
+    },
+    {
+      "path": "web/admin-spa/src/router",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3ece0e6c91c22431acbc958b82cd7e14b66f81c5",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/3ece0e6c91c22431acbc958b82cd7e14b66f81c5"
+    },
+    {
+      "path": "web/admin-spa/src/router/index.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b89ad70800c1ccdb5294a670b5b708541d71c7ec",
+      "size": 6182,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b89ad70800c1ccdb5294a670b5b708541d71c7ec"
+    },
+    {
+      "path": "web/admin-spa/src/stores",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e3c633dff27a23f1090ebb13ae2e74792e7d1d15",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/e3c633dff27a23f1090ebb13ae2e74792e7d1d15"
+    },
+    {
+      "path": "web/admin-spa/src/stores/accounts.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb6d79b771653140b572290f1ca1e201e2bfc5c1",
+      "size": 12895,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fb6d79b771653140b572290f1ca1e201e2bfc5c1"
+    },
+    {
+      "path": "web/admin-spa/src/stores/apiKeys.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96f3ac814fef92df878c40119a9008c69ec0c16a",
+      "size": 2586,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/96f3ac814fef92df878c40119a9008c69ec0c16a"
+    },
+    {
+      "path": "web/admin-spa/src/stores/apistats.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "377fbb401ba070f866789fed132ea361b0b746d8",
+      "size": 17131,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/377fbb401ba070f866789fed132ea361b0b746d8"
+    },
+    {
+      "path": "web/admin-spa/src/stores/auth.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57b500feccba7a5362dddd207129b56d83904b41",
+      "size": 3246,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/57b500feccba7a5362dddd207129b56d83904b41"
+    },
+    {
+      "path": "web/admin-spa/src/stores/clients.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa8cabff5978d3667e869009c15857e1949de583",
+      "size": 609,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fa8cabff5978d3667e869009c15857e1949de583"
+    },
+    {
+      "path": "web/admin-spa/src/stores/dashboard.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "003ff4229bbc376e32ab988248a0e1bc53826005",
+      "size": 28897,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/003ff4229bbc376e32ab988248a0e1bc53826005"
+    },
+    {
+      "path": "web/admin-spa/src/stores/settings.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8b4f44deaa0394adee2713ba6e71f53ee3760c5",
+      "size": 3460,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/b8b4f44deaa0394adee2713ba6e71f53ee3760c5"
+    },
+    {
+      "path": "web/admin-spa/src/stores/theme.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e3893784e27e11c489c2ca8f2b80a86306b9caf1",
+      "size": 11364,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e3893784e27e11c489c2ca8f2b80a86306b9caf1"
+    },
+    {
+      "path": "web/admin-spa/src/stores/user.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b4dbb4defb797f849dc2cba21399c4c312dc9f2",
+      "size": 6290,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/0b4dbb4defb797f849dc2cba21399c4c312dc9f2"
+    },
+    {
+      "path": "web/admin-spa/src/utils",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4c1a8eb095e9caad81c8087fb33392bc45de84b1",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/4c1a8eb095e9caad81c8087fb33392bc45de84b1"
+    },
+    {
+      "path": "web/admin-spa/src/utils/http_apis.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "697b28ce7df5c0e466f384b016df5ce602b60276",
+      "size": 19856,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/697b28ce7df5c0e466f384b016df5ce602b60276"
+    },
+    {
+      "path": "web/admin-spa/src/utils/request.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2f883724bbcdb6ec6136faa7f9c8007151e5891b",
+      "size": 1949,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/2f883724bbcdb6ec6136faa7f9c8007151e5891b"
+    },
+    {
+      "path": "web/admin-spa/src/utils/tools.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6de7da5702412909dcf654b7ab07ca48c7091ae9",
+      "size": 5042,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/6de7da5702412909dcf654b7ab07ca48c7091ae9"
+    },
+    {
+      "path": "web/admin-spa/src/utils/useChartConfig.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c12ba39f30ce3ea674ec49a6be9c244f2de8238d",
+      "size": 3132,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c12ba39f30ce3ea674ec49a6be9c244f2de8238d"
+    },
+    {
+      "path": "web/admin-spa/src/utils/useTestState.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01d087a9c260a48c0a0df67960b75a287f60529c",
+      "size": 6209,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/01d087a9c260a48c0a0df67960b75a287f60529c"
+    },
+    {
+      "path": "web/admin-spa/src/utils/useTutorialUrls.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0f7d095a5314f47600a1d2ee800721664a3cb8b",
+      "size": 1467,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a0f7d095a5314f47600a1d2ee800721664a3cb8b"
+    },
+    {
+      "path": "web/admin-spa/src/views",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e65212ee58f1802fc306950a56e0921bc3e7776c",
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/trees/e65212ee58f1802fc306950a56e0921bc3e7776c"
+    },
+    {
+      "path": "web/admin-spa/src/views/AccountUsageRecordsView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dee3c5c7b45de07aa766d4c957c114f74815657f",
+      "size": 19800,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/dee3c5c7b45de07aa766d4c957c114f74815657f"
+    },
+    {
+      "path": "web/admin-spa/src/views/AccountsView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5971e1e0a09101945d11e18b26d4a712c6592410",
+      "size": 234915,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/5971e1e0a09101945d11e18b26d4a712c6592410"
+    },
+    {
+      "path": "web/admin-spa/src/views/ApiKeyUsageRecordsView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f7fd3e472b39c70a1f7ad2ce7755ad2a1a05c04",
+      "size": 18792,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/9f7fd3e472b39c70a1f7ad2ce7755ad2a1a05c04"
+    },
+    {
+      "path": "web/admin-spa/src/views/ApiKeysView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c36807d2f8e03edbe18551f7588d21beaf4ce50",
+      "size": 201619,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/4c36807d2f8e03edbe18551f7588d21beaf4ce50"
+    },
+    {
+      "path": "web/admin-spa/src/views/ApiStatsView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a44b02764e9ae5a3f8a7a5741b1891f3df0aa143",
+      "size": 40508,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/a44b02764e9ae5a3f8a7a5741b1891f3df0aa143"
+    },
+    {
+      "path": "web/admin-spa/src/views/BalanceScriptsView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fac5c69af9fb4719074806488422a1691b05375f",
+      "size": 11006,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/fac5c69af9fb4719074806488422a1691b05375f"
+    },
+    {
+      "path": "web/admin-spa/src/views/DashboardView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6f09dee4db50400e656795cf453fa7b8686c95d",
+      "size": 64053,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/e6f09dee4db50400e656795cf453fa7b8686c95d"
+    },
+    {
+      "path": "web/admin-spa/src/views/LoginView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3aeb08e04ce158503b8eaef39509b02d7fb239e8",
+      "size": 4358,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/3aeb08e04ce158503b8eaef39509b02d7fb239e8"
+    },
+    {
+      "path": "web/admin-spa/src/views/QuotaCardsView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9eb5bda566ebcdb70d278c283be0ce3e83b3b93",
+      "size": 41245,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d9eb5bda566ebcdb70d278c283be0ce3e83b3b93"
+    },
+    {
+      "path": "web/admin-spa/src/views/RequestDetailsView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "622ef69f43bd99304c35ba75c2ec698b8fb59e72",
+      "size": 46329,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/622ef69f43bd99304c35ba75c2ec698b8fb59e72"
+    },
+    {
+      "path": "web/admin-spa/src/views/SettingsView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c603d9a0d8ffad7e8add7fa8a568f2c60ba78cb8",
+      "size": 137699,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/c603d9a0d8ffad7e8add7fa8a568f2c60ba78cb8"
+    },
+    {
+      "path": "web/admin-spa/src/views/TutorialView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6f462aa828fe2d6e75986a67b464280755a3f9f",
+      "size": 4038,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/d6f462aa828fe2d6e75986a67b464280755a3f9f"
+    },
+    {
+      "path": "web/admin-spa/src/views/UserDashboardView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55bfa1767bab286c332e6a8ae0d5deda985da65d",
+      "size": 16308,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/55bfa1767bab286c332e6a8ae0d5deda985da65d"
+    },
+    {
+      "path": "web/admin-spa/src/views/UserLoginView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c9d5060f0c20ceff1a1ef794e92edbf933dbb5e",
+      "size": 7208,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/4c9d5060f0c20ceff1a1ef794e92edbf933dbb5e"
+    },
+    {
+      "path": "web/admin-spa/src/views/UserManagementView.vue",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72cc90d69bcc4834deac8c65fcf890aaec8d29c4",
+      "size": 23699,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/72cc90d69bcc4834deac8c65fcf890aaec8d29c4"
+    },
+    {
+      "path": "web/admin-spa/tailwind.config.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64172a2b11137287c1c5a5c8b67a37bc0a1aa2c2",
+      "size": 1770,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/64172a2b11137287c1c5a5c8b67a37bc0a1aa2c2"
+    },
+    {
+      "path": "web/admin-spa/vite.config.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b677438cd920f046ee387908ece50a613152acb",
+      "size": 3841,
+      "url": "https://api.github.com/repos/Wei-Shaw/claude-relay-service/git/blobs/7b677438cd920f046ee387908ece50a613152acb"
+    }
+  ],
+  "truncated": false
+}

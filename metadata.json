@@ -1,0 +1,6 @@
+{
+  "name": "Claude Purity & Bedrock Verification Suite",
+  "description": "专业级 Claude API 与 AWS Bedrock 真实性、掺水及纯净度全维度体检测试工具",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
