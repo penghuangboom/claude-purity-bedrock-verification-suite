@@ -65,6 +65,10 @@ function getRelaySpecialHeaders(baseUrl: string): Record<string, string> {
   return config?.specialHeaders || {};
 }
 
+/** Anthropic 协议的认证头写法；按 baseUrl 记住上次成功的那种 */
+type AnthropicAuthMode = 'x-api-key' | 'bearer';
+const anthropicAuthMode = new Map<string, AnthropicAuthMode>();
+
 const app = express();
 app.use(express.json({ limit: '10mb' }));
 
@@ -106,7 +110,6 @@ app.post('/api/claude-proxy', async (req, res) => {
 
     // 根据中转站类型设置特殊的请求头
     if (protocol === 'anthropic') {
-      requestHeaders['x-api-key'] = apiKey;
       if (!requestHeaders['anthropic-version']) {
         requestHeaders['anthropic-version'] = '2023-06-01';
       }
@@ -119,13 +122,39 @@ app.post('/api/claude-proxy', async (req, res) => {
     }
 
     const wantStream = protocol === 'anthropic' && body?.stream === true;
-    const response = await fetch(targetUrl, {
-      method: 'POST',
-      headers: requestHeaders,
-      body: JSON.stringify(body),
-      // 流式请求可能被中转挂起不结束，设置上限避免探针永久卡住
-      ...(wantStream ? { signal: AbortSignal.timeout(120_000) } : {}),
-    });
+    const send = (auth: AnthropicAuthMode | null) => {
+      const h = { ...requestHeaders };
+      if (auth === 'x-api-key') h['x-api-key'] = apiKey;
+      else if (auth === 'bearer') h['Authorization'] = `Bearer ${apiKey}`;
+      return fetch(targetUrl, {
+        method: 'POST',
+        headers: h,
+        body: JSON.stringify(body),
+        // 流式请求可能被中转挂起不结束，设置上限避免探针永久卡住
+        ...(wantStream ? { signal: AbortSignal.timeout(120_000) } : {}),
+      });
+    };
+
+    // 官方接口用 x-api-key，但不少 OneAPI / NewAPI 类中转的 /v1/messages 只认 Authorization: Bearer。
+    // 先用记住的方式（默认 x-api-key），401 时换另一种重试，并按 baseUrl 记住可用的方式。
+    let response: Response;
+    if (protocol === 'anthropic') {
+      const first = anthropicAuthMode.get(cleanBase) ?? 'x-api-key';
+      response = await send(first);
+      if (response.status === 401) {
+        const other: AnthropicAuthMode = first === 'x-api-key' ? 'bearer' : 'x-api-key';
+        const retry = await send(other);
+        if (retry.status !== 401) {
+          await response.body?.cancel();
+          anthropicAuthMode.set(cleanBase, other);
+          response = retry;
+        } else {
+          await retry.body?.cancel();
+        }
+      }
+    } else {
+      response = await send(null);
+    }
 
     const responseHeaders: Record<string, string> = {};
     response.headers.forEach((value, key) => {
