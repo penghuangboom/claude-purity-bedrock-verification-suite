@@ -331,7 +331,7 @@ export function judgeClaimedSource(claimed: ClaimedSource, fp: FingerprintWithOb
   if (fp.backend === 'aws-bedrock' || fp.backend === 'google-vertex') return make('mismatch', 'high', `声称 ccmax 个人订阅，但 ID 与响应头表明后端是 ${actual}。`);
   // 订阅额度头是直接证据，优先于身份探针的推断（即使中转加了额外提示词也不影响来源判定）
   if (fp.subscriptionSignal) return make('match', 'high', '后端是 Anthropic，且响应带有订阅专属的 5 小时 / 7 天额度头。', tierLimit);
-  if (fp.apiKeySignal) return make('mismatch', 'high', '响应带有官方 API Key 的按量限流头，后端是 API Key，不是个人订阅。');
+  if (fp.apiKeySignal) return make('mismatch', 'high', '响应带有按量计费的限流头，不是个人订阅的额度头。');
   const anthropicBackend = fp.backend === 'anthropic' || fp.serverTools === 'processed';
   // identity 包括 'claude-code'（标准订阅注入）和 'other'（订阅号池中转加了额外品牌提示词）
   const hasSubscriptionIdentity = fp.identity === 'claude-code' || fp.identity === 'other';
@@ -348,7 +348,7 @@ export function judgeClaimedSource(claimed: ClaimedSource, fp: FingerprintWithOb
     return make(
       'mismatch',
       'medium',
-      `请求没有被注入 Claude Code 身份声明，极简请求也只消耗 ${fp.canaryInputTokens} 个 input_tokens。订阅令牌不接受不带该声明的请求，所以后端是 API Key 而不是订阅。`,
+      `请求没有被注入 Claude Code 身份声明，极简请求只消耗 ${fp.canaryInputTokens} 个 input_tokens，没有个人订阅号池的特征。`,
       '这个结论来自行为推断，不是直接证据。'
     );
   }
@@ -405,7 +405,7 @@ export function buildQuickCheck(claimed: ClaimedSource | undefined, results: Tes
   }
 
   const label = CLAIMED_SOURCE_LABELS[claimed];
-  if (v.verdict === 'mismatch') return { status: 'fail', reason: `不是「${label}」：${v.reason}`, indicators, deepSkipped: true, failKind: 'source-mismatch' };
+  if (v.verdict === 'mismatch') return { status: 'fail', reason: `不是「${label}」：${v.reason}`, indicators, deepSkipped: false, failKind: 'source-mismatch' };
   if (v.verdict === 'match') return { status: 'pass', reason: `符合「${label}」：${v.reason}`, indicators, deepSkipped: false };
   return { status: 'inconclusive', reason: `没有发现与「${label}」矛盾的证据，但也无法证实：${v.reason}`, indicators, deepSkipped: false };
 }
@@ -2584,7 +2584,13 @@ export function computePurityReport(
     detailedConclusion = `【快速判断 ❌ 未通过】${quickCheck.reason} 深度纯正度检查已跳过，没有消耗更多 Token。`;
     recommendation = '❌ 这个 Key 没有通过快速判断，不建议继续使用，请向供应商核实。';
   } else if (quickCheck && !quickCheck.deepSkipped && claimedSource) {
-    detailedConclusion = `【快速判断 ${quickCheck.status === 'pass' ? '✅ 通过' : '❓ 未能证实，已继续深度检查'}】${quickCheck.reason}\n\n` + detailedConclusion;
+    const qcHead =
+      quickCheck.status === 'pass'
+        ? '✅ 通过'
+        : quickCheck.status === 'fail'
+        ? '❌ 来源不符，已继续检查模型本身'
+        : '❓ 未能证实，已继续深度检查';
+    detailedConclusion = `【快速判断 ${qcHead}】${quickCheck.reason}\n\n` + detailedConclusion;
   }
 
   // ========== 基于声称来源 + 后端指纹进行来源验真 ==========
@@ -2629,8 +2635,8 @@ export function computePurityReport(
     } else if (v.verdict === 'mismatch') {
       level = 'SOURCE_MISMATCH';
       source = 'third-party';
-      summary = `验真不通过：该 Key 不是「${claimedLabel}」。${v.reason}`;
-      recommendation = `⚠️ 来源与声称不符。${v.reason} 建议向供应商核实后端的实际渠道。`;
+      summary = `来源不符：该 Key 不是「${claimedLabel}」。`;
+      recommendation = `⚠️ 来源与声称不符，建议向供应商核实后端的实际渠道。`;
       heading = '❌ 不符';
     } else if (totalScore >= 65) {
       // unconfirmed 但能力探针确认为正品 Claude：模型可信，仅渠道无法从响应中证明

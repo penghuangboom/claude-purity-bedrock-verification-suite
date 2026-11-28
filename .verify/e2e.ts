@@ -198,7 +198,7 @@ for (const sc of scenarios) {
   // 快速判断规则：来源不符必须在快速阶段拦下（跳过深度检查，请求数很少）；通过或未能证实则必须跑完深度检查
   const quickOk =
     !!qc &&
-    (rep.level === 'SOURCE_MISMATCH' ? qc.deepSkipped && qc.status === 'fail' && requestCount <= 5 : true) &&
+    (rep.level === 'SOURCE_MISMATCH' ? !qc.deepSkipped && qc.status === 'fail' && requestCount > 10 : true) &&
     (['OFFICIAL_ANTHROPIC_API', 'AWS_BEDROCK', 'PERSONAL_SUBSCRIPTION', 'GENUINE_CLAUDE'].includes(rep.level) ? !qc.deepSkipped && requestCount > 10 : true) &&
     (sc.claimed && ['OFFICIAL_ANTHROPIC_API', 'AWS_BEDROCK', 'PERSONAL_SUBSCRIPTION'].includes(rep.level) ? qc.status === 'pass' : true);
   // 新指标：注入检测与 TTFT。身份探针在快速阶段已走流式，所以只要握手通过就至少有 1 个样本；
