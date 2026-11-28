@@ -363,6 +363,36 @@ app.post('/api/relay-info', async (req, res) => {
   res.json(infoData);
 });
 
+// 测试地 IP 与城市：代理请求实际从本服务发出，这里查的是本服务的出口 IP，
+// 与中转站后台记录的来访 IP 一致。ip-api.com 免费档支持精确到城市（HTTP、45 次/分钟）。
+let testOriginCache: { at: number; data: any } | null = null;
+app.get('/api/test-origin', async (req, res) => {
+  // 出口 IP 不常变，缓存 10 分钟，避免频繁打满 ip-api 免费额度
+  if (testOriginCache && Date.now() - testOriginCache.at < 10 * 60 * 1000) {
+    return res.json(testOriginCache.data);
+  }
+  try {
+    const r = await fetch(
+      'http://ip-api.com/json/?lang=zh-CN&fields=status,message,query,city,regionName,country,isp'
+    );
+    const j: any = await r.json();
+    if (j?.status !== 'success' || !j.query) {
+      return res.status(502).json({ error: j?.message || 'ip-api 查询失败' });
+    }
+    const data = {
+      ip: j.query,
+      city: j.city || undefined,
+      region: j.regionName || undefined,
+      country: j.country || undefined,
+      org: j.isp || undefined,
+    };
+    testOriginCache = { at: Date.now(), data };
+    res.json(data);
+  } catch (err: any) {
+    res.status(502).json({ error: err?.message || '无法连接 ip-api' });
+  }
+});
+
 // 获取所有支持的中转站信息
 app.get('/api/relay-stations', (req, res) => {
   const stations = Object.entries(RELAY_CONFIGS).map(([key, config]) => ({
