@@ -153,9 +153,13 @@ export function extractSourceFingerprint(results: TestCaseResult[]): Fingerprint
     const headers: Record<string, string> = raw.headers || {};
     for (const key of Object.keys(headers)) {
       const k = key.toLowerCase();
-      if (k.startsWith('x-amzn-bedrock-') || k === 'x-amzn-requestid') {
+      if (k.startsWith('x-amzn-bedrock-')) {
         bedrockHeaders = true;
-        note(`响应头 ${k}（AWS 基础设施）`, 'bedrock');
+        note(`响应头 ${k}（AWS Bedrock 专属）`, 'bedrock');
+      } else if (k === 'x-amzn-requestid') {
+        // x-amzn-requestid 是 AWS 通用头（API Gateway、Lambda 等都会加），
+        // 不能单独作为 Bedrock 证据，只做备注
+        note(`响应头 x-amzn-requestid（AWS 基础设施，不一定是 Bedrock）`, 'neutral');
       } else if (k.startsWith('anthropic-ratelimit-unified')) {
         anthropicHeaders = true;
         subscriptionSignal = true;
@@ -282,12 +286,12 @@ export function judgeClaimedSource(claimed: ClaimedSource, fp: FingerprintWithOb
   if (fp.backend === 'mixed') {
     return make('mismatch', 'high', '同一个 Key 的响应里同时出现多种后端的特征，存在混合调度或掺杂其他渠道。');
   }
-  if (fp.identity === 'other') {
-    return make('mismatch', 'medium', `中转在请求里注入了「${fp.identityText.slice(0, 40)}」身份的系统提示词，不是任何一种官方渠道的原样转发。`);
-  }
+  // identity === 'other' 说明中转注入了自己的提示词，属于纯净度问题；
+  // 但不能因此否定来源：订阅号池同样可以在 Claude Code 声明后面再加一段品牌提示词。
+  // 把它降级为各来源判定内部的参考，不再全局一票否决。
 
   if (claimed === 'aws-bedrock') {
-    if (fp.backend === 'aws-bedrock') return make('match', 'high', '响应带有 Bedrock 专属的消息 ID 或 x-amzn 响应头。');
+    if (fp.backend === 'aws-bedrock') return make('match', 'high', '响应带有 Bedrock 专属的消息 ID 或 x-amzn-bedrock-* 响应头。');
     if (fp.backend !== 'unknown') return make('mismatch', 'high', `声称 AWS Bedrock，但 ID 与响应头表明后端是 ${actual}。`);
     if (fp.serverTools === 'processed') return make('mismatch', 'medium', '后端处理了 Anthropic 自营接口专属的服务端工具，Bedrock 不支持该功能。');
     if (fp.identity === 'claude-code') return make('mismatch', 'medium', '请求被注入了 Claude Code 身份声明，这是 Claude 订阅号池的特征，Bedrock 不需要。');
@@ -296,7 +300,7 @@ export function judgeClaimedSource(claimed: ClaimedSource, fp: FingerprintWithOb
       'low',
       fp.serverTools === 'rejected'
         ? '中转改写了消息 ID 并剥离了响应头。后端行为与 Bedrock 不矛盾，但没有 Bedrock 专属的 ID 或响应头可以作证。'
-        : '未发现 msg_bdrk_ 消息 ID 或 x-amzn 响应头，无法证明后端是 Bedrock。'
+        : '未发现 msg_bdrk_ 消息 ID 或 x-amzn-bedrock-* 响应头，无法证明后端是 Bedrock。'
     );
   }
 
@@ -304,6 +308,8 @@ export function judgeClaimedSource(claimed: ClaimedSource, fp: FingerprintWithOb
     if (fp.backend === 'aws-bedrock' || fp.backend === 'google-vertex') return make('mismatch', 'high', `声称 Claude 官方 API，但 ID 与响应头表明后端是 ${actual}。`);
     if (fp.subscriptionSignal) return make('mismatch', 'high', '后端是 Anthropic，但响应带有订阅额度头，实际是个人订阅号池转发，不是官方 API Key。');
     if (fp.identity === 'claude-code') return make('mismatch', 'medium', '请求被注入了 Claude Code 身份声明。官方 API Key 不需要这句声明，只有订阅号池转发时才必须注入。');
+    // 注入了其他身份的中转也不符合官方 API（官方 API 不会注入任何提示词）
+    if (fp.identity === 'other') return make('mismatch', 'medium', `中转注入了「${fp.identityText.slice(0, 40)}」身份的系统提示词；官方 API Key 不会注入任何提示词。`);
     if (fp.backend === 'anthropic' && fp.apiKeySignal) return make('match', 'high', '消息 ID 与官方 API Key 的按量限流头都符合 Anthropic 官方 API。');
     if (fp.backend === 'anthropic' && fp.serverTools === 'rejected') {
       return make('unconfirmed', 'low', '消息 ID 是 Anthropic 格式，但后端拒绝了官方接口默认支持的服务端工具，两者矛盾，ID 可能被中转改写过。');
@@ -323,13 +329,19 @@ export function judgeClaimedSource(claimed: ClaimedSource, fp: FingerprintWithOb
   // ccmax-personal：Claude 个人订阅号池，不分档位（中转的 Key 可能来自 5x、10x、20x 等任意档位）
   const tierLimit = '验真只判断是否为 Claude 个人订阅号池的中转，不区分 5x / 10x / 20x 等档位；响应里也没有档位信息。';
   if (fp.backend === 'aws-bedrock' || fp.backend === 'google-vertex') return make('mismatch', 'high', `声称 ccmax 个人订阅，但 ID 与响应头表明后端是 ${actual}。`);
+  // 订阅额度头是直接证据，优先于身份探针的推断（即使中转加了额外提示词也不影响来源判定）
   if (fp.subscriptionSignal) return make('match', 'high', '后端是 Anthropic，且响应带有订阅专属的 5 小时 / 7 天额度头。', tierLimit);
   if (fp.apiKeySignal) return make('mismatch', 'high', '响应带有官方 API Key 的按量限流头，后端是 API Key，不是个人订阅。');
   const anthropicBackend = fp.backend === 'anthropic' || fp.serverTools === 'processed';
-  if (fp.identity === 'claude-code' && anthropicBackend) {
-    return make('match', 'medium', '后端是 Anthropic，且请求被注入了 Claude Code 身份声明，符合订阅号池转发的特征。', `订阅额度头被中转剥离，这个结论来自行为推断。${tierLimit}`);
+  // identity 包括 'claude-code'（标准订阅注入）和 'other'（订阅号池中转加了额外品牌提示词）
+  const hasSubscriptionIdentity = fp.identity === 'claude-code' || fp.identity === 'other';
+  if (hasSubscriptionIdentity && anthropicBackend) {
+    const identityDesc = fp.identity === 'claude-code'
+      ? 'Claude Code 身份声明'
+      : `「${fp.identityText.slice(0, 40)}」身份声明（订阅号池转发时注入）`;
+    return make('match', 'medium', `后端是 Anthropic，且请求被注入了 ${identityDesc}，符合订阅号池转发的特征。`, `订阅额度头被中转剥离，这个结论来自行为推断。${tierLimit}`);
   }
-  if (fp.identity === 'claude-code') return make('unconfirmed', 'low', '请求被注入了 Claude Code 身份声明，但没有 Anthropic 的消息 ID 可以确认后端。', tierLimit);
+  if (hasSubscriptionIdentity) return make('unconfirmed', 'low', '请求被注入了身份声明，但没有 Anthropic 的消息 ID 可以确认后端。', tierLimit);
   const canaryClean = fp.canaryInputTokens !== null && fp.canaryInputTokens <= CANARY_CLEAN_MAX;
   // Haiku 历史上不受 Claude Code 身份限制，不能据此反推
   if (fp.identity === 'none' && canaryClean && fp.backend === 'anthropic' && !/haiku/i.test(modelName)) {
