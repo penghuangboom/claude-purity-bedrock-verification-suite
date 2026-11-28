@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import ThemeSwitcher from './components/ThemeSwitcher';
 import {
   ShieldCheck,
   ShieldAlert,
@@ -503,12 +504,12 @@ export default function App() {
   });
 
   return (
-    <div className="min-h-screen bg-[#090b10] text-slate-100 antialiased selection:bg-cyan-500 selection:text-black">
+    <div className="min-h-screen bg-th-page text-slate-100 antialiased selection:bg-cyan-500 selection:text-black">
       {/* 顶部彩色装饰线 */}
       <div className="h-1 w-full bg-gradient-to-r from-amber-500 via-cyan-500 to-indigo-500" />
 
       {/* 头部导航 */}
-      <header className="border-b border-slate-800/80 bg-[#0c1017]/90 backdrop-blur sticky top-0 z-40">
+      <header className="border-b border-slate-800/80 bg-th-header/90 backdrop-blur sticky top-0 z-40">
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="p-2 rounded-xl bg-gradient-to-tr from-amber-500/20 to-cyan-500/10 border border-amber-500/30 text-amber-400">
@@ -559,6 +560,8 @@ export default function App() {
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>{modelList.length} 个模型</span>
             </span>
+
+            <ThemeSwitcher />
           </div>
         </div>
       </header>
@@ -570,7 +573,7 @@ export default function App() {
         ) : (
           <>
         {/* 输入面板与配置 */}
-        <section className="bg-gradient-to-b from-[#111622] to-[#0d121c] rounded-2xl border border-slate-800/90 shadow-2xl p-6 sm:p-8 space-y-6">
+        <section className="bg-gradient-to-b from-th-grad-from to-th-grad-to rounded-2xl border border-slate-800/90 shadow-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
             <div>
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
@@ -655,7 +658,7 @@ export default function App() {
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
                 placeholder="https://your-relay.example.com"
-                className="w-full bg-[#090d14] border border-slate-700/80 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 font-mono transition-colors"
+                className="w-full bg-th-card-alt border border-slate-700/80 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 font-mono transition-colors"
               />
             </div>
 
@@ -677,7 +680,7 @@ export default function App() {
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="sk-..."
-                className="w-full bg-[#090d14] border border-slate-700/80 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 font-mono transition-colors"
+                className="w-full bg-th-card-alt border border-slate-700/80 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 font-mono transition-colors"
               />
             </div>
           </div>
@@ -801,7 +804,7 @@ export default function App() {
             </div>
 
             {/* 模型药丸网格（2列布局，复刻截图中的 15 个模型，带有 ☀️ 图标和删除/选中开关） */}
-            <div className="p-4 rounded-2xl bg-[#090d14] border border-slate-800 space-y-3">
+            <div className="p-4 rounded-2xl bg-th-card-alt border border-slate-800 space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
                 {modelList.map((m) => {
                   const isChecked = selectedModels.includes(m);
@@ -882,7 +885,7 @@ export default function App() {
 
         {/* 批量测试进度指示条 */}
         {isBatchRunning && (
-          <section className="p-5 rounded-2xl bg-[#0c1422] border border-amber-500/40 shadow-xl space-y-3 animate-pulse">
+          <section className="p-5 rounded-2xl bg-th-card border border-amber-500/40 shadow-xl space-y-3 animate-pulse">
             <div className="flex items-center justify-between text-xs font-semibold">
               <span className="text-amber-400 flex items-center gap-2">
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -905,7 +908,7 @@ export default function App() {
 
         {/* 批量结果对比矩阵表格 (Batch Matrix) */}
         {selectedModels.length > 0 && Object.keys(batchResults).length > 0 && (
-          <section className="bg-gradient-to-b from-[#111622] to-[#0d121c] rounded-2xl border border-slate-800/90 shadow-2xl p-6 space-y-4">
+          <section className="bg-gradient-to-b from-th-grad-from to-th-grad-to rounded-2xl border border-slate-800/90 shadow-2xl p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-semibold text-white flex items-center gap-2">
@@ -969,9 +972,9 @@ export default function App() {
 
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-[#090d14] text-slate-400 text-[11px] font-medium border-b border-slate-800">
+                <thead className="bg-th-card-alt text-slate-400 text-[11px] font-medium border-b border-slate-800">
                   <tr className="[&>th]:whitespace-nowrap [&>th]:py-2.5 [&>th]:px-2 [&>th]:font-medium">
-                    <th className="sticky left-0 z-10 bg-[#090d14]">模型标识</th>
+                    <th className="sticky left-0 z-10 bg-th-card-alt">模型标识</th>
                     <th>状态</th>
                     <th>纯净度评分</th>
                     <th>Token 消耗</th>
@@ -985,7 +988,7 @@ export default function App() {
                     <th>Signature 防伪</th>
                     <th>测试地 IP</th>
                     <th className="min-w-[260px]">测试结论</th>
-                    <th className="text-right sticky right-0 z-10 bg-[#090d14]">操作</th>
+                    <th className="text-right sticky right-0 z-10 bg-th-card-alt">操作</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80 font-mono">
@@ -1014,7 +1017,7 @@ export default function App() {
                           isFocused ? 'bg-amber-950/20' : ''
                         }`}
                       >
-                        <td className={`py-2.5 px-2 font-semibold text-slate-200 whitespace-nowrap sticky left-0 z-[1] ${isFocused ? 'bg-[#1a1710]' : 'bg-[#0f141f]'}`}>
+                        <td className={`py-2.5 px-2 font-semibold text-slate-200 whitespace-nowrap sticky left-0 z-[1] ${isFocused ? 'bg-th-focus' : 'bg-th-hover'}`}>
                           <span className="text-amber-500 mr-1.5">🔆</span>
                           <span>{m}</span>
                         </td>
@@ -1231,7 +1234,7 @@ export default function App() {
                           )}
                         </td>
 
-                        <td className={`py-2.5 px-2 text-right whitespace-nowrap sticky right-0 z-[1] ${isFocused ? 'bg-[#1a1710]' : 'bg-[#0f141f]'}`}>
+                        <td className={`py-2.5 px-2 text-right whitespace-nowrap sticky right-0 z-[1] ${isFocused ? 'bg-th-focus' : 'bg-th-hover'}`}>
                           <button
                             type="button"
                             onClick={(e) => {
@@ -1265,8 +1268,10 @@ export default function App() {
                 (i) => i.report!.level === 'SUSPECTED_DILUTED'
               ).length;
               const fakeCount = completedItems.filter(
-                (i) => i.report!.level === 'FAKE_REVERSE' || i.report!.level === 'FAILED' || i.report!.level === 'SOURCE_MISMATCH'
+                (i) => i.report!.level === 'FAKE_REVERSE' || i.report!.level === 'FAILED'
               ).length;
+              // 来源不符只说明渠道与声称不一致，模型本身可能是正品，单独计数，不混进「伪造」
+              const mismatchCount = completedItems.filter((i) => i.report!.level === 'SOURCE_MISMATCH').length;
               const totalBatchTokens = completedItems.reduce(
                 (acc, i) => acc + (i.report!.tokenMetrics?.totalTokens || 0),
                 0
@@ -1277,16 +1282,16 @@ export default function App() {
                     completedItems.length) *
                     10
                 ) / 10;
-              const avgBatchScore = Math.round(
-                completedItems.filter((i) => !i.report!.scoreSkipped).reduce((acc, i) => acc + i.report!.overallScore, 0) /
-                  (completedItems.filter((i) => !i.report!.scoreSkipped).length || 1)
-              );
+              const scoredItems = completedItems.filter((i) => !i.report!.scoreSkipped);
+              const avgBatchScore: number | null = scoredItems.length
+                ? Math.round(scoredItems.reduce((acc, i) => acc + i.report!.overallScore, 0) / scoredItems.length)
+                : null;
               const bestModel = [...completedItems].filter((i) => !i.report?.scoreSkipped).sort(
                 (a, b) => (b.report?.overallScore || 0) - (a.report?.overallScore || 0)
               )[0];
 
               return (
-                <div className="mt-4 p-5 rounded-xl bg-gradient-to-r from-slate-900/95 via-[#0f192b] to-slate-900/95 border border-amber-500/40 space-y-3">
+                <div className="mt-4 p-5 rounded-xl bg-gradient-to-r from-slate-900/95 via-th-card to-slate-900/95 border border-amber-500/40 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="w-5 h-5 text-amber-400" />
@@ -1305,7 +1310,7 @@ export default function App() {
                         平均缓存率: <strong className="text-cyan-400">{avgBatchCacheRate}%</strong>
                       </span>
                       <span className="text-slate-300">
-                        批次均分: <strong className="text-emerald-400">{avgBatchScore} 分</strong>
+                        批次均分: <strong className="text-emerald-400">{avgBatchScore === null ? '-' : `${avgBatchScore} 分`}</strong>
                       </span>
                     </div>
                   </div>
@@ -1314,7 +1319,13 @@ export default function App() {
                     <strong className="text-amber-400">【全局结论】</strong> 本次针对中转节点 <code className="text-amber-300 font-mono">{baseUrl}</code> 的 {completedItems.length} 个模型体检中：
                     共检出 <strong className="text-emerald-400">{genuineCount} 个正品高纯度通道</strong>、
                     <strong className="text-amber-400">{dilutedCount} 个疑似降智/掺水通道</strong>、
-                    <strong className="text-rose-400">{fakeCount} 个伪造/异常不可用通道</strong>。
+                    <strong className="text-rose-400">{fakeCount} 个伪造/异常不可用通道</strong>
+                    {mismatchCount > 0 && (
+                      <>
+                        、<strong className="text-rose-300">{mismatchCount} 个来源与声称不符</strong>
+                      </>
+                    )}
+                    。
                     {bestModel?.report && (
                       <>
                         {' '}当前表现最优模型为 <strong className="text-emerald-300 font-mono">{bestModel.modelName}</strong>（综合得分 {bestModel.report.overallScore} 分，缓存率 {bestModel.report.tokenMetrics?.cacheRate ?? 0}%）。
@@ -1322,9 +1333,15 @@ export default function App() {
                     )}
                     {genuineCount === completedItems.length
                       ? ' 该 API Key 整体纯净度很高，已测模型均为正品 Claude，可放心用于 Claude Code 与生产研发。'
+                      : mismatchCount === completedItems.length
+                      ? ' 该 Key 不是所声称的来源，请向供应商核实。'
                       : genuineCount > 0
                       ? ' 该中转站存在“真假混排或部分槽位降级”现象，建议在客户端只使用上表中判定为正品的模型。'
-                      : ' 警告：当前所测模型普遍未通过原生协议与加密签名防伪校验，强烈建议更换中转服务商。'}
+                      : fakeCount > 0
+                      ? ' 警告：当前所测模型普遍未通过原生协议与加密签名防伪校验，强烈建议更换中转服务商。'
+                      : mismatchCount > 0
+                      ? ' 部分模型来源与声称不符，请向供应商核实。'
+                      : ''}
                   </p>
                 </div>
               );
@@ -1334,7 +1351,7 @@ export default function App() {
 
         {/* 综合评估报告看板 (针对当前聚焦的模型展示) */}
         {activeReport && (
-          <section className="bg-gradient-to-r from-[#0d1424] via-[#10192e] to-[#0d1525] rounded-2xl border border-amber-900/40 p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+          <section className="bg-gradient-to-r from-th-card via-th-card-alt to-th-card rounded-2xl border border-amber-900/40 p-6 sm:p-8 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-slate-800">
@@ -1590,7 +1607,7 @@ export default function App() {
               {activeReport.injectionCheck?.injectedContent && (
                 <div className="space-y-1">
                   <div className="text-[11px] font-semibold text-amber-400">中转注入的系统提示词（模型复述，可能不完整或被改写）</div>
-                  <pre className="text-[11px] text-slate-300 whitespace-pre-wrap break-words p-2 rounded-lg bg-black/40 border border-slate-800 max-h-60 overflow-auto">
+                  <pre className="text-[11px] text-slate-300 whitespace-pre-wrap break-words p-2 rounded-lg bg-th-inset border border-slate-800 max-h-60 overflow-auto">
                     {activeReport.injectionCheck.injectedContent}
                   </pre>
                 </div>
@@ -1781,12 +1798,12 @@ export default function App() {
                   key={test.id}
                   className={`rounded-xl border transition-all duration-200 overflow-hidden ${
                     test.status === 'success'
-                      ? 'bg-[#0c121c] border-emerald-900/30 hover:border-emerald-700/50'
+                      ? 'bg-th-card border-emerald-900/30 hover:border-emerald-700/50'
                       : test.status === 'warning'
-                      ? 'bg-[#14120f] border-amber-900/30 hover:border-amber-700/50'
+                      ? 'bg-th-focus border-amber-900/30 hover:border-amber-700/50'
                       : test.status === 'fail'
-                      ? 'bg-[#140e10] border-rose-900/30 hover:border-rose-700/50'
-                      : 'bg-[#0f141f] border-slate-800'
+                      ? 'bg-th-hover border-rose-900/30 hover:border-rose-700/50'
+                      : 'bg-th-hover border-slate-800'
                   }`}
                 >
                   <div
@@ -1876,7 +1893,7 @@ export default function App() {
 
                   {/* 展开的详情日志与 Raw 报文 */}
                   {isExpanded && (
-                    <div className="px-5 pb-5 pt-1 border-t border-slate-800/60 bg-black/30 space-y-3">
+                    <div className="px-5 pb-5 pt-1 border-t border-slate-800/60 bg-th-overlay space-y-3">
                       {test.tokenMetrics && (
                         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-3 rounded-lg bg-slate-950/90 border border-slate-800 text-xs font-mono">
                           <div>
@@ -1913,7 +1930,7 @@ export default function App() {
                             </span>
                           </div>
                           <div
-                            className="w-full flex items-center justify-center p-6 bg-[#06080d] rounded-lg border border-slate-800/80 overflow-hidden min-h-[260px] [&>svg]:max-h-[300px] [&>svg]:w-auto"
+                            className="w-full flex items-center justify-center p-6 bg-th-inset rounded-lg border border-slate-800/80 overflow-hidden min-h-[260px] [&>svg]:max-h-[300px] [&>svg]:w-auto"
                             dangerouslySetInnerHTML={{ __html: test.extractedSvg }}
                           />
                         </div>
@@ -1932,7 +1949,7 @@ export default function App() {
                             <Terminal className="w-3.5 h-3.5 text-slate-500" />
                             <span>中转节点原始返回 (Raw JSON)</span>
                           </div>
-                          <pre className="p-3 rounded-lg bg-[#070a0e] border border-slate-800/80 text-[11px] text-emerald-400/90 font-mono overflow-x-auto max-h-64">
+                          <pre className="p-3 rounded-lg bg-th-inset border border-slate-800/80 text-[11px] text-emerald-400/90 font-mono overflow-x-auto max-h-64">
                             {JSON.stringify(test.rawResponse, null, 2)}
                           </pre>
                         </div>

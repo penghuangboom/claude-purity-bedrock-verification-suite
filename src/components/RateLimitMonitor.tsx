@@ -29,8 +29,8 @@ export default function RateLimitMonitor({ data, onDelayChange }: RateLimitMonit
       isBackoff
         ? 'bg-gradient-to-r from-rose-950/40 to-amber-950/30 border-rose-600/60 shadow-lg shadow-rose-950/30'
         : isCalling
-        ? 'bg-[#0b1424] border-cyan-500/40 shadow-md'
-        : 'bg-[#0a0f18] border-slate-800'
+        ? 'bg-th-card border-cyan-500/40 shadow-md'
+        : 'bg-th-hover border-slate-800'
     }`}>
       {/* 429 限流警示横幅 */}
       {isBackoff && (
@@ -111,19 +111,19 @@ export default function RateLimitMonitor({ data, onDelayChange }: RateLimitMonit
 
         {/* 中间指标计数 */}
         <div className="flex items-center gap-3 text-xs font-mono">
-          <div className="px-3 py-1.5 rounded-lg bg-[#070a0e] border border-slate-800 text-center">
+          <div className="px-3 py-1.5 rounded-lg bg-th-inset border border-slate-800 text-center">
             <div className="text-emerald-400 font-bold text-sm">{data.successCalls}</div>
             <div className="text-[10px] text-slate-500 uppercase">成功请求</div>
           </div>
 
-          <div className="px-3 py-1.5 rounded-lg bg-[#070a0e] border border-slate-800 text-center">
+          <div className="px-3 py-1.5 rounded-lg bg-th-inset border border-slate-800 text-center">
             <div className={`font-bold text-sm ${data.rateLimitCalls > 0 ? 'text-rose-400' : 'text-slate-400'}`}>
               {data.rateLimitCalls}
             </div>
             <div className="text-[10px] text-slate-500 uppercase">429 限流拦截</div>
           </div>
 
-          <div className="px-3 py-1.5 rounded-lg bg-[#070a0e] border border-slate-800 text-center">
+          <div className="px-3 py-1.5 rounded-lg bg-th-inset border border-slate-800 text-center">
             <div className="text-slate-300 font-bold text-sm">{data.errorCalls}</div>
             <div className="text-[10px] text-slate-500 uppercase">其他异常</div>
           </div>

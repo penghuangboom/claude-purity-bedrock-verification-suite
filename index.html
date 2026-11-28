@@ -11,6 +11,13 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <script>
+      // Apply saved theme before first paint to avoid a dark flash on reload
+      try {
+        var t = localStorage.getItem('purity-theme');
+        if (['midnight', 'ocean', 'charcoal', 'twilight', 'light'].indexOf(t) >= 0) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

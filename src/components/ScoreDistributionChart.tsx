@@ -9,6 +9,8 @@ import {
 } from 'recharts';
 import { AlertCircle, CheckCircle2, ShieldAlert, BarChart3 } from 'lucide-react';
 import { BatchModelResult } from '../services/claudeTester';
+import { useEffect, useState } from 'react';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface ScoreDistributionChartProps {
   batchResults: Record<string, BatchModelResult>;
@@ -30,6 +32,18 @@ export default function ScoreDistributionChart({
   selectedModels,
   onSelectModel
 }: ScoreDistributionChartProps) {
+  const { theme } = useTheme();
+  // SVG attributes can't resolve var(), so read the theme's chart colors after data-theme updates
+  const [chartColors, setChartColors] = useState({ axis: '#64748b', grid: '#334155', cursor: 'rgba(255,255,255,0.04)' });
+  useEffect(() => {
+    const s = getComputedStyle(document.documentElement);
+    setChartColors({
+      axis: s.getPropertyValue('--chart-axis').trim() || '#64748b',
+      grid: s.getPropertyValue('--chart-grid').trim() || '#334155',
+      cursor: s.getPropertyValue('--chart-cursor').trim() || 'rgba(255,255,255,0.04)',
+    });
+  }, [theme]);
+  const { axis: chartAxis, grid: chartGrid, cursor: chartCursor } = chartColors;
   // 提取已完成测试的模型得分
   const testedList = selectedModels
     .map((m) => {
@@ -115,7 +129,7 @@ export default function ScoreDistributionChart({
     if (active && payload && payload.length) {
       const data: BinData = payload[0].payload;
       return (
-        <div className="p-3 bg-[#080d16] border border-slate-700/80 rounded-xl shadow-2xl text-xs max-w-xs space-y-2">
+        <div className="p-3 bg-th-tooltip border border-slate-700/80 rounded-xl shadow-2xl text-xs max-w-xs space-y-2">
           <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
             <span className="font-bold text-slate-100">{data.range}</span>
             <span className="font-mono text-amber-400 font-bold px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
@@ -149,7 +163,7 @@ export default function ScoreDistributionChart({
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-gradient-to-b from-[#0e1422] to-[#090d16] border border-slate-800 shadow-xl space-y-4">
+    <div className="p-5 rounded-2xl bg-gradient-to-b from-th-grad-from to-th-grad-to border border-slate-800 shadow-xl space-y-4">
       {/* 头部摘要 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
         <div className="flex items-center space-x-2.5">
@@ -199,21 +213,21 @@ export default function ScoreDistributionChart({
           >
             <XAxis
               dataKey="shortRange"
-              stroke="#64748b"
+              stroke={chartAxis}
               fontSize={11}
               tickLine={false}
-              axisLine={{ stroke: '#334155' }}
+              axisLine={{ stroke: chartGrid }}
             />
             <YAxis
               allowDecimals={false}
-              stroke="#64748b"
+              stroke={chartAxis}
               fontSize={11}
               tickLine={false}
-              axisLine={{ stroke: '#334155' }}
+              axisLine={{ stroke: chartGrid }}
             />
             <Tooltip
               content={<CustomTooltip />}
-              cursor={{ fill: 'rgba(255, 255, 255, 0.04)' }}
+              cursor={{ fill: chartCursor }}
             />
             <Bar
               dataKey="count"

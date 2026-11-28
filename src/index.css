@@ -1,1 +1,29 @@
 @import "tailwindcss";
+@import "./themes.css";
+
+/* Semantic theme tokens: generates bg-th-*, text-th-*, border-th-* utilities */
+@theme inline {
+  --color-th-page:     var(--bg-page);
+  --color-th-header:   var(--bg-header);
+  --color-th-card:     var(--bg-card);
+  --color-th-card-alt: var(--bg-card-alt);
+  --color-th-hover:    var(--bg-hover);
+  --color-th-focus:    var(--bg-focus);
+  --color-th-inset:    var(--bg-inset);
+  --color-th-tooltip:  var(--bg-tooltip);
+  --color-th-pill:     var(--bg-pill);
+  --color-th-overlay:  var(--bg-overlay);
+  --color-th-heading:  var(--text-heading);
+  --color-th-inverse:  var(--text-inverse);
+  --color-th-border:   var(--border-default);
+  --color-th-grad-from: var(--bg-gradient-from);
+  --color-th-grad-to:   var(--bg-gradient-to);
+}
+
+html {
+  background: var(--bg-page);
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}

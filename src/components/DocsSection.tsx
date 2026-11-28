@@ -5,19 +5,18 @@ import {
   Brain,
   Layers,
   Sparkles,
-  AlertTriangle,
   Server,
   FileCode2,
-  CheckCircle2,
-  XCircle,
-  HelpCircle
+  HelpCircle,
+  Fingerprint,
+  KeyRound
 } from 'lucide-react';
 
 export default function DocsSection() {
   return (
     <div className="space-y-8 animate-fadeIn text-slate-200">
       {/* 顶部标语 */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-[#111726] via-[#141e33] to-[#10192e] border border-amber-500/30 shadow-2xl relative overflow-hidden">
+      <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-th-grad-from via-th-card to-th-grad-from border border-amber-500/30 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-12 -top-12 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-950/70 border border-amber-800/60 text-amber-400 text-xs font-semibold">
@@ -41,7 +40,7 @@ export default function DocsSection() {
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-[#0d121c] border border-rose-900/40 space-y-2.5">
+          <div className="p-5 rounded-2xl bg-th-card border border-rose-900/40 space-y-2.5">
             <div className="w-8 h-8 rounded-lg bg-rose-950/60 border border-rose-800/50 flex items-center justify-center text-rose-400 font-bold text-sm">
               1
             </div>
@@ -51,7 +50,7 @@ export default function DocsSection() {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0d121c] border border-amber-900/40 space-y-2.5">
+          <div className="p-5 rounded-2xl bg-th-card border border-amber-900/40 space-y-2.5">
             <div className="w-8 h-8 rounded-lg bg-amber-950/60 border border-amber-800/50 flex items-center justify-center text-amber-400 font-bold text-sm">
               2
             </div>
@@ -61,7 +60,7 @@ export default function DocsSection() {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0d121c] border border-indigo-900/40 space-y-2.5">
+          <div className="p-5 rounded-2xl bg-th-card border border-indigo-900/40 space-y-2.5">
             <div className="w-8 h-8 rounded-lg bg-indigo-950/60 border border-indigo-800/50 flex items-center justify-center text-indigo-400 font-bold text-sm">
               3
             </div>
@@ -71,7 +70,7 @@ export default function DocsSection() {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0d121c] border border-cyan-900/40 space-y-2.5">
+          <div className="p-5 rounded-2xl bg-th-card border border-cyan-900/40 space-y-2.5">
             <div className="w-8 h-8 rounded-lg bg-cyan-950/60 border border-cyan-800/50 flex items-center justify-center text-cyan-400 font-bold text-sm">
               4
             </div>
@@ -81,7 +80,7 @@ export default function DocsSection() {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0d121c] border border-purple-900/40 space-y-2.5">
+          <div className="p-5 rounded-2xl bg-th-card border border-purple-900/40 space-y-2.5">
             <div className="w-8 h-8 rounded-lg bg-purple-950/60 border border-purple-800/50 flex items-center justify-center text-purple-400 font-bold text-sm">
               5
             </div>
@@ -91,7 +90,7 @@ export default function DocsSection() {
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0d121c] border border-emerald-900/40 space-y-2.5">
+          <div className="p-5 rounded-2xl bg-th-card border border-emerald-900/40 space-y-2.5">
             <div className="w-8 h-8 rounded-lg bg-emerald-950/60 border border-emerald-800/50 flex items-center justify-center text-emerald-400 font-bold text-sm">
               6
             </div>
@@ -112,7 +111,7 @@ export default function DocsSection() {
 
         <div className="space-y-3">
           {/* 维度 1 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-amber-400 flex items-center gap-2">
                 <Brain className="w-4 h-4" />
@@ -128,7 +127,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 2 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-cyan-400 flex items-center gap-2">
                 <Layers className="w-4 h-4" />
@@ -144,7 +143,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 3 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-emerald-400 flex items-center gap-2">
                 <Sparkles className="w-4 h-4" />
@@ -160,7 +159,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 4 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-indigo-400 flex items-center gap-2">
                 <FileCode2 className="w-4 h-4" />
@@ -179,7 +178,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 5 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-purple-400 flex items-center gap-2">
                 <Server className="w-4 h-4" />
@@ -195,7 +194,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 6 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-cyan-400 flex items-center gap-2">
                 <Zap className="w-4 h-4" />
@@ -211,7 +210,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 7 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-rose-400 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4" />
@@ -227,7 +226,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 8 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-amber-400 flex items-center gap-2">
                 <FileCode2 className="w-4 h-4" />
@@ -243,7 +242,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 9 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-emerald-400 flex items-center gap-2">
                 <Server className="w-4 h-4" />
@@ -259,7 +258,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 10 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-purple-400 flex items-center gap-2">
                 <Layers className="w-4 h-4" />
@@ -275,7 +274,7 @@ export default function DocsSection() {
           </div>
 
           {/* 维度 11 */}
-          <div className="p-4 sm:p-5 rounded-xl bg-[#0c121c] border border-slate-800 space-y-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-th-card border border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-sm text-indigo-400 flex items-center gap-2">
                 <Sparkles className="w-4 h-4" />
@@ -289,6 +288,188 @@ export default function DocsSection() {
               <strong>检测机制：</strong>一方面发送原生 Base64 纯红 PNG 图像块检验多模态视觉链路；另一方面同时传入 <code className="text-indigo-300 font-mono">thinking</code> 与 <code className="text-indigo-300 font-mono">temperature: 0.5</code>，测试是否触发 Anthropic 官方的 <code className="text-indigo-300 font-mono">400 temperature may only be set to 1</code> 互斥校验铁律（假冒网关往往忽略此规则返回 200）。
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* 模块三：三大来源分渠道鉴别机制 */}
+      <div className="space-y-4 pt-4 border-t border-slate-800">
+        <h3 className="text-lg font-bold text-white flex items-center gap-2">
+          <Fingerprint className="w-5 h-5 text-sky-400" />
+          三大声称来源 × 分渠道指纹鉴别机制
+        </h3>
+        <p className="text-xs text-slate-400 leading-relaxed max-w-3xl">
+          当用户选择了「ccmax 个人订阅 / Claude 官方 API / AWS Bedrock」中的某项声称来源后，系统会将实测到的<strong className="text-slate-200">消息 ID 前缀、响应头、服务端工具行为、系统提示词注入</strong>等出厂指纹与声称来源逐项比对，给出 match / mismatch / unconfirmed 三级判定。
+        </p>
+
+        {/* ── ccmax 个人订阅 ── */}
+        <div className="p-5 rounded-2xl bg-th-card border border-violet-900/40 space-y-3">
+          <div className="flex items-center gap-2">
+            <KeyRound className="w-5 h-5 text-violet-400" />
+            <h4 className="font-bold text-violet-300 text-sm">来源 ①：ccmax 个人订阅（Claude 个人订阅号池）</h4>
+          </div>
+          <p className="text-xs text-slate-400 leading-relaxed">
+            中转把 Claude 个人订阅账号（Pro / Max，含 5x、10x、20x 等档位）通过 OAuth 号池转发成 API。<strong className="text-slate-200">验真只判断"是不是订阅号池"，不区分档位</strong>——响应里没有档位信息。
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-violet-900/40">
+                  <th className="text-left py-2 pr-4 text-violet-300 font-semibold w-1/3">信号来源</th>
+                  <th className="text-left py-2 pr-4 text-violet-300 font-semibold w-1/5">判定结果</th>
+                  <th className="text-left py-2 text-violet-300 font-semibold">说明</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-violet-200">anthropic-ratelimit-unified-*</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 font-semibold">match / high</span></td>
+                  <td className="py-2 text-slate-400">订阅专属的 5 小时 / 7 天额度窗口限流头，官方 API Key 没有此头</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-violet-200">msg_01… ID + 注入 Claude Code 身份</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 font-semibold">match / medium</span></td>
+                  <td className="py-2 text-slate-400">订阅号池转发普通请求时必须注入该声明，官方 API Key 不需要注入任何内容</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-rose-300">anthropic-ratelimit-requests/tokens-*</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 font-semibold">mismatch</span></td>
+                  <td className="py-2 text-slate-400">这是官方 API Key 的按量限流头，说明后端是 API Key 而非订阅号池</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-rose-300">msg_bdrk_ / x-amzn-bedrock-*</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 font-semibold">mismatch</span></td>
+                  <td className="py-2 text-slate-400">后端实为 AWS Bedrock，与声称的个人订阅来源矛盾</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-rose-300">msg_01… + 无任何注入 + 金丝雀 ≤ 35 input_tokens</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 font-semibold">mismatch / medium</span></td>
+                  <td className="py-2 text-slate-400">极简请求没有任何隐藏提示词，缺少订阅号池必有的身份注入（Haiku 模型除外，历史上不受该限制）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* ── Claude 官方 API ── */}
+        <div className="p-5 rounded-2xl bg-th-card border border-teal-900/40 space-y-3">
+          <div className="flex items-center gap-2">
+            <KeyRound className="w-5 h-5 text-teal-400" />
+            <h4 className="font-bold text-teal-300 text-sm">来源 ②：Claude 官方 API（按量付费 API Key）</h4>
+          </div>
+          <p className="text-xs text-slate-400 leading-relaxed">
+            直连 Anthropic 官方 Messages API 的量贩 Key。限流体系为"按请求数 / token 数"配额，与订阅的"时间窗口"配额是两套不同体系；且对 system prompt <strong className="text-slate-200">零注入</strong>。
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-teal-900/40">
+                  <th className="text-left py-2 pr-4 text-teal-300 font-semibold w-1/3">信号来源</th>
+                  <th className="text-left py-2 pr-4 text-teal-300 font-semibold w-1/5">判定结果</th>
+                  <th className="text-left py-2 text-teal-300 font-semibold">说明</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-teal-200">msg_01… + anthropic-ratelimit-requests/tokens-*</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 font-semibold">match / high</span></td>
+                  <td className="py-2 text-slate-400">消息 ID 与按量限流头双重吻合，直接证实是官方 API Key</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-teal-200">msg_01… + 无任何注入（identity = none）</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 font-semibold">match / medium</span></td>
+                  <td className="py-2 text-slate-400">订阅号池必须注入 Claude Code 声明才能转发；无注入则反推后端是 API Key（限流头被剥离时的行为推断）</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-rose-300">anthropic-ratelimit-unified-*</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 font-semibold">mismatch / high</span></td>
+                  <td className="py-2 text-slate-400">出现订阅专属的统一额度头，实际后端是个人订阅号池</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-rose-300">注入了 Claude Code 或其他身份声明</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 font-semibold">mismatch / medium</span></td>
+                  <td className="py-2 text-slate-400">官方 API Key 对 system prompt 零注入；有注入说明是订阅号池或中转加了自己的提示词</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-rose-300">msg_bdrk_ / x-amzn-bedrock-*</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 font-semibold">mismatch / high</span></td>
+                  <td className="py-2 text-slate-400">后端实为 AWS Bedrock 或 Google Vertex，与声称的官方 API 矛盾</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* ── AWS Bedrock ── */}
+        <div className="p-5 rounded-2xl bg-th-card border border-orange-900/40 space-y-3">
+          <div className="flex items-center gap-2">
+            <Server className="w-5 h-5 text-orange-400" />
+            <h4 className="font-bold text-orange-300 text-sm">来源 ③：AWS Bedrock（企业托管通道）</h4>
+          </div>
+          <p className="text-xs text-slate-400 leading-relaxed">
+            企业通过 AWS Bedrock 托管的 Claude。消息 ID 带 <code className="text-orange-300 font-mono">bdrk_</code> 工厂前缀，响应头带 <code className="text-orange-300 font-mono">x-amzn-bedrock-*</code>；且 Bedrock 的 Messages 实现<strong className="text-slate-200">不提供服务端工具</strong>（web_search 等）。
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-orange-900/40">
+                  <th className="text-left py-2 pr-4 text-orange-300 font-semibold w-1/3">信号来源</th>
+                  <th className="text-left py-2 pr-4 text-orange-300 font-semibold w-1/5">判定结果</th>
+                  <th className="text-left py-2 text-orange-300 font-semibold">说明</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-orange-200">msg_bdrk_… / toolu_bdrk_… / x-amzn-bedrock-*</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 font-semibold">match / high</span></td>
+                  <td className="py-2 text-slate-400">Bedrock 网关出厂前缀 + AWS 专属响应头，直接实锤</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-rose-300">后端处理了 web_search 服务端工具</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 font-semibold">mismatch / medium</span></td>
+                  <td className="py-2 text-slate-400">服务端工具是 Anthropic 自营接口专属功能，Bedrock 实现不支持</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-rose-300">注入了 Claude Code 身份声明</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 font-semibold">mismatch / medium</span></td>
+                  <td className="py-2 text-slate-400">这是订阅号池的转发特征，Bedrock 企业通道不需要任何注入</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-rose-300">msg_01… / anthropic-ratelimit-*</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 font-semibold">mismatch / high</span></td>
+                  <td className="py-2 text-slate-400">后端实为 Anthropic 自营接口（官方 API 或订阅），非 Bedrock</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-mono text-amber-300">ID/头被中转剥离 + 拒绝 web_search</td>
+                  <td className="py-2 pr-4"><span className="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-800/50 text-amber-300 font-semibold">unconfirmed / low</span></td>
+                  <td className="py-2 text-slate-400">行为与 Bedrock 不矛盾，但缺少 bdrk_ ID 或 AWS 头作证，无法实锤</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* ── 鉴别总决策树 ── */}
+        <div className="p-5 rounded-2xl bg-th-card border border-slate-700/50 space-y-3">
+          <h4 className="font-bold text-slate-200 text-sm flex items-center gap-2">
+            <Fingerprint className="w-4 h-4 text-sky-400" />
+            三来源快速决策树（指纹优先，行为兜底）
+          </h4>
+          <pre className="text-xs text-slate-300 font-mono leading-relaxed whitespace-pre-wrap break-words">
+{`检查消息 ID 前缀 + 响应头
+  ├─ msg_bdrk_ / toolu_bdrk_ / x-amzn-bedrock-*  →  ✅ AWS Bedrock（高置信）
+  ├─ msg_01… + anthropic-ratelimit-unified-*       →  ✅ ccmax 个人订阅（高置信）
+  └─ msg_01… + anthropic-ratelimit-requests/tokens-* →  ✅ Claude 官方 API（高置信）
+
+ID 和头均被中转剥离时，退化到行为指纹
+  ├─ 注入了 Claude Code 身份声明
+  │    └─ 后端是 Anthropic（msg_01… 或接受 web_search）→  🟡 订阅号池（中置信）
+  ├─ msg_01… + 无任何注入                        →  🟡 官方 API（中置信）
+  ├─ 无任何注入 + 拒绝 web_search 服务端工具      →  🟡 倾向 Bedrock（低置信，需 bdrk_ ID 实锤）
+  └─ 无任何可识别信号                            →  ⚪ unconfirmed，建议补充声称来源后重测`}
+          </pre>
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            注：<code className="text-slate-400 font-mono">x-amzn-requestid</code> 是 AWS 通用头（API Gateway / Lambda 均会附加），单独出现时不作为 Bedrock 证据，仅做中性备注，避免误报。
+          </p>
         </div>
       </div>
     </div>
