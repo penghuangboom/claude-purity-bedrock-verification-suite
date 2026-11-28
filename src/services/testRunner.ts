@@ -199,7 +199,7 @@ export function extractSourceFingerprint(results: TestCaseResult[]): Fingerprint
     note('模型报告请求中没有任何系统提示词（中转没有注入身份声明）', 'no-injection');
   }
   if (serverTools === 'processed') {
-    note('后端处理了 web_search 服务端工具并返回 usage.server_tool_use（Anthropic 自营接口专属，Bedrock 不支持）', 'first-party-tools');
+    note('后端接受了 web_search 服务端工具（返回 usage.server_tool_use，或工具定义被计入 input_tokens；Anthropic 自营接口专属，Bedrock 不支持）', 'first-party-tools');
   } else if (serverTools === 'rejected') {
     note('后端拒绝了 web_search 服务端工具（Bedrock 的行为；Anthropic 自营接口默认支持）', 'no-server-tools');
   }
@@ -370,11 +370,11 @@ export function buildQuickCheck(claimed: ClaimedSource | undefined, results: Tes
   const pingOk = ping?.rawResponse?.status === 200 && ping.score >= 60;
   add('Key 可用，返回 Anthropic 原生消息格式', pingOk || ping?.modelMismatch ? 'pass' : 'fail', ping?.verdict || '没有收到响应');
   if (!ping || (!pingOk && !ping.modelMismatch)) {
-    return { status: 'fail', reason: '基础请求失败，Key 不可用或中转不支持 Anthropic 原生协议。', indicators, deepSkipped: true };
+    return { status: 'fail', reason: '基础请求失败，Key 不可用或中转不支持 Anthropic 原生协议。', indicators, deepSkipped: true, failKind: 'unusable' };
   }
   add('响应的模型与请求一致', ping.modelMismatch ? 'fail' : 'pass', ping.modelMismatch ? ping.verdict : '回显模型与参数行为都符合所请求的模型');
   if (ping.modelMismatch) {
-    return { status: 'fail', reason: `模型与请求不符：${ping.verdict}`, indicators, deepSkipped: true };
+    return { status: 'fail', reason: `模型与请求不符：${ping.verdict}`, indicators, deepSkipped: true, failKind: 'model-mismatch' };
   }
   if (!claimed) {
     return { status: 'pass', reason: 'Key 可用。未选择验真目标，没有做来源的快速判断。', indicators, deepSkipped: false };
@@ -405,7 +405,7 @@ export function buildQuickCheck(claimed: ClaimedSource | undefined, results: Tes
   }
 
   const label = CLAIMED_SOURCE_LABELS[claimed];
-  if (v.verdict === 'mismatch') return { status: 'fail', reason: `不是「${label}」：${v.reason}`, indicators, deepSkipped: true };
+  if (v.verdict === 'mismatch') return { status: 'fail', reason: `不是「${label}」：${v.reason}`, indicators, deepSkipped: true, failKind: 'source-mismatch' };
   if (v.verdict === 'match') return { status: 'pass', reason: `符合「${label}」：${v.reason}`, indicators, deepSkipped: false };
   return { status: 'inconclusive', reason: `没有发现与「${label}」矛盾的证据，但也无法证实：${v.reason}`, indicators, deepSkipped: false };
 }
@@ -847,14 +847,28 @@ export async function runAllTests(
 
     let serverTools: 'processed' | 'rejected' | 'unclear' = 'unclear';
     const errText = JSON.stringify(resp.data?.error || resp.data || '').toLowerCase();
+    // 模型没真搜索时 usage.server_tool_use 可能不出现。这时看 input_tokens：
+    // 后端接受 web_search 会把工具定义（约 2000 token）计入输入，和握手请求相比明显上涨。
+    // 注入的提示词两次请求都有，相减后抵消；中转丢弃工具声明时差值只有几个 token。
+    const pingRaw = results.find((r) => r.id === 'test-protocol-anthropic')?.rawResponse;
+    const pingTokens = pingRaw?.status === 200 ? Number(pingRaw.data?.usage?.input_tokens) || 0 : 0;
+    const toolTokens = resp.status === 200 ? Number(resp.data?.usage?.input_tokens) || 0 : 0;
+    const toolTokenGrowth = pingTokens > 0 && toolTokens > 0 ? toolTokens - pingTokens : null;
+    const TOOL_DEFINITION_MIN_TOKENS = 1000;
+    let viaTokens = false;
     if (resp.status === 200 && resp.data?.usage?.server_tool_use && typeof resp.data.usage.server_tool_use === 'object') {
       serverTools = 'processed';
+    } else if (resp.status === 200 && toolTokenGrowth !== null && toolTokenGrowth >= TOOL_DEFINITION_MIN_TOKENS) {
+      serverTools = 'processed';
+      viaTokens = true;
     } else if (resp.status === 400 && /web_search|tool|type/.test(errText)) {
       serverTools = 'rejected';
     }
     const verdict =
       serverTools === 'processed'
-        ? '后端处理了服务端工具并返回 usage.server_tool_use（Anthropic 自营接口的行为）'
+        ? viaTokens
+          ? `后端接受了服务端工具：声明 web_search 后 input_tokens 比握手请求多 ${toolTokenGrowth}，是工具定义被计入输入（Anthropic 自营接口的行为）`
+          : '后端处理了服务端工具并返回 usage.server_tool_use（Anthropic 自营接口的行为）'
         : serverTools === 'rejected'
         ? '后端拒绝了服务端工具（AWS Bedrock 的行为；也可能是中转或组织禁用了联网搜索）'
         : resp.status === 200
@@ -863,7 +877,7 @@ export async function runAllTests(
     report({
       ...meta,
       status: serverTools === 'unclear' ? 'warning' : 'success',
-      details: `状态码: ${resp.status} | usage.server_tool_use: ${JSON.stringify(resp.data?.usage?.server_tool_use ?? null)} | ${resp.status === 400 ? errText.slice(0, 160) : ''}`,
+      details: `状态码: ${resp.status} | usage.server_tool_use: ${JSON.stringify(resp.data?.usage?.server_tool_use ?? null)} | input_tokens: 握手 ${pingTokens || '-'} → 声明工具 ${toolTokens || '-'}${toolTokenGrowth !== null ? `（+${toolTokenGrowth}）` : ''}${resp.status === 400 ? ` | ${errText.slice(0, 160)}` : ''}`,
       rawResponse: resp,
       elapsedMs: resp.elapsedMs,
       score: serverTools === 'unclear' ? 50 : 100,
@@ -2641,8 +2655,10 @@ export function computePurityReport(
   }
 
   return {
-    // 跳过深度检查时没有纯正度可言，得分记 0
+    // 跳过深度检查时没有纯正度可言，得分记 0。
+    // 其中「来源不符」只说明渠道不对，模型本身没测，标记为未评分，界面不显示成 0 分
     overallScore: quickCheck?.deepSkipped ? 0 : totalScore,
+    scoreSkipped: quickCheck?.deepSkipped === true && quickCheck.failKind === 'source-mismatch',
     quickCheck,
     level,
     claimedSource,

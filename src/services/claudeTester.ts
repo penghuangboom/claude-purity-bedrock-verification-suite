@@ -98,6 +98,8 @@ export interface QuickCheck {
   indicators: QuickIndicator[];
   /** true = 快速判断未通过，已跳过深度检查 */
   deepSkipped: boolean;
+  /** 未通过的原因：unusable = Key 不可用；model-mismatch = 模型被替换；source-mismatch = 来源与声称不符 */
+  failKind?: 'unusable' | 'model-mismatch' | 'source-mismatch';
 }
 
 /** 声称来源的验真结论 */
@@ -113,6 +115,11 @@ export interface SourceVerdict {
 
 export interface PurityReport {
   overallScore: number;
+  /**
+   * true = 因来源不符跳过了深度检查，纯净度没有测，overallScore 不代表模型质量。
+   * 显示为「未评分」，不计入平均分、直方图和最优模型排序。
+   */
+  scoreSkipped?: boolean;
   level:
     | 'OFFICIAL_ANTHROPIC_API'
     | 'AWS_BEDROCK'

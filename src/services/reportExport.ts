@@ -23,11 +23,20 @@ export interface ExportSummary {
   avgCacheRate: number | null;
 }
 
+export interface ClientGeo {
+  ip: string;
+  city?: string;
+  region?: string;
+  country?: string;
+  org?: string;
+}
+
 export interface ExportData {
   schema: string;
   tool: string;
   generatedAt: string; // ISO 8601
   target: { baseUrl: string; apiKeyMasked: string; claimedSource: string | null };
+  clientGeo?: ClientGeo;
   summary: ExportSummary;
   models: ExportModelEntry[];
 }
@@ -71,7 +80,8 @@ export function buildExportData(
   claimedSource: ClaimedSource | null,
   models: string[],
   batchResults: Record<string, BatchModelResult>,
-  extraReport?: PurityReport | null
+  extraReport?: PurityReport | null,
+  clientGeo?: ClientGeo | null
 ): ExportData {
   const entries: ExportModelEntry[] = models.map((m) => {
     const item = batchResults[m];
@@ -96,12 +106,13 @@ export function buildExportData(
       apiKeyMasked: maskApiKey(apiKey),
       claimedSource: claimedSource ? CLAIMED_SOURCE_LABELS[claimedSource] : null,
     },
+    ...(clientGeo ? { clientGeo } : {}),
     summary: {
       testedCount: n,
       genuineCount: reps.filter((r) => GENUINE_LEVELS.has(r.level)).length,
       dilutedCount: reps.filter((r) => r.level === 'SUSPECTED_DILUTED').length,
       abnormalCount: reps.filter((r) => ABNORMAL_LEVELS.has(r.level)).length,
-      avgScore: n ? Math.round(reps.reduce((a, r) => a + r.overallScore, 0) / n) : null,
+      avgScore: n ? Math.round(reps.filter((r) => !r.scoreSkipped).reduce((a, r) => a + r.overallScore, 0) / (reps.filter((r) => !r.scoreSkipped).length || 1)) : null,
       totalTokens: reps.reduce((a, r) => a + (r.tokenMetrics?.totalTokens || 0), 0),
       avgCacheRate: n ? Math.round((reps.reduce((a, r) => a + (r.tokenMetrics?.cacheRate || 0), 0) / n) * 10) / 10 : null,
     },
@@ -177,9 +188,11 @@ export function explainIndicators(r: PurityReport): IndicatorNote[] {
 
   notes.push({
     label: '纯净度评分',
-    value: `${r.overallScore} / 100`,
-    status: r.overallScore >= 80 ? 'ok' : r.overallScore >= 50 ? 'warn' : 'bad',
-    reason: r.quickCheck?.deepSkipped
+    value: r.scoreSkipped ? '未评分' : `${r.overallScore} / 100`,
+    status: r.scoreSkipped ? 'info' : r.overallScore >= 80 ? 'ok' : r.overallScore >= 50 ? 'warn' : 'bad',
+    reason: r.scoreSkipped
+      ? '来源与声称不符，深度检查已跳过。纯净度没有测，不代表模型本身有问题。'
+      : r.quickCheck?.deepSkipped
       ? '快速判断未通过，深度检查已跳过，没有纯正度可言，得分记 0。'
       : r.tokenMetrics.totalTokens === 0
       ? '所有请求都没有成功（没有消耗任何 Token），得分记 0。'
@@ -296,7 +309,7 @@ export function overviewRow(e: ExportModelEntry): string[] {
   return [
     e.model,
     STATUS_TEXT[e.status] ?? e.status,
-    r ? String(r.overallScore) : '-',
+    r ? (r.scoreSkipped ? '未评分' : String(r.overallScore)) : '-',
     r ? LEVEL_LABELS[r.level] : '-',
     r?.sourceVerdict ? VERDICT_TEXT[r.sourceVerdict.verdict] : '-',
     r?.sourceVerdict ? CONFIDENCE_TEXT[r.sourceVerdict.confidence] : '-',
@@ -460,7 +473,7 @@ function modelSection(e: ExportModelEntry, idx: number): string {
   const pelican = findTest(r, 'test-benchmark-pelican');
 
   const metrics = `<table class="kv"><tbody>
-<tr><th>综合纯度得分</th><td><b>${r.overallScore}</b> / 100</td><th>测试结论</th><td class="${levelClass(r.level)}">${esc(LEVEL_LABELS[r.level])}</td></tr>
+<tr><th>综合纯度得分</th><td>${r.scoreSkipped ? '未评分（来源不符，未测纯净度）' : `<b>${r.overallScore}</b> / 100`}</td><th>测试结论</th><td class="${levelClass(r.level)}">${esc(LEVEL_LABELS[r.level])}</td></tr>
 <tr><th>Token 消耗</th><td>${tm ? `${tm.totalTokens}（普通输入 ${tm.inputTokens} / 缓存创建 ${tm.cacheCreationTokens} / 缓存命中 ${tm.cacheReadTokens} / 输出 ${tm.outputTokens}）` : '-'}</td><th>缓存率</th><td>${tm ? `${tm.cacheRate}%` : '-'}</td></tr>
 <tr><th>平均端到端延迟</th><td>${ms(r.latencyAvgMs)}</td><th>提示词注入</th><td>${r.injectionCheck ? `${esc(INJECTION_TEXT[r.injectionCheck.status])}${r.injectionCheck.inputTokens != null ? `（极简请求 input ${r.injectionCheck.inputTokens} tok）` : ''}` : '-'}</td></tr>
 <tr><th>首 Token 时间</th><td>${r.ttft ? `均值 ${ms(r.ttft.firstTokenAvgMs)}，最快 ${ms(r.ttft.firstTokenMinMs)}，最慢 ${ms(r.ttft.firstTokenMaxMs)}（${r.ttft.samples} 次）` : '-'}</td><th>有效 TTFT 均值</th><td>${r.ttft ? `${ms(r.ttft.effectiveAvgMs)}（${r.ttft.effectiveSamples} 次）` : '-'}</td></tr>
@@ -503,7 +516,7 @@ ${sv.limitation ? `<p class="warn" style="font-weight:400">局限：${esc(sv.lim
     .join('')}</tbody></table>`;
 
   return `<div class="model">
-<div class="title"><b class="mono">${idx}. ${esc(e.model)}</b><span class="tag ${levelClass(r.level)}">${esc(LEVEL_LABELS[r.level])} · ${r.overallScore} 分</span></div>
+<div class="title"><b class="mono">${idx}. ${esc(e.model)}</b><span class="tag ${levelClass(r.level)}">${esc(LEVEL_LABELS[r.level])} · ${r.scoreSkipped ? '未评分' : `${r.overallScore} 分`}</span></div>
 <p><b>${esc(r.summary)}</b></p>
 ${metrics}
 ${notes}
@@ -540,11 +553,17 @@ function targetAndSummaryHtml(data: ExportData): string {
       ? '该节点存在正品与异常通道混用的情况，建议只使用下表判定为正品的模型。'
       : '已测模型均未通过正品判定，不建议使用该节点。';
 
+  const geo = data.clientGeo;
+  const geoCell = geo
+    ? `${esc(geo.ip)}${geo.city ? `&nbsp;<span style="color:#94a3b8">${esc(geo.city)}${geo.region && geo.region !== geo.city ? ' · ' + esc(geo.region) : ''}${geo.country ? ' · ' + esc(geo.country) : ''}</span>` : ''}${geo.org ? `<br><span style="font-size:11px;color:#64748b">${esc(geo.org)}</span>` : ''}`
+    : '<span style="color:#64748b">获取中…</span>';
+
   return `<h2>一、检测对象</h2>
 <table class="kv"><tbody>
 <tr><th>中转节点 Base URL</th><td class="mono">${esc(data.target.baseUrl || '-')}</td></tr>
 <tr><th>API Key（脱敏）</th><td class="mono">${esc(data.target.apiKeyMasked || '-')}</td></tr>
 <tr><th>声称来源（待验证）</th><td>${esc(data.target.claimedSource ?? '未指定')}</td></tr>
+<tr><th>测试地 IP / 城市</th><td class="mono">${geoCell}</td></tr>
 <tr><th>受检模型数</th><td>${data.models.length} 个（产生有效结果 ${s.testedCount} 个）</td></tr>
 </tbody></table>
 

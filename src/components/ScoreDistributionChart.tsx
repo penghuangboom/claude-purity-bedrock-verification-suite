@@ -34,7 +34,8 @@ export default function ScoreDistributionChart({
   const testedList = selectedModels
     .map((m) => {
       const item = batchResults[m];
-      if (item && item.report && typeof item.report.overallScore === 'number') {
+      // 来源不符而跳过深度检查的模型没有纯净度分数，不放进直方图
+      if (item && item.report && typeof item.report.overallScore === 'number' && !item.report.scoreSkipped) {
         return { name: m, score: item.report.overallScore };
       }
       return null;

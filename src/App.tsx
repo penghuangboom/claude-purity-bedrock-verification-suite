@@ -35,7 +35,7 @@ import { runAllTests, computePurityReport, ApiCallEvent } from './services/testR
 import DocsSection from './components/DocsSection';
 import RateLimitMonitor, { RateMonitorData } from './components/RateLimitMonitor';
 import ScoreDistributionChart from './components/ScoreDistributionChart';
-import { buildExportData, buildCsv, buildHtmlReport, buildBriefHtmlReport, signExport, downloadFile, explainIndicators, NOTE_STATUS_TEXT, IndicatorNote } from './services/reportExport';
+import { buildExportData, buildCsv, buildHtmlReport, buildBriefHtmlReport, signExport, downloadFile, explainIndicators, NOTE_STATUS_TEXT, IndicatorNote, ClientGeo } from './services/reportExport';
 
 const NOTE_VIEW: Record<IndicatorNote['status'], string> = {
   ok: 'text-emerald-400',
@@ -112,6 +112,28 @@ export default function App() {
   const [relayMessage, setRelayMessage] = useState<string | null>(null);
   // 用户选择要验证的「声称来源」：ccmax 个人订阅（不分档位）/ Claude 官方 API / AWS Bedrock
   const [claimedSource, setClaimedSource] = useState<ClaimedSource | null>(null);
+
+  // 测试地 IP 与地理位置（挂载时异步拉取，只拉一次）
+  // 从本地代理服务查询：代理服务是实际发出请求的出口，IP 与中转站记录一致
+  const [clientGeo, setClientGeo] = useState<ClientGeo | null>(null);
+  useEffect(() => {
+    fetch('/api/test-origin')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: any) => {
+        if (d?.ip) {
+          setClientGeo({
+            ip: d.ip,
+            city: d.city ?? undefined,
+            region: d.region ?? undefined,
+            country: d.country ?? undefined,
+            org: d.org ?? undefined,
+          });
+        }
+      })
+      .catch(() => {
+        // 离线或代理服务未启动时静默失败，不影响测试
+      });
+  }, []);
 
   // 切换选中状态
   const toggleModelSelect = (model: string) => {
@@ -436,7 +458,7 @@ export default function App() {
       const injection = r.injectionCheck ? INJECTION_VIEW[r.injectionCheck.status].label : '-';
       const firstToken = r.ttft?.firstTokenAvgMs != null ? `${r.ttft.firstTokenAvgMs}ms` : '-';
       const effTtft = r.ttft?.effectiveAvgMs != null ? `${r.ttft.effectiveAvgMs}ms` : '-';
-      return `| \`${m}\` | ${r.overallScore}分 | ${r.bedrockProbability}% | ${r.latencyAvgMs}ms | ${injection} | ${firstToken} | ${effTtft} | ${tok} tok | ${cacheRate}% | ${pelican?.score === 100 ? '✅ 卓越' : pelican?.score ? '⚠️ 基础' : '❌ 无'} | ${thinking?.score === 100 ? '✅ 原生' : '❌'} | ${sig?.score === 100 ? '✅ 400拦截' : '❌ 伪造'} | ${toolUse?.score === 100 ? '✅ 原生' : '❌'} | ${r.summary} |`;
+      return `| \`${m}\` | ${r.scoreSkipped ? '未评分' : `${r.overallScore}分`} | ${r.bedrockProbability}% | ${r.latencyAvgMs}ms | ${injection} | ${firstToken} | ${effTtft} | ${tok} tok | ${cacheRate}% | ${pelican?.score === 100 ? '✅ 卓越' : pelican?.score ? '⚠️ 基础' : '❌ 无'} | ${thinking?.score === 100 ? '✅ 原生' : '❌'} | ${sig?.score === 100 ? '✅ 400拦截' : '❌ 伪造'} | ${toolUse?.score === 100 ? '✅ 原生' : '❌'} | ${r.summary} |`;
     });
 
     const md = [
@@ -458,8 +480,8 @@ export default function App() {
   // 导出：onlyActive 为 true 时只导出当前聚焦的单个模型报告，否则导出整批结果
   const handleExport = async (format: 'csv' | 'json' | 'html' | 'brief', onlyActive = false) => {
     const data = onlyActive && activeReport
-      ? buildExportData(baseUrl, apiKey, claimedSource, [activeReport.testedModel], {}, activeReport)
-      : buildExportData(baseUrl, apiKey, claimedSource, selectedModels, batchResults);
+      ? buildExportData(baseUrl, apiKey, claimedSource, [activeReport.testedModel], {}, activeReport, clientGeo)
+      : buildExportData(baseUrl, apiKey, claimedSource, selectedModels, batchResults, undefined, clientGeo);
     if (data.summary.testedCount === 0) {
       alert('还没有可导出的测试结果');
       return;
@@ -961,6 +983,7 @@ export default function App() {
                     <th>鹈鹕测试</th>
                     <th>Thinking</th>
                     <th>Signature 防伪</th>
+                    <th>测试地 IP</th>
                     <th className="min-w-[260px]">测试结论</th>
                     <th className="text-right sticky right-0 z-10 bg-[#090d14]">操作</th>
                   </tr>
@@ -1019,17 +1042,23 @@ export default function App() {
 
                         <td className="py-2.5 px-2 whitespace-nowrap">
                           {rep ? (
-                            <span
-                              className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                                rep.overallScore >= 80
-                                  ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                                  : rep.overallScore >= 50
-                                  ? 'bg-amber-950 text-amber-400 border border-amber-800'
-                                  : 'bg-rose-950 text-rose-400 border border-rose-800'
-                              }`}
-                            >
-                              {rep.overallScore} 分
-                            </span>
+                            rep.scoreSkipped ? (
+                              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                                未评分
+                              </span>
+                            ) : (
+                              <span
+                                className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                                  rep.overallScore >= 80
+                                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                                    : rep.overallScore >= 50
+                                    ? 'bg-amber-950 text-amber-400 border border-amber-800'
+                                    : 'bg-rose-950 text-rose-400 border border-rose-800'
+                                }`}
+                              >
+                                {rep.overallScore} 分
+                              </span>
+                            )
                           ) : (
                             <span className="text-slate-600">-</span>
                           )}
@@ -1136,6 +1165,21 @@ export default function App() {
                           )}
                         </td>
 
+                        <td className="py-2.5 px-2 whitespace-nowrap font-mono text-[11px]">
+                          {clientGeo ? (
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-slate-200">{clientGeo.ip}</span>
+                              {clientGeo.city && (
+                                <span className="text-slate-500 font-sans">
+                                  {clientGeo.city}{clientGeo.country ? ` · ${clientGeo.country}` : ''}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-600">获取中…</span>
+                          )}
+                        </td>
+
                         <td className="py-2.5 px-2 min-w-[260px]">
                           {rep ? (
                             <div className="space-y-0.5 font-sans">
@@ -1234,9 +1278,10 @@ export default function App() {
                     10
                 ) / 10;
               const avgBatchScore = Math.round(
-                completedItems.reduce((acc, i) => acc + i.report!.overallScore, 0) / completedItems.length
+                completedItems.filter((i) => !i.report!.scoreSkipped).reduce((acc, i) => acc + i.report!.overallScore, 0) /
+                  (completedItems.filter((i) => !i.report!.scoreSkipped).length || 1)
               );
-              const bestModel = [...completedItems].sort(
+              const bestModel = [...completedItems].filter((i) => !i.report?.scoreSkipped).sort(
                 (a, b) => (b.report?.overallScore || 0) - (a.report?.overallScore || 0)
               )[0];
 
@@ -1369,10 +1414,16 @@ export default function App() {
 
               <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                 <div className="text-center px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400 font-mono">
-                    {activeReport.overallScore}
+                  {activeReport.scoreSkipped ? (
+                    <div className="text-xl sm:text-2xl font-extrabold text-slate-400 font-mono">未评分</div>
+                  ) : (
+                    <div className="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400 font-mono">
+                      {activeReport.overallScore}
+                    </div>
+                  )}
+                  <div className="text-[11px] text-slate-400 font-medium uppercase mt-0.5">
+                    {activeReport.scoreSkipped ? '来源不符 · 未测纯净度' : '综合纯度得分'}
                   </div>
-                  <div className="text-[11px] text-slate-400 font-medium uppercase mt-0.5">综合纯度得分</div>
                 </div>
 
                 <div className="text-center px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
