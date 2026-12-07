@@ -36,7 +36,11 @@ import { runAllTests, computePurityReport, ApiCallEvent } from './services/testR
 import DocsSection from './components/DocsSection';
 import RateLimitMonitor, { RateMonitorData } from './components/RateLimitMonitor';
 import ScoreDistributionChart from './components/ScoreDistributionChart';
+import { loadSessionCache, saveSessionCache, clearSessionCache } from './services/sessionCache';
 import { buildExportData, buildCsv, buildHtmlReport, buildBriefHtmlReport, signExport, downloadFile, explainIndicators, NOTE_STATUS_TEXT, IndicatorNote, ClientGeo } from './services/reportExport';
+
+// 第一轮超时的模型，等这么多秒后自动复测一次
+const RETRY_DELAY_SEC = 60;
 
 const NOTE_VIEW: Record<IndicatorNote['status'], string> = {
   ok: 'text-emerald-400',
@@ -58,8 +62,10 @@ function ttftTooltip(t: TtftSummary): string {
 }
 
 export default function App() {
+  // 上次缓存的测试结果（只在首次渲染时读取一次）
+  const [cached] = useState(() => loadSessionCache());
   const [mainView, setMainView] = useState<'tester' | 'docs'>('tester');
-  const [baseUrl, setBaseUrl] = useState('');
+  const [baseUrl, setBaseUrl] = useState(cached?.baseUrl ?? '');
   const [apiKey, setApiKey] = useState('');
   const [showKey, setShowKey] = useState(false);
 
@@ -69,8 +75,8 @@ export default function App() {
   const [filterClaudeOnly, setFilterClaudeOnly] = useState(true);
 
   // 预设或动态拉取的模型清单
-  const [modelList, setModelList] = useState<string[]>([...TARGET_PRESET_MODELS]);
-  const [selectedModels, setSelectedModels] = useState<string[]>([...TARGET_PRESET_MODELS]);
+  const [modelList, setModelList] = useState<string[]>(cached?.modelList ?? [...TARGET_PRESET_MODELS]);
+  const [selectedModels, setSelectedModels] = useState<string[]>(cached?.selectedModels ?? [...TARGET_PRESET_MODELS]);
   const [newModelInput, setNewModelInput] = useState('');
 
   // 实时速率与 429 自动退避监控状态
@@ -94,15 +100,19 @@ export default function App() {
     total: 0,
     currentModel: '',
   });
-  const [batchResults, setBatchResults] = useState<Record<string, BatchModelResult>>({});
+  const [batchResults, setBatchResults] = useState<Record<string, BatchModelResult>>(cached?.batchResults ?? {});
   const stopBatchRef = useRef(false);
+  // 批量测试中单个模型的时间上限（秒），超时的模型先跳过，整轮结束后等待一段时间自动复测一次
+  const [modelTimeoutSec, setModelTimeoutSec] = useState(180);
+  const [retryCountdownSec, setRetryCountdownSec] = useState(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   // 单模型执行或当前聚焦的报告
-  const [focusedModel, setFocusedModel] = useState<string | null>(TARGET_PRESET_MODELS[0]);
+  const [focusedModel, setFocusedModel] = useState<string | null>(cached?.focusedModel ?? TARGET_PRESET_MODELS[0]);
   const [singleRunning, setSingleRunning] = useState(false);
   const [singleRunningTestId, setSingleRunningTestId] = useState<string | null>(null);
-  const [currentTestResults, setCurrentTestResults] = useState<TestCaseResult[]>([]);
-  const [activeReport, setActiveReport] = useState<PurityReport | null>(null);
+  const [currentTestResults, setCurrentTestResults] = useState<TestCaseResult[]>(cached?.activeReport?.results ?? []);
+  const [activeReport, setActiveReport] = useState<PurityReport | null>(cached?.activeReport ?? null);
 
   const [expandedTestId, setExpandedTestId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'all' | 'benchmark' | 'protocol' | 'thinking'>('all');
@@ -112,7 +122,7 @@ export default function App() {
   const [relayInfo, setRelayInfo] = useState<{ relayType: string; isHealthy: boolean; description?: string } | null>(null);
   const [relayMessage, setRelayMessage] = useState<string | null>(null);
   // 用户选择要验证的「声称来源」：ccmax 个人订阅（不分档位）/ Claude 官方 API / AWS Bedrock
-  const [claimedSource, setClaimedSource] = useState<ClaimedSource | null>(null);
+  const [claimedSource, setClaimedSource] = useState<ClaimedSource | null>(cached?.claimedSource ?? null);
 
   // 测试地 IP 与地理位置（挂载时异步拉取，只拉一次）
   // 从本地代理服务查询：代理服务是实际发出请求的出口，IP 与中转站记录一致
@@ -135,6 +145,25 @@ export default function App() {
         // 离线或代理服务未启动时静默失败，不影响测试
       });
   }, []);
+
+  // 测试结果有变化就写入缓存（运行中的中间状态也存，刷新后会把 running 还原成未执行）
+  const [cacheInfo, setCacheInfo] = useState<string | null>(
+    cached ? `已恢复 ${new Date(cached.savedAt).toLocaleString()} 缓存的测试结果${cached.apiKeyMasked ? `（Key ${cached.apiKeyMasked}，需重新填写）` : ''}` : null
+  );
+  useEffect(() => {
+    if (Object.keys(batchResults).length === 0 && !activeReport) return;
+    const ok = saveSessionCache({ baseUrl, apiKey, claimedSource, modelList, selectedModels, batchResults, activeReport, focusedModel });
+    if (!ok) setCacheInfo('缓存写入失败：浏览器存储空间不足，请及时导出结果');
+  }, [batchResults, activeReport, baseUrl, apiKey, claimedSource, modelList, selectedModels, focusedModel]);
+
+  const handleClearCache = () => {
+    if (!confirm('清除缓存并清空当前页面上的测试结果？')) return;
+    clearSessionCache();
+    setBatchResults({});
+    setActiveReport(null);
+    setCurrentTestResults([]);
+    setCacheInfo(null);
+  };
 
   // 切换选中状态
   const toggleModelSelect = (model: string) => {
@@ -267,7 +296,20 @@ export default function App() {
   };
 
   // 执行单模型测试流水线
-  const executeModelTest = async (modelName: string) => {
+  // timeoutMs 只在批量测试中传入；到时中止进行中的请求，返回 timedOut 让调用方跳过该模型
+  const executeModelTest = async (
+    modelName: string,
+    timeoutMs?: number
+  ): Promise<{ report: PurityReport | null; timedOut: boolean }> => {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    let timedOut = false;
+    const timer = timeoutMs
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeoutMs)
+      : null;
     setSingleRunning(true);
     setFocusedModel(modelName);
     setCurrentTestResults([]);
@@ -325,8 +367,10 @@ export default function App() {
             }));
           }
         },
-        claimedSource ?? undefined
+        claimedSource ?? undefined,
+        controller.signal
       );
+      if (controller.signal.aborted) return { report: null, timedOut };
 
       const generatedReport = computePurityReport(
         results,
@@ -335,11 +379,13 @@ export default function App() {
         claimedSource ?? undefined
       );
       setActiveReport(generatedReport);
-      return generatedReport;
+      return { report: generatedReport, timedOut: false };
     } catch (err: any) {
-      console.error(err);
-      return null;
+      if (!controller.signal.aborted) console.error(err);
+      return { report: null, timedOut };
     } finally {
+      if (timer) clearTimeout(timer);
+      if (abortRef.current === controller) abortRef.current = null;
       setSingleRunning(false);
       setSingleRunningTestId(null);
     }
@@ -361,9 +407,16 @@ export default function App() {
       ...prev,
       [m]: { ...(prev[m] || { modelName: m }), status: 'running' },
     }));
-    const rep = await executeModelTest(m);
+    const { report: rep } = await executeModelTest(m);
     setBatchResults((prev) => ({ ...prev, [m]: toBatchResult(m, rep) }));
   };
+
+  const toTimeoutResult = (m: string, limitSec: number, final: boolean): BatchModelResult => ({
+    modelName: m,
+    status: 'timeout',
+    error: final ? `复测仍超过 ${limitSec} 秒，已放弃` : `超过 ${limitSec} 秒未完成，已跳过，本轮结束后自动复测`,
+    testedAt: new Date().toLocaleTimeString(),
+  });
 
   // 开始批量测试
   const handleStartBatch = async () => {
@@ -396,41 +449,66 @@ export default function App() {
       currentModel: selectedModels[0],
     });
 
-    for (let i = 0; i < selectedModels.length; i++) {
-      if (stopBatchRef.current) break;
+    const limitSec = Math.max(10, modelTimeoutSec);
+    const runPass = async (models: string[], final: boolean): Promise<string[]> => {
+      const timedOutModels: string[] = [];
+      for (let i = 0; i < models.length; i++) {
+        if (stopBatchRef.current) break;
 
-      const m = selectedModels[i];
-      setBatchProgress({
-        current: i + 1,
-        total: selectedModels.length,
-        currentModel: m,
-      });
+        const m = models[i];
+        setBatchProgress({
+          current: i + 1,
+          total: models.length,
+          currentModel: final ? `${m}（超时复测）` : m,
+        });
 
-      setBatchResults((prev) => ({
-        ...prev,
-        [m]: { ...prev[m], status: 'running' },
-      }));
+        setBatchResults((prev) => ({
+          ...prev,
+          [m]: { ...prev[m], status: 'running', error: undefined },
+        }));
 
-      // 执行该模型的全套探针
-      const rep = await executeModelTest(m);
+        // 执行该模型的全套探针，超过时间上限就中止并跳过
+        const { report: rep, timedOut } = await executeModelTest(m, limitSec * 1000);
+        if (stopBatchRef.current && !rep) {
+          setBatchResults((prev) => ({ ...prev, [m]: { modelName: m, status: 'pending' } }));
+          break;
+        }
+        if (timedOut) {
+          timedOutModels.push(m);
+          setBatchResults((prev) => ({ ...prev, [m]: toTimeoutResult(m, limitSec, final) }));
+        } else {
+          setBatchResults((prev) => ({ ...prev, [m]: toBatchResult(m, rep) }));
+        }
 
-      setBatchResults((prev) => ({ ...prev, [m]: toBatchResult(m, rep) }));
+        // 429 自动退避或正常模型间冷却间隔
+        const waitTime = rateMonitor.status === 'rate_limited' ? 3500 : rateMonitor.currentDelayMs;
+        let remaining = waitTime;
+        setRateMonitor((prev) => ({
+          ...prev,
+          status: prev.status === 'rate_limited' ? 'rate_limited' : 'waiting',
+          countdownMs: remaining,
+        }));
 
-      // 429 自动退避或正常模型间冷却间隔
-      const waitTime = rateMonitor.status === 'rate_limited' ? 3500 : rateMonitor.currentDelayMs;
-      let remaining = waitTime;
-      setRateMonitor((prev) => ({
-        ...prev,
-        status: prev.status === 'rate_limited' ? 'rate_limited' : 'waiting',
-        countdownMs: remaining,
-      }));
-
-      while (remaining > 0 && !stopBatchRef.current) {
-        await new Promise((r) => setTimeout(r, 100));
-        remaining -= 100;
-        setRateMonitor((prev) => ({ ...prev, countdownMs: Math.max(0, remaining) }));
+        while (remaining > 0 && !stopBatchRef.current) {
+          await new Promise((r) => setTimeout(r, 100));
+          remaining -= 100;
+          setRateMonitor((prev) => ({ ...prev, countdownMs: Math.max(0, remaining) }));
+        }
+        setRateMonitor((prev) => ({ ...prev, status: 'idle', countdownMs: 0 }));
       }
-      setRateMonitor((prev) => ({ ...prev, status: 'idle', countdownMs: 0 }));
+      return timedOutModels;
+    };
+
+    const timedOutModels = await runPass(selectedModels, false);
+
+    // 超时的模型等一段时间再复测一次（中转高峰或上游排队时常常过一会儿就恢复）
+    if (timedOutModels.length > 0 && !stopBatchRef.current) {
+      for (let sec = RETRY_DELAY_SEC; sec > 0 && !stopBatchRef.current; sec--) {
+        setRetryCountdownSec(sec);
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+      setRetryCountdownSec(0);
+      if (!stopBatchRef.current) await runPass(timedOutModels, true);
     }
 
     setIsBatchRunning(false);
@@ -439,6 +517,8 @@ export default function App() {
   // 终止批量测试
   const handleStopBatch = () => {
     stopBatchRef.current = true;
+    abortRef.current?.abort();
+    setRetryCountdownSec(0);
     setIsBatchRunning(false);
   };
 
@@ -611,6 +691,26 @@ export default function App() {
                   单模型深入体检
                 </button>
               </div>
+
+              {testMode === 'batch' && (
+                <label
+                  className="flex items-center gap-1.5 text-xs text-slate-400"
+                  title={`单个模型超过这个时间就中止并跳过，整轮结束后等 ${RETRY_DELAY_SEC} 秒自动复测一次`}
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  单模型超时
+                  <input
+                    type="number"
+                    min={10}
+                    step={10}
+                    value={modelTimeoutSec}
+                    disabled={isBatchRunning}
+                    onChange={(e) => setModelTimeoutSec(Number(e.target.value) || 0)}
+                    className="w-16 bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-lg px-2 py-1 text-xs text-slate-200 font-mono disabled:opacity-50"
+                  />
+                  秒
+                </label>
+              )}
 
               {testMode === 'batch' ? (
                 isBatchRunning ? (
@@ -889,7 +989,9 @@ export default function App() {
             <div className="flex items-center justify-between text-xs font-semibold">
               <span className="text-amber-400 flex items-center gap-2">
                 <RefreshCw className="w-4 h-4 animate-spin" />
-                正在批量执行纯净度体检: [{batchProgress.current} / {batchProgress.total}]
+                {retryCountdownSec > 0
+                  ? `部分模型超时已跳过，${retryCountdownSec} 秒后自动复测`
+                  : `正在批量执行纯净度体检: [${batchProgress.current} / ${batchProgress.total}]`}
               </span>
               <span className="font-mono text-slate-300">
                 当前模型: <span className="text-amber-300">{batchProgress.currentModel}</span>
@@ -915,6 +1017,7 @@ export default function App() {
                   <ListOrdered className="w-5 h-5 text-amber-400" />
                   批量纯净度对比看板 (共 {selectedModels.length} 个模型)
                 </h3>
+                {cacheInfo && <p className="text-[11px] text-emerald-400 mt-0.5">{cacheInfo}</p>}
                 <p className="text-xs text-slate-400 mt-0.5">
                   点击表格中的任一模型行，可在下方即时查看其 16 项细项测试（含 Signature 防篡改、Tool Use、Canary 注入审计与鹈鹕 SVG 渲染）
                 </p>
@@ -958,6 +1061,16 @@ export default function App() {
                 >
                   <Download className="w-4 h-4 text-amber-400" />
                   <span>导出原始数据 (JSON)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearCache}
+                  disabled={isBatchRunning}
+                  title={cacheInfo ?? '测试结果会自动缓存在本浏览器，刷新页面不丢失'}
+                  className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Trash2 className="w-4 h-4 text-rose-400" />
+                  <span>清除缓存</span>
                 </button>
                 <button
                   type="button"
@@ -1037,6 +1150,11 @@ export default function App() {
                             <span className="text-rose-400 flex items-center gap-1">
                               <XCircle className="w-3 h-3" />
                               失败
+                            </span>
+                          ) : item?.status === 'timeout' ? (
+                            <span className="text-orange-400 flex items-center gap-1" title={item.error}>
+                              <Clock className="w-3 h-3" />
+                              超时跳过
                             </span>
                           ) : (
                             <span className="text-slate-500">待执行</span>

@@ -493,7 +493,8 @@ export async function runAllTests(
   modelName: string,
   onProgress: (testId: string, result: TestCaseResult) => void,
   onCallEvent?: (event: ApiCallEvent) => void,
-  claimedSource?: ClaimedSource
+  claimedSource?: ClaimedSource,
+  signal?: AbortSignal
 ): Promise<TestCaseResult[] & { detectedGeneration?: 'new_gen_adaptive' | 'old_gen_extended' | 'unknown' }> {
   const results: TestCaseResult[] = [];
 
@@ -501,7 +502,7 @@ export async function runAllTests(
   let profile = resolveModelProfile(modelName);
   let detectedGeneration: 'new_gen_adaptive' | 'old_gen_extended' | 'unknown' = 'unknown';
   try {
-    ({ profile, generation: detectedGeneration } = await detectModelProfile(baseUrl, apiKey, modelName));
+    ({ profile, generation: detectedGeneration } = await detectModelProfile(baseUrl, apiKey, modelName, signal));
   } catch (err) {
     // 检测失败，保持 unknown，后续测试按保守规则执行
   }
@@ -535,9 +536,11 @@ export async function runAllTests(
 
   // 统一的代理调用包装器，自动捕获 429 并在 UI 触发退避监控
   const callApi = async (protocol: 'anthropic' | 'openai', payload: any, endpoint?: string, testId: string = '') => {
+    // 超时中止后不再发出新请求，剩余探针会立即失败并很快结束
+    signal?.throwIfAborted();
     onCallEvent?.({ type: 'calling', modelName, testId });
     try {
-      const resp = await executeProxyRequest(baseUrl, apiKey, protocol, payload, endpoint);
+      const resp = await executeProxyRequest(baseUrl, apiKey, protocol, payload, endpoint, undefined, signal);
       // 只认状态码与官方错误类型；在响应正文里搜 "429" 会被 token 数、SVG 坐标等误触发
       const is429 = resp.status === 429 || resp.data?.error?.type === 'rate_limit_error';
       if (is429) {
@@ -549,6 +552,7 @@ export async function runAllTests(
       }
       return resp;
     } catch (err: any) {
+      if (signal?.aborted) throw err;
       const is429 = err.message?.includes('429') || err.message?.toLowerCase().includes('rate limit');
       if (is429) {
         onCallEvent?.({ type: 'rate_limited', status: 429, modelName, testId });

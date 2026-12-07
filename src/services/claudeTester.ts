@@ -283,7 +283,8 @@ export const OLD_GEN_MODELS = new Set(
 
 export interface BatchModelResult {
   modelName: string;
-  status: 'pending' | 'running' | 'completed' | 'failed';
+  // timeout：单模型测试超过时间上限被中止，批量结束后会自动复测
+  status: 'pending' | 'running' | 'completed' | 'failed' | 'timeout';
   report?: PurityReport;
   error?: string;
   testedAt?: string;
@@ -295,10 +296,12 @@ export async function executeProxyRequest(
   protocol: 'anthropic' | 'openai',
   payload: any,
   endpoint?: string,
-  headers?: Record<string, string>
+  headers?: Record<string, string>,
+  signal?: AbortSignal
 ) {
   const res = await fetch('/api/claude-proxy', {
     method: 'POST',
+    signal,
     headers: {
       'Content-Type': 'application/json',
     },
@@ -385,7 +388,8 @@ export async function detectModelGeneration(
 export async function detectModelProfile(
   baseUrl: string,
   apiKey: string,
-  modelName: string
+  modelName: string,
+  signal?: AbortSignal
 ): Promise<{ profile: ModelProfile; generation: ModelGeneration }> {
   const profile = resolveModelProfile(modelName);
   if (profile.known) return { profile, generation: generationOf(profile) };
@@ -396,7 +400,7 @@ export async function detectModelProfile(
       max_tokens: 2048,
       thinking,
       messages: [{ role: 'user', content: 'Say OK.' }],
-    }).catch(() => null);
+    }, undefined, undefined, signal).catch(() => null);
 
   const adaptive = await probe({ type: 'adaptive' });
   const budget = await probe({ type: 'enabled', budget_tokens: 1024 });

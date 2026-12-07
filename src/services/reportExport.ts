@@ -129,7 +129,7 @@ const VERDICT_TEXT: Record<string, string> = { match: '通过', mismatch: '不�
 const CONFIDENCE_TEXT: Record<string, string> = { high: '高', medium: '中', low: '低' };
 const STATUS_TEXT: Record<string, string> = {
   success: '通过', warning: '警告', fail: '未通过', pending: '未执行', running: '执行中',
-  completed: '完成', failed: '失败', 'not-run': '未执行',
+  completed: '完成', failed: '失败', timeout: '超时', 'not-run': '未执行',
 };
 
 export const NOTE_STATUS_TEXT: Record<'ok' | 'warn' | 'bad' | 'info', string> = { ok: '没问题', warn: '有疑点', bad: '有问题', info: '仅记录' };

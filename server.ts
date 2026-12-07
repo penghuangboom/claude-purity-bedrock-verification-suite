@@ -102,6 +102,11 @@ app.post('/api/claude-proxy', async (req, res) => {
   }
 
   const startTime = Date.now();
+  // 浏览器端超时中止后连接会关闭，这时一并取消上游请求，避免中转继续生成、白白消耗额度
+  const clientGone = new AbortController();
+  res.on('close', () => {
+    if (!res.writableEnded) clientGone.abort();
+  });
   try {
     const requestHeaders: Record<string, string> = {
       'Content-Type': 'application/json',
@@ -131,7 +136,7 @@ app.post('/api/claude-proxy', async (req, res) => {
         headers: h,
         body: JSON.stringify(body),
         // 流式请求可能被中转挂起不结束，设置上限避免探针永久卡住
-        ...(wantStream ? { signal: AbortSignal.timeout(120_000) } : {}),
+        signal: wantStream ? AbortSignal.any([clientGone.signal, AbortSignal.timeout(120_000)]) : clientGone.signal,
       });
     };
 
@@ -186,6 +191,7 @@ app.post('/api/claude-proxy', async (req, res) => {
       data,
     });
   } catch (err: any) {
+    if (clientGone.signal.aborted) return;
     const elapsed = Date.now() - startTime;
     res.status(500).json({
       error: err.message || 'Network request failed',
