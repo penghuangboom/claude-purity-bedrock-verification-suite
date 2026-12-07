@@ -369,17 +369,26 @@ app.post('/api/relay-info', async (req, res) => {
   res.json(infoData);
 });
 
-// 测试地 IP 与城市：代理请求实际从本服务发出，这里查的是本服务的出口 IP，
-// 与中转站后台记录的来访 IP 一致。ip-api.com 免费档支持精确到城市（HTTP、45 次/分钟）。
-let testOriginCache: { at: number; data: any } | null = null;
+// 测试地 IP 与城市：取打开页面的使用者的 IP。
+// 部署在 nginx 等反向代理后面时，靠 X-Forwarded-For 拿到真实 IP。默认只信任本机（loopback）转发来的这个头，
+// 外部直连时伪造的 X-Forwarded-For 不生效；代理不在本机时用 TRUST_PROXY 指定（取值同 Express 的 trust proxy）。
+app.set('trust proxy', process.env.TRUST_PROXY || 'loopback');
+
+const PRIVATE_IP = /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|::1$|fc|fd|fe80:)/i;
+// ip-api.com 免费档支持精确到城市（HTTP、45 次/分钟），同一 IP 缓存 10 分钟
+const testOriginCache = new Map<string, { at: number; data: any }>();
 app.get('/api/test-origin', async (req, res) => {
-  // 出口 IP 不常变，缓存 10 分钟，避免频繁打满 ip-api 免费额度
-  if (testOriginCache && Date.now() - testOriginCache.at < 10 * 60 * 1000) {
-    return res.json(testOriginCache.data);
+  const ip = (req.ip || '').replace(/^::ffff:/, '');
+  // 本机或局域网访问（如本地开发）查不到地理位置，改查本服务的出口 IP，即使用者所在网络的公网 IP
+  const lookupIp = !ip || PRIVATE_IP.test(ip) ? '' : ip;
+  const cacheKey = lookupIp || 'self';
+  const hit = testOriginCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < 10 * 60 * 1000) {
+    return res.json(hit.data);
   }
   try {
     const r = await fetch(
-      'http://ip-api.com/json/?lang=zh-CN&fields=status,message,query,city,regionName,country,isp'
+      `http://ip-api.com/json/${encodeURIComponent(lookupIp)}?lang=zh-CN&fields=status,message,query,city,regionName,country,isp`
     );
     const j: any = await r.json();
     if (j?.status !== 'success' || !j.query) {
@@ -392,7 +401,8 @@ app.get('/api/test-origin', async (req, res) => {
       country: j.country || undefined,
       org: j.isp || undefined,
     };
-    testOriginCache = { at: Date.now(), data };
+    if (testOriginCache.size > 1000) testOriginCache.clear();
+    testOriginCache.set(cacheKey, { at: Date.now(), data });
     res.json(data);
   } catch (err: any) {
     res.status(502).json({ error: err?.message || '无法连接 ip-api' });

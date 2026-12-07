@@ -125,7 +125,7 @@ export default function App() {
   const [claimedSource, setClaimedSource] = useState<ClaimedSource | null>(cached?.claimedSource ?? null);
 
   // 测试地 IP 与地理位置（挂载时异步拉取，只拉一次）
-  // 从本地代理服务查询：代理服务是实际发出请求的出口，IP 与中转站记录一致
+  // 由本服务根据请求来源识别使用者的 IP，再查城市（浏览器直连 ip-api 在 HTTPS 页面会被拦截）
   const [clientGeo, setClientGeo] = useState<ClientGeo | null>(null);
   useEffect(() => {
     fetch('/api/test-origin')
