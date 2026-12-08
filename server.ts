@@ -1,6 +1,6 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { readAnthropicStream } from './src/services/sseReader';
+import { readAnthropicStream, readGeminiStream } from './src/services/sseReader';
 
 // 中转站配置映射
 const RELAY_CONFIGS: Record<string, any> = {
@@ -69,6 +69,53 @@ function getRelaySpecialHeaders(baseUrl: string): Record<string, string> {
 type AnthropicAuthMode = 'x-api-key' | 'bearer';
 const anthropicAuthMode = new Map<string, AnthropicAuthMode>();
 
+/** Gemini 协议的认证写法：x-goog-api-key 头（AI Studio 原生）/ Bearer（Vertex 与多数中转）/ ?key= 查询参数 */
+type GeminiAuthMode = 'x-goog-api-key' | 'bearer' | 'query';
+const geminiAuthMode = new Map<string, GeminiAuthMode>();
+const GEMINI_AUTH_ORDER: GeminiAuthMode[] = ['x-goog-api-key', 'bearer', 'query'];
+
+function withGeminiAuth(url: string, headers: Record<string, string>, apiKey: string, mode: GeminiAuthMode) {
+  const h = { ...headers };
+  let u = url;
+  if (mode === 'x-goog-api-key') h['x-goog-api-key'] = apiKey;
+  else if (mode === 'bearer') h['Authorization'] = `Bearer ${apiKey}`;
+  else u = `${url}${url.includes('?') ? '&' : '?'}key=${encodeURIComponent(apiKey)}`;
+  return { url: u, headers: h };
+}
+
+/**
+ * 按记住的方式发 Gemini 请求，401 / 403 时依次换其他认证方式重试。
+ * 403 也要重试：AI Studio 对缺失或格式错误的 Key 返回 403 PERMISSION_DENIED。
+ */
+async function sendGemini(
+  cleanBase: string,
+  url: string,
+  apiKey: string,
+  init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }
+): Promise<Response> {
+  const remembered = geminiAuthMode.get(cleanBase);
+  const order = remembered ? [remembered, ...GEMINI_AUTH_ORDER.filter((m) => m !== remembered)] : GEMINI_AUTH_ORDER;
+  let last: Response | null = null;
+  for (const mode of order) {
+    const a = withGeminiAuth(url, init.headers, apiKey, mode);
+    const r = await fetch(a.url, { ...init, headers: a.headers });
+    if (r.status !== 401 && r.status !== 403) {
+      if (last) await last.body?.cancel();
+      geminiAuthMode.set(cleanBase, mode);
+      return r;
+    }
+    if (last) await last.body?.cancel();
+    last = r;
+  }
+  return last!;
+}
+
+/** 只允许相对路径，避免 endpoint 被拼成另一个主机 */
+function safeEndpoint(endpoint: unknown, fallback: string): string {
+  const e = typeof endpoint === 'string' && endpoint.startsWith('/') && !endpoint.startsWith('//') ? endpoint : fallback;
+  return e;
+}
+
 const app = express();
 app.use(express.json({ limit: '10mb' }));
 
@@ -94,6 +141,10 @@ app.post('/api/claude-proxy', async (req, res) => {
   // 格式化 baseUrl
   const cleanBase = baseUrl.replace(/\/+$/, '');
   let targetUrl = '';
+
+  if (protocol === 'gemini') {
+    return proxyGemini(res, cleanBase, apiKey, endpoint, headers, body);
+  }
 
   if (protocol === 'anthropic') {
     targetUrl = `${cleanBase}${endpoint || '/v1/messages'}`;
@@ -200,15 +251,118 @@ app.post('/api/claude-proxy', async (req, res) => {
   }
 });
 
+/**
+ * Gemini 原生协议代理。endpoint 是相对路径（如 /v1beta/models/x:generateContent），
+ * body 为 null 时发 GET（Files API、模型列表探针）。
+ * 路径含 :streamGenerateContent 时读取 SSE 并重组为一个完整响应，同时记录首 Token 时间。
+ */
+async function proxyGemini(
+  res: express.Response,
+  cleanBase: string,
+  apiKey: string,
+  endpoint: unknown,
+  headers: Record<string, string> | undefined,
+  body: any
+) {
+  const path = safeEndpoint(endpoint, '/v1beta/models');
+  const targetUrl = `${cleanBase}${path}`;
+  const isGet = body === null || body === undefined;
+  const wantStream = path.includes(':streamGenerateContent');
+  const startTime = Date.now();
+  const clientGone = new AbortController();
+  res.on('close', () => {
+    if (!res.writableEnded) clientGone.abort();
+  });
+  try {
+    const response = await sendGemini(cleanBase, targetUrl, apiKey, {
+      method: isGet ? 'GET' : 'POST',
+      headers: { ...(isGet ? {} : { 'Content-Type': 'application/json' }), ...(headers || {}) },
+      body: isGet ? undefined : JSON.stringify(body),
+      signal: wantStream ? AbortSignal.any([clientGone.signal, AbortSignal.timeout(120_000)]) : clientGone.signal,
+    });
+    const responseHeaders: Record<string, string> = {};
+    response.headers.forEach((value, key) => {
+      responseHeaders[key.toLowerCase()] = value;
+    });
+    if (wantStream && response.ok && response.body && responseHeaders['content-type']?.includes('text/event-stream')) {
+      const streamed = await readGeminiStream(response.body, startTime);
+      return res.status(response.status).json({
+        status: response.status,
+        elapsedMs: Date.now() - startTime,
+        ttftMs: streamed.ttftMs,
+        effectiveTtftMs: streamed.effectiveTtftMs,
+        streamed: true,
+        headers: responseHeaders,
+        data: streamed.data,
+      });
+    }
+    const text = await response.text();
+    let data: any = text;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      // 非 JSON 原样返回
+    }
+    // 不带 alt=sse 的流式请求返回 JSON 数组，合并成一个响应
+    if (Array.isArray(data) && data.length && typeof data[0] === 'object') {
+      const s = new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new TextEncoder().encode(data.map((d: any) => `data: ${JSON.stringify(d)}\n\n`).join('')));
+          c.close();
+        },
+      });
+      data = (await readGeminiStream(s, startTime)).data;
+    }
+    res.status(response.status).json({
+      status: response.status,
+      elapsedMs: Date.now() - startTime,
+      ...(wantStream ? { streamed: false } : {}),
+      headers: responseHeaders,
+      data,
+    });
+  } catch (err: any) {
+    if (clientGone.signal.aborted) return;
+    res.status(500).json({ error: err.message || 'Network request failed', elapsedMs: Date.now() - startTime });
+  }
+}
+
 // 动态拉取中转站支持的模型列表
 app.post('/api/fetch-models', async (req, res) => {
-  const { baseUrl, apiKey } = req.body;
+  const { baseUrl, apiKey, family } = req.body;
 
   if (!baseUrl) {
     return res.status(400).json({ error: 'Missing baseUrl' });
   }
 
   const cleanBase = baseUrl.replace(/\/+$/, '');
+
+  // Gemini：先试原生 /v1beta/models（models/xxx 形式），失败再退回 OpenAI 兼容的 /v1/models
+  if (family === 'gemini') {
+    try {
+      const strip = (n: string) => n.replace(/^models\//, '').replace(/^publishers\/google\/models\//, '');
+      let models: string[] = [];
+      let raw: any = null;
+      if (apiKey) {
+        const r = await sendGemini(cleanBase, `${cleanBase}/v1beta/models?pageSize=1000`, apiKey, { method: 'GET', headers: {} });
+        raw = await r.json().catch(() => null);
+        if (r.ok && Array.isArray(raw?.models)) models = raw.models.map((m: any) => strip(String(m?.name || ''))).filter(Boolean);
+      }
+      if (models.length === 0) {
+        const r = await fetch(`${cleanBase}/v1/models`, { headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {} });
+        raw = await r.json().catch(() => null);
+        const list = Array.isArray(raw?.data) ? raw.data : Array.isArray(raw?.models) ? raw.models : [];
+        models = list.map((m: any) => strip(String(typeof m === 'string' ? m : m?.id || m?.name || ''))).filter(Boolean);
+        if (!r.ok && models.length === 0) {
+          return res.status(r.status).json({ error: raw?.error?.message || `HTTP ${r.status}`, data: raw });
+        }
+      }
+      models = [...new Set(models)].sort();
+      return res.json({ success: true, count: models.length, models, raw });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to fetch models from provider' });
+    }
+  }
+
   const url = `${cleanBase}/v1/models`;
 
   try {

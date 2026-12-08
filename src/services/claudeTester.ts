@@ -61,20 +61,59 @@ export interface SourceSignal {
   serverTools?: 'processed' | 'rejected' | 'unclear' | null;
   /** 注入内容复述探针：模型逐字复述的系统提示词；空字符串表示模型报告没有系统提示词 */
   injectedPrompt?: string;
+  /** Gemini 来源探针的信号 */
+  gemini?: GeminiSignal;
 }
 
-/** 用户在三个选项中选择的「声称来源」，即本次要验证真伪的目标 */
-export type ClaimedSource = 'ccmax-personal' | 'anthropic-official' | 'aws-bedrock';
+/** Gemini 来源探针采集到的信号 */
+export interface GeminiSignal {
+  /** 请求带 Vertex 专属的 labels 字段：rejected = 被 Google 原生错误拒绝（AI Studio）；accepted = 被接受 */
+  labels?: 'rejected' | 'accepted' | 'unclear';
+  /** gs:// 公开样例文件：read = 读出了图片内容（Vertex）；rejected = 被拒绝 */
+  gcs?: 'read' | 'rejected' | 'unclear';
+  /** GET /v1beta/files：ok = 返回 Files API 结构（AI Studio 专属） */
+  filesApi?: 'ok' | 'missing';
+  /** 系统提示词身份：antigravity / gemini-cli = 号池客户端身份；other = 其他产品身份 */
+  identity?: 'none' | 'antigravity' | 'gemini-cli' | 'other' | null;
+  identityText?: string;
+  /** 同一请求的 promptTokenCount 减去 countTokens 结果：大于 0 说明生成请求里多了中转加的内容 */
+  promptExtraTokens?: number;
+}
+
+/** Claude 的三个声称来源 */
+export type ClaudeClaimedSource = 'ccmax-personal' | 'anthropic-official' | 'aws-bedrock';
+/** Gemini 的三个声称来源 */
+export type GeminiClaimedSource = 'gemini-personal' | 'google-vertex' | 'google-aistudio';
+/** 用户选择的「声称来源」，即本次要验证真伪的目标 */
+export type ClaimedSource = ClaudeClaimedSource | GeminiClaimedSource;
+export type ModelFamily = 'claude' | 'gemini';
 
 export const CLAIMED_SOURCE_LABELS: Record<ClaimedSource, string> = {
   'ccmax-personal': 'ccmax 个人订阅',
   'anthropic-official': 'Claude 官方 API',
   'aws-bedrock': 'AWS Bedrock',
+  'gemini-personal': 'Gemini 个人订阅',
+  'google-vertex': 'Vertex AI Gemini',
+  'google-aistudio': 'Google AI Studio Gemini',
 };
+
+export function isGeminiClaim(c: ClaimedSource | null | undefined): c is GeminiClaimedSource {
+  return c === 'gemini-personal' || c === 'google-vertex' || c === 'google-aistudio';
+}
+
+/** 非 Claude 来源返回 undefined，供 Claude 测试流程使用 */
+export function asClaudeClaim(c: ClaimedSource | null | undefined): ClaudeClaimedSource | undefined {
+  return c && !isGeminiClaim(c) ? c : undefined;
+}
+
+export function claimFamily(c: ClaimedSource | null | undefined): ModelFamily {
+  return isGeminiClaim(c) ? 'gemini' : 'claude';
+}
 
 /** 从响应头与消息 ID 中提取的后端来源指纹 */
 export interface SourceFingerprint {
-  backend: 'anthropic' | 'aws-bedrock' | 'google-vertex' | 'mixed' | 'unknown';
+  /** Gemini 测试时：google-vertex / google-aistudio / gemini-code-assist（个人订阅号池走的 Code Assist 接口） */
+  backend: 'anthropic' | 'aws-bedrock' | 'google-vertex' | 'google-aistudio' | 'gemini-code-assist' | 'mixed' | 'unknown';
   subscriptionSignal: boolean; // 出现 Claude 订阅 (OAuth) 特征
   apiKeySignal: boolean; // 出现官方 API Key 限流头特征
   identity: 'none' | 'claude-code' | 'other' | null; // 系统提示词身份探针结果
@@ -127,14 +166,20 @@ export interface PurityReport {
     | 'SOURCE_MISMATCH'
     | 'SOURCE_UNCONFIRMED'
     | 'GENUINE_CLAUDE'
+    | 'GEMINI_VERTEX'
+    | 'GEMINI_AISTUDIO'
+    | 'GEMINI_PERSONAL'
+    | 'GENUINE_GEMINI'
     | 'SUSPECTED_DILUTED'
     | 'FAKE_REVERSE'
     | 'FAILED';
+  /** 被测模型家族；旧缓存没有这个字段，按 claude 处理 */
+  family?: ModelFamily;
   claimedSource?: ClaimedSource;
   sourceFingerprint?: SourceFingerprint;
   sourceVerdict?: SourceVerdict;
   quickCheck?: QuickCheck;
-  source: 'anthropic-official' | 'aws-bedrock' | 'ccmax-personal' | 'third-party' | 'unknown';
+  source: ClaimedSource | 'third-party' | 'unknown';
   summary: string;
   detailedConclusion: string;
   recommendation: string;
@@ -168,6 +213,19 @@ export const TARGET_PRESET_MODELS: string[] = [
   'claude-sonnet-5-5',
 ];
 
+/** Gemini 来源的默认模型清单；中转支持的实际名称以「拉取模型」结果为准 */
+export const GEMINI_PRESET_MODELS: string[] = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-pro',
+  'gemini-3-flash-preview',
+  'gemini-3-pro-preview',
+];
+
+export function presetModelsFor(family: ModelFamily): string[] {
+  return family === 'gemini' ? GEMINI_PRESET_MODELS : TARGET_PRESET_MODELS;
+}
+
 /**
  * 中转站信息接口
  */
@@ -193,7 +251,8 @@ export interface RelayPreset {
   apiKey?: string;
   description: string;
   category: 'relay' | 'official-api' | 'aws-bedrock' | 'personal-subscription';
-  source: 'anthropic-official' | 'aws-bedrock' | 'ccmax-personal' | 'third-party';
+  source: ClaimedSource | 'third-party';
+  family?: ModelFamily;
 }
 
 export const RELAY_PRESETS: RelayPreset[] = [
@@ -217,6 +276,30 @@ export const RELAY_PRESETS: RelayPreset[] = [
     description: 'AWS Bedrock Claude 服务 - 企业级部署',
     category: 'aws-bedrock',
     source: 'aws-bedrock',
+  },
+  {
+    name: 'Gemini 个人订阅',
+    baseUrl: 'https://cloudcode-pa.googleapis.com',
+    description: 'Gemini CLI / Antigravity 个人账号号池中转（不分 Pro / Ultra / 免费档位）',
+    category: 'personal-subscription',
+    source: 'gemini-personal',
+    family: 'gemini',
+  },
+  {
+    name: 'Vertex AI Gemini',
+    baseUrl: 'https://aiplatform.googleapis.com',
+    description: 'Google Cloud Vertex AI 上的 Gemini',
+    category: 'official-api',
+    source: 'google-vertex',
+    family: 'gemini',
+  },
+  {
+    name: 'Google AI Studio Gemini',
+    baseUrl: 'https://generativelanguage.googleapis.com',
+    description: 'Google AI Studio（Gemini API Key）',
+    category: 'official-api',
+    source: 'google-aistudio',
+    family: 'gemini',
   },
 ];
 
@@ -293,7 +376,7 @@ export interface BatchModelResult {
 export async function executeProxyRequest(
   baseUrl: string,
   apiKey: string,
-  protocol: 'anthropic' | 'openai',
+  protocol: 'anthropic' | 'openai' | 'gemini',
   payload: any,
   endpoint?: string,
   headers?: Record<string, string>,
@@ -323,7 +406,7 @@ export async function executeProxyRequest(
   return data;
 }
 
-export async function fetchRemoteModels(baseUrl: string, apiKey: string): Promise<string[]> {
+export async function fetchRemoteModels(baseUrl: string, apiKey: string, family: ModelFamily = 'claude'): Promise<string[]> {
   const res = await fetch('/api/fetch-models', {
     method: 'POST',
     headers: {
@@ -332,6 +415,7 @@ export async function fetchRemoteModels(baseUrl: string, apiKey: string): Promis
     body: JSON.stringify({
       baseUrl,
       apiKey,
+      family,
     }),
   });
 

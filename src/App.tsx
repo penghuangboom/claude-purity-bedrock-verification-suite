@@ -31,13 +31,14 @@ import {
   ListOrdered,
   Download
 } from 'lucide-react';
-import { TestCaseResult, PurityReport, TARGET_PRESET_MODELS, BatchModelResult, fetchRemoteModels, RELAY_PRESETS, fetchRelayInfo, ClaimedSource, CLAIMED_SOURCE_LABELS, InjectionCheck, TtftSummary } from './services/claudeTester';
+import { TestCaseResult, PurityReport, TARGET_PRESET_MODELS, BatchModelResult, fetchRemoteModels, RELAY_PRESETS, fetchRelayInfo, ClaimedSource, CLAIMED_SOURCE_LABELS, InjectionCheck, TtftSummary, isGeminiClaim, asClaudeClaim, claimFamily, presetModelsFor, GEMINI_PRESET_MODELS } from './services/claudeTester';
 import { runAllTests, computePurityReport, ApiCallEvent } from './services/testRunner';
+import { runGeminiTests, computeGeminiReport } from './services/geminiRunner';
 import DocsSection from './components/DocsSection';
 import RateLimitMonitor, { RateMonitorData } from './components/RateLimitMonitor';
 import ScoreDistributionChart from './components/ScoreDistributionChart';
 import { loadSessionCache, saveSessionCache, clearSessionCache } from './services/sessionCache';
-import { buildExportData, buildCsv, buildHtmlReport, buildBriefHtmlReport, signExport, downloadFile, explainIndicators, NOTE_STATUS_TEXT, IndicatorNote, ClientGeo } from './services/reportExport';
+import { buildExportData, buildCsv, buildHtmlReport, buildBriefHtmlReport, signExport, downloadFile, explainIndicators, NOTE_STATUS_TEXT, IndicatorNote, ClientGeo, GENUINE_LEVELS } from './services/reportExport';
 
 // 第一轮超时的模型，等这么多秒后自动复测一次
 const RETRY_DELAY_SEC = 60;
@@ -192,8 +193,9 @@ export default function App() {
 
   // 恢复默认 15 个模型
   const resetToPreset = () => {
-    setModelList([...TARGET_PRESET_MODELS]);
-    setSelectedModels([...TARGET_PRESET_MODELS]);
+    const presetModels = presetModelsFor(claimFamily(claimedSource));
+    setModelList([...presetModels]);
+    setSelectedModels([...presetModels]);
   };
 
   // 全选 / 反选
@@ -212,7 +214,8 @@ export default function App() {
     setFetchMessage(null);
 
     try {
-      const fetched = await fetchRemoteModels(baseUrl.trim(), apiKey.trim());
+      const family = claimFamily(claimedSource);
+      const fetched = await fetchRemoteModels(baseUrl.trim(), apiKey.trim(), family);
       if (fetched.length === 0) {
         setFetchMessage('上游中转返回的模型列表为空，已保留现有列表');
         return;
@@ -220,7 +223,8 @@ export default function App() {
 
       let finalModels = fetched;
       if (filterClaudeOnly) {
-        const filtered = fetched.filter((m) => m.toLowerCase().includes('claude'));
+        const keyword = family === 'gemini' ? 'gemini' : 'claude';
+        const filtered = fetched.filter((m) => m.toLowerCase().includes(keyword));
         if (filtered.length > 0) {
           finalModels = filtered;
         }
@@ -252,18 +256,27 @@ export default function App() {
 
   // 处理中转站预设选择
   const handleSelectPreset = async (preset: typeof RELAY_PRESETS[0]) => {
-    const isClaimOption =
-      preset.source === 'ccmax-personal' || preset.source === 'anthropic-official' || preset.source === 'aws-bedrock';
+    const isClaimOption = preset.source !== 'third-party';
 
     if (isClaimOption) {
-      // 三个验真选项：只设定「声称来源」，Base URL 由用户自己填写的中转地址决定
+      // 验真选项：只设定「声称来源」，Base URL 由用户自己填写的中转地址决定
       const claim = preset.source as ClaimedSource;
-      setClaimedSource((prev) => (prev === claim ? null : claim));
+      const deselect = claimedSource === claim;
+      setClaimedSource(deselect ? null : claim);
+      // 换到另一个模型家族时，把模型列表切成该家族的默认清单（拉取模型后会被中转的实际清单替换）
+      const nextFamily = claimFamily(claim);
+      if (!deselect && claimFamily(claimedSource) !== nextFamily) {
+        const presetModels = presetModelsFor(nextFamily);
+        setModelList([...presetModels]);
+        setSelectedModels([...presetModels]);
+        setSingleTargetModel(presetModels[0]);
+        lastAutoFetchRef.current = '';
+      }
       if (!baseUrl.trim()) {
         setBaseUrl(preset.baseUrl);
       }
       setRelayMessage(
-        claimedSource === claim
+        deselect
           ? `已取消验真目标「${CLAIMED_SOURCE_LABELS[claim]}」`
           : `🎯 验真目标：${CLAIMED_SOURCE_LABELS[claim]}，测试后将比对后端指纹判断 Key 是否为真`
       );
@@ -317,11 +330,7 @@ export default function App() {
     setExpandedTestId(null);
 
     try {
-      const results = await runAllTests(
-        baseUrl.trim(),
-        apiKey.trim(),
-        modelName,
-        (testId, res) => {
+      const onResult = (testId: string, res: TestCaseResult) => {
           setSingleRunningTestId(testId);
           setCurrentTestResults((prev) => {
             const idx = prev.findIndex((item) => item.id === testId);
@@ -332,8 +341,8 @@ export default function App() {
             }
             return [...prev, res];
           });
-        },
-        (event) => {
+      };
+      const onCall = (event: ApiCallEvent) => {
           if (event.type === 'calling') {
             setRateMonitor((prev) => ({
               ...prev,
@@ -366,17 +375,26 @@ export default function App() {
               errorCalls: prev.errorCalls + 1,
             }));
           }
-        },
-        claimedSource ?? undefined,
-        controller.signal
-      );
+      };
+      // 声称来源属于 Gemini 时走 Gemini 探针；没选来源时按模型名判断
+      const useGemini = isGeminiClaim(claimedSource) || (!claimedSource && /gemini/i.test(modelName));
+      if (useGemini) {
+        const gClaim = isGeminiClaim(claimedSource) ? claimedSource : undefined;
+        const results = await runGeminiTests(baseUrl.trim(), apiKey.trim(), modelName, onResult, onCall, gClaim, controller.signal);
+        if (controller.signal.aborted) return { report: null, timedOut };
+        const generatedReport = computeGeminiReport(results, modelName, gClaim);
+        setActiveReport(generatedReport);
+        return { report: generatedReport, timedOut: false };
+      }
+      const claudeClaim = asClaudeClaim(claimedSource);
+      const results = await runAllTests(baseUrl.trim(), apiKey.trim(), modelName, onResult, onCall, claudeClaim, controller.signal);
       if (controller.signal.aborted) return { report: null, timedOut };
 
       const generatedReport = computePurityReport(
         results,
         modelName,
         (results as any).detectedGeneration,
-        claimedSource ?? undefined
+        claudeClaim
       );
       setActiveReport(generatedReport);
       return { report: generatedReport, timedOut: false };
@@ -793,25 +811,28 @@ export default function App() {
               </span>
               <span className="text-[11px] text-slate-500">一键切换中转节点配置</span>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {RELAY_PRESETS.map((preset) => (
-                <button
-                  key={preset.name}
-                  type="button"
-                  onClick={() => handleSelectPreset(preset)}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                    claimedSource && preset.source === claimedSource
-                      ? 'bg-amber-500/15 border-amber-500 text-amber-400'
-                      : 'bg-slate-900/80 hover:bg-slate-800 border-slate-700 hover:border-amber-500/50 text-slate-300 hover:text-amber-400'
-                  }`}
-                  title={preset.description}
-                >
-                  <span>
-                    {preset.category === 'official-api' || preset.category === 'aws-bedrock' ? '🔐' : '🔄'} {preset.name}
-                  </span>
-                </button>
-              ))}
-            </div>
+            {(['claude', 'gemini'] as const).map((fam) => (
+              <div key={fam} className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] text-slate-500 w-14 shrink-0">{fam === 'claude' ? 'Claude' : 'Gemini'}</span>
+                {RELAY_PRESETS.filter((p) => (p.family ?? 'claude') === fam).map((preset) => (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    onClick={() => handleSelectPreset(preset)}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                      claimedSource && preset.source === claimedSource
+                        ? 'bg-amber-500/15 border-amber-500 text-amber-400'
+                        : 'bg-slate-900/80 hover:bg-slate-800 border-slate-700 hover:border-amber-500/50 text-slate-300 hover:text-amber-400'
+                    }`}
+                    title={preset.description}
+                  >
+                    <span>
+                      {preset.category === 'official-api' || preset.category === 'aws-bedrock' ? '🔐' : '🔄'} {preset.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ))}
             {relayMessage && (
               <div className={`px-3 py-2 rounded-lg text-xs font-mono ${relayMessage.includes('✅') ? 'bg-emerald-950/50 text-emerald-300' : 'bg-amber-950/50 text-amber-300'}`}>
                 {relayMessage}
@@ -827,7 +848,7 @@ export default function App() {
                 className="px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-semibold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isFetchingModels ? 'animate-spin' : ''}`} />
-                <span>{isFetchingModels ? '正在连接中转探测模型...' : '从当前中转地址拉取支持的模型 (GET /v1/models)'}</span>
+                <span>{isFetchingModels ? '正在连接中转探测模型...' : `从当前中转地址拉取支持的模型 (GET ${claimFamily(claimedSource) === 'gemini' ? '/v1beta/models' : '/v1/models'})`}</span>
               </button>
 
               <label className="flex items-center gap-1.5 text-slate-300 select-none cursor-pointer">
@@ -837,7 +858,7 @@ export default function App() {
                   onChange={(e) => setFilterClaudeOnly(e.target.checked)}
                   className="rounded border-slate-700 text-amber-500 focus:ring-amber-500"
                 />
-                <span>仅筛选 Claude 相关模型</span>
+                <span>仅筛选 {claimFamily(claimedSource) === 'gemini' ? 'Gemini' : 'Claude'} 相关模型</span>
               </label>
             </div>
 
@@ -1312,6 +1333,14 @@ export default function App() {
                                     ? 'text-emerald-400'
                                     : rep.level === 'PERSONAL_SUBSCRIPTION'
                                     ? 'text-blue-400'
+                                    : rep.level === 'GEMINI_VERTEX'
+                                    ? 'text-emerald-400'
+                                    : rep.level === 'GEMINI_AISTUDIO'
+                                    ? 'text-cyan-400'
+                                    : rep.level === 'GEMINI_PERSONAL'
+                                    ? 'text-blue-400'
+                                    : rep.level === 'GENUINE_GEMINI'
+                                    ? 'text-teal-400'
                                     : rep.level === 'SOURCE_MISMATCH'
                                     ? 'text-rose-400'
                                     : rep.level === 'SOURCE_UNCONFIRMED'
@@ -1331,6 +1360,14 @@ export default function App() {
                                   ? '✅ 正品 AWS Bedrock'
                                   : rep.level === 'PERSONAL_SUBSCRIPTION'
                                   ? '💎 ccmax 个人订阅'
+                                  : rep.level === 'GEMINI_VERTEX'
+                                  ? '✅ 正品 Vertex AI Gemini'
+                                  : rep.level === 'GEMINI_AISTUDIO'
+                                  ? '☑️ 正品 AI Studio Gemini'
+                                  : rep.level === 'GEMINI_PERSONAL'
+                                  ? '💎 Gemini 个人订阅'
+                                  : rep.level === 'GENUINE_GEMINI'
+                                  ? '✅ 正品 Gemini（渠道未验证）'
                                   : rep.level === 'SOURCE_MISMATCH'
                                   ? '❌ 来源不符'
                                   : rep.level === 'SOURCE_UNCONFIRMED'
@@ -1380,7 +1417,7 @@ export default function App() {
               if (completedItems.length === 0) return null;
 
               const genuineCount = completedItems.filter(
-                (i) => i.report!.level === 'OFFICIAL_ANTHROPIC_API' || i.report!.level === 'AWS_BEDROCK' || i.report!.level === 'PERSONAL_SUBSCRIPTION' || i.report!.level === 'GENUINE_CLAUDE'
+                (i) => GENUINE_LEVELS.has(i.report!.level)
               ).length;
               const dilutedCount = completedItems.filter(
                 (i) => i.report!.level === 'SUSPECTED_DILUTED'
@@ -1481,8 +1518,14 @@ export default function App() {
                         ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
                         : activeReport.level === 'AWS_BEDROCK'
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                        : activeReport.level === 'PERSONAL_SUBSCRIPTION'
+                        : activeReport.level === 'PERSONAL_SUBSCRIPTION' || activeReport.level === 'GEMINI_PERSONAL'
                         ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                        : activeReport.level === 'GEMINI_VERTEX'
+                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                        : activeReport.level === 'GEMINI_AISTUDIO'
+                        ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
+                        : activeReport.level === 'GENUINE_GEMINI'
+                        ? 'bg-teal-500/20 text-teal-400 border border-teal-500/30'
                         : activeReport.level === 'SOURCE_MISMATCH'
                         ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
                         : activeReport.level === 'SOURCE_UNCONFIRMED'
@@ -1511,6 +1554,11 @@ export default function App() {
                     {activeReport.level === 'SOURCE_UNCONFIRMED' && `❓ 无法确认为 ${activeReport.claimedSource ? CLAIMED_SOURCE_LABELS[activeReport.claimedSource] : ''}`}
                     {activeReport.level === 'GENUINE_CLAUDE' && <ShieldCheck className="w-3.5 h-3.5" />}
                     {activeReport.level === 'GENUINE_CLAUDE' && '✅ 正品 Claude（渠道未验证）'}
+                    {(activeReport.level === 'GEMINI_VERTEX' || activeReport.level === 'GEMINI_AISTUDIO' || activeReport.level === 'GEMINI_PERSONAL' || activeReport.level === 'GENUINE_GEMINI') && <ShieldCheck className="w-3.5 h-3.5" />}
+                    {activeReport.level === 'GEMINI_VERTEX' && '✓ 正品 Vertex AI Gemini'}
+                    {activeReport.level === 'GEMINI_AISTUDIO' && '✓ 正品 Google AI Studio Gemini'}
+                    {activeReport.level === 'GEMINI_PERSONAL' && '💎 正品 Gemini 个人订阅'}
+                    {activeReport.level === 'GENUINE_GEMINI' && '✅ 正品 Gemini（渠道未验证）'}
                     {activeReport.level === 'SUSPECTED_DILUTED' && '⚠️ 疑似降级 / 掺水降智'}
                     {activeReport.level === 'FAILED' && '⚠️ 测试执行失败'}
                     {activeReport.level === 'FAKE_REVERSE' && '❌ 虚假冒牌 / 网页版逆向'}
@@ -1798,9 +1846,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <Brain className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">Extended Thinking 思考链</div>
+                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? '思考配置规则 (thinkingConfig)' : 'Extended Thinking 思考链'}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === 'test-thinking-probe')?.verdict || '待检测'}
+                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-thinking' : 'test-thinking-probe'))?.verdict || '待检测'}
                   </div>
                 </div>
               </div>
@@ -1808,9 +1856,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <Layers className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">Prompt Caching 提示词缓存</div>
+                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? 'countTokens 计数一致性' : 'Prompt Caching 提示词缓存'}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === 'test-prompt-cache')?.verdict || '待检测'}
+                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-count-tokens' : 'test-prompt-cache'))?.verdict || '待检测'}
                   </div>
                 </div>
               </div>
@@ -1828,9 +1876,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">Signature 加密签名防伪校验</div>
+                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? '结构化输出 (responseSchema)' : 'Signature 加密签名防伪校验'}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === 'test-thinking-signature')?.verdict || '待检测'}
+                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-schema' : 'test-thinking-signature'))?.verdict || '待检测'}
                   </div>
                 </div>
               </div>
@@ -1838,9 +1886,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">Tool Use 原生工具调用 (Claude Code)</div>
+                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? '函数调用 (functionCall)' : 'Tool Use 原生工具调用 (Claude Code)'}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === 'test-tool-use')?.verdict || '待检测'}
+                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-function-call' : 'test-tool-use'))?.verdict || '待检测'}
                   </div>
                 </div>
               </div>
@@ -1848,9 +1896,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-orange-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">System Prompt 暗桩与 Token 膨胀审计</div>
+                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? '身份注入 / 系统提示词审计' : 'System Prompt 暗桩与 Token 膨胀审计'}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === 'test-canary-injection')?.verdict || '待检测'}
+                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-identity' : 'test-canary-injection'))?.verdict || '待检测'}
                   </div>
                 </div>
               </div>
@@ -1863,7 +1911,7 @@ export default function App() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h3 className="text-lg font-semibold text-white flex items-center gap-2">
               <FileCheck2 className="w-5 h-5 text-amber-400" />
-              当前模型探针明细: <span className="font-mono text-amber-300">{focusedModel}</span> ({currentTestResults.length} / 16 项)
+              当前模型探针明细: <span className="font-mono text-amber-300">{focusedModel}</span> ({currentTestResults.length} 项)
             </h3>
 
             <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 text-xs">

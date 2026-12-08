@@ -2,7 +2,7 @@ import {
   TestCaseResult,
   PurityReport,
   TokenMetrics,
-  ClaimedSource,
+  ClaudeClaimedSource as ClaimedSource,
   CLAIMED_SOURCE_LABELS,
   SourceFingerprint,
   SourceVerdict,
@@ -244,6 +244,8 @@ const BACKEND_LABELS: Record<SourceFingerprint['backend'], string> = {
   anthropic: 'Anthropic 自营接口',
   'aws-bedrock': 'AWS Bedrock',
   'google-vertex': 'Google Vertex AI',
+  'google-aistudio': 'Google AI Studio',
+  'gemini-code-assist': 'Gemini Code Assist（个人账号号池）',
   mixed: '多后端混排',
   unknown: '无法识别',
 };

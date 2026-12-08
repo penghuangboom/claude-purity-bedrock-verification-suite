@@ -55,12 +55,19 @@ export const LEVEL_LABELS: Record<PurityReport['level'], string> = {
   SOURCE_MISMATCH: '来源不符',
   SOURCE_UNCONFIRMED: '来源无法确认',
   GENUINE_CLAUDE: '正品 Claude（渠道未验证）',
+  GEMINI_VERTEX: '正品 Vertex AI Gemini',
+  GEMINI_AISTUDIO: '正品 Google AI Studio Gemini',
+  GEMINI_PERSONAL: 'Gemini 个人订阅',
+  GENUINE_GEMINI: '正品 Gemini（渠道未验证）',
   SUSPECTED_DILUTED: '疑似降智/掺水',
   FAKE_REVERSE: '虚假套壳/异常',
   FAILED: '测试失败',
 };
 
-const GENUINE_LEVELS = new Set<PurityReport['level']>(['OFFICIAL_ANTHROPIC_API', 'AWS_BEDROCK', 'PERSONAL_SUBSCRIPTION', 'GENUINE_CLAUDE']);
+export const GENUINE_LEVELS = new Set<PurityReport['level']>([
+  'OFFICIAL_ANTHROPIC_API', 'AWS_BEDROCK', 'PERSONAL_SUBSCRIPTION', 'GENUINE_CLAUDE',
+  'GEMINI_VERTEX', 'GEMINI_AISTUDIO', 'GEMINI_PERSONAL', 'GENUINE_GEMINI',
+]);
 const ABNORMAL_LEVELS = new Set<PurityReport['level']>(['FAKE_REVERSE', 'FAILED', 'SOURCE_MISMATCH']);
 /** 只保留前 4 位和后 4 位，导出文件里绝不出现完整 Key */
 export function maskApiKey(key: string): string {
@@ -268,6 +275,12 @@ export function explainIndicators(r: PurityReport): IndicatorNote[] {
   });
 
   notes.push(fromTest(r, 'test-benchmark-pelican', '鹈鹕测试', '卓越', pelicanText(r), 90));
+  if (r.family === 'gemini') {
+    notes.push(fromTest(r, 'test-gemini-thinking', '思考配置规则', '符合官方', '不符'));
+    notes.push(fromTest(r, 'test-gemini-schema', '结构化输出', '原生', '不支持'));
+    notes.push(fromTest(r, 'test-gemini-function-call', '函数调用', '原生', '不支持'));
+    return notes;
+  }
   notes.push(fromTest(r, 'test-thinking-probe', 'Thinking', '原生', '不支持'));
   notes.push(fromTest(r, 'test-thinking-signature', 'Signature 防伪', '400 拦截', '未拦截'));
   notes.push(fromTest(r, 'test-tool-use', 'Tool Use', '原生', '不支持'));
@@ -285,7 +298,9 @@ function injectionNote(r: PurityReport): IndicatorNote {
   let judge = '';
   if (ic.status === 'claude-code') {
     // Claude Code 身份声明只在订阅通道里是正常的
-    if (r.claimedSource === 'ccmax-personal') {
+    if (r.family === 'gemini') {
+      judge = '';
+    } else if (r.claimedSource === 'ccmax-personal') {
       status = 'ok';
       judge = '对 ccmax 订阅来说这是正常现象：订阅令牌只接受带 Claude Code 身份的请求，号池转发时必须注入。';
     } else if (r.claimedSource) {
@@ -294,12 +309,33 @@ function injectionNote(r: PurityReport): IndicatorNote {
     } else {
       judge = '这是 Claude 订阅号池的特征，官方 API Key 和 Bedrock 不会出现。';
     }
+  } else if (ic.status === 'injected' && r.family === 'gemini') {
+    judge =
+      r.claimedSource === 'gemini-personal'
+        ? '本工具的请求不带 systemInstruction。号池中转注入客户端身份是常见做法，但会影响模型行为并多计输入 Token。'
+        : '本工具的请求不带 systemInstruction，Vertex 与 AI Studio 的 API Key 不会注入任何内容，多出的指令由中转加入。';
   } else if (ic.status === 'injected') {
     judge = '本工具的请求不带 system 字段，多出的提示词由中转加入，会影响模型行为并多计输入 Token。';
   } else if (ic.status === 'clean') {
     judge = '本工具的请求不带 system 字段，实测 input_tokens 与身份探针都没有发现额外内容。';
   }
   return { label: '提示词注入', value: INJECTION_TEXT[ic.status], status, reason: `${judge}${judge ? ' ' : ''}${ic.detail}` };
+}
+
+/**
+ * Thinking / Signature 防伪 / Tool Use 三列：Gemini 报告对应思考配置规则 / 结构化输出 / 函数调用。
+ * 列头保持不变，混合导出时同一列表示同一类能力。
+ */
+function familyColumns(r: PurityReport | undefined, withTools: boolean): string[] {
+  if (r?.family === 'gemini') {
+    const cols = [
+      passText(r, 'test-gemini-thinking', '符合官方', '不符'),
+      passText(r, 'test-gemini-schema', '结构化输出原生', '不支持'),
+    ];
+    return withTools ? [...cols, passText(r, 'test-gemini-function-call', '原生', '不支持')] : cols;
+  }
+  const cols = [passText(r, 'test-thinking-probe', '原生', '不支持'), passText(r, 'test-thinking-signature', '400 拦截', '未拦截')];
+  return withTools ? [...cols, passText(r, 'test-tool-use', '原生', '不支持')] : cols;
 }
 
 /** 每个模型一行的汇总字段，CSV 与 HTML 总表共用，保证两者口径一致 */
@@ -322,9 +358,7 @@ export function overviewRow(e: ExportModelEntry): string[] {
     ms(r?.ttft?.firstTokenAvgMs),
     ms(r?.ttft?.effectiveAvgMs),
     pelicanText(r),
-    passText(r, 'test-thinking-probe', '原生', '不支持'),
-    passText(r, 'test-thinking-signature', '400 拦截', '未拦截'),
-    passText(r, 'test-tool-use', '原生', '不支持'),
+    ...familyColumns(r, true),
     r?.summary ?? '-',
   ];
 }
@@ -351,8 +385,7 @@ export function briefRow(e: ExportModelEntry): string[] {
     ms(r?.ttft?.firstTokenAvgMs),
     ms(r?.ttft?.effectiveAvgMs),
     pelicanText(r),
-    passText(r, 'test-thinking-probe', '原生', '不支持'),
-    passText(r, 'test-thinking-signature', '400 拦截', '未拦截'),
+    ...familyColumns(r, false),
     r ? LEVEL_LABELS[r.level] : STATUS_TEXT[e.status] ?? e.status,
   ];
 }
@@ -541,6 +574,32 @@ const METHOD_ITEMS: [string, string][] = [
   ['时延', '端到端平均延迟、首 Token 时间（含 thinking）、有效 TTFT（首个可见输出）'],
 ];
 
+const GEMINI_METHOD_ITEMS: [string, string][] = [
+  ['协议一致性', 'Gemini 原生 generateContent 的请求与响应结构、回显的 modelVersion 是否与请求一致；不支持原生协议时退回 OpenAI 兼容接口'],
+  ['来源指纹', 'Vertex 专属字段（createTime、trafficType、带分数的 safetyRatings）、错误体里的 Google 服务名、Code Assist 外层包装，用于区分 Vertex AI / AI Studio / 个人订阅号池'],
+  ['来源行为探针', 'labels 字段（Vertex 接受、AI Studio 拒绝）、gs:// 文件读取（Vertex 专属）、Files API（AI Studio 专属）、系统提示词身份（Antigravity / Gemini CLI）'],
+  ['思考配置规则', '2.5 Pro 不能关闭思考、2.5 Flash 可以关闭、3.x 支持 thinkingLevel，检测模型是否被替换'],
+  ['结构化输出 / 函数调用', 'responseSchema 严格 JSON 与强制 functionCall，检测格式转换层是否丢失原生能力'],
+  ['注入审计', '同一请求的 promptTokenCount 与 countTokens 对照，多出的 token 与复述内容即中转注入的系统指令'],
+  ['能力基准', 'strawberry 字母计数与鹈鹕 SVG，检测降级的小模型'],
+  ['时延', '端到端平均延迟、首 Token 时间（含思考）、有效 TTFT（首个可见输出）'],
+];
+
+/** 导出里只要有一个 Gemini 报告就用 Gemini 的标题与方法说明；全是 Claude 时保持原样 */
+function exportFamily(data: ExportData): 'claude' | 'gemini' | 'mixed' {
+  const fams = new Set(data.models.map((e) => e.report?.family ?? (e.report ? 'claude' : null)).filter(Boolean));
+  if (fams.size > 1) return 'mixed';
+  return fams.has('gemini') ? 'gemini' : 'claude';
+}
+function reportTitle(data: ExportData): string {
+  const f = exportFamily(data);
+  return f === 'gemini' ? 'Gemini API 纯净度与来源验真检测报告' : f === 'mixed' ? 'Claude / Gemini API 纯净度与来源验真检测报告' : 'Claude API 纯净度与来源验真检测报告';
+}
+function methodItems(data: ExportData): [string, string][] {
+  const f = exportFamily(data);
+  return f === 'gemini' ? GEMINI_METHOD_ITEMS : f === 'mixed' ? [...METHOD_ITEMS, ...GEMINI_METHOD_ITEMS.map(([a, b]) => [`Gemini · ${a}`, b] as [string, string])] : METHOD_ITEMS;
+}
+
 /** 报告的「一、检测对象」与「二、检测结论摘要」，完整版与简短版共用 */
 function targetAndSummaryHtml(data: ExportData): string {
   const s = data.summary;
@@ -548,7 +607,7 @@ function targetAndSummaryHtml(data: ExportData): string {
     s.testedCount === 0
       ? '本次没有产生有效测试结果。'
       : s.genuineCount === s.testedCount
-      ? '已测模型全部判定为正品 Claude 通道。'
+      ? `已测模型全部判定为正品 ${exportFamily(data) === 'gemini' ? 'Gemini' : exportFamily(data) === 'mixed' ? 'Claude / Gemini' : 'Claude'} 通道。`
       : s.genuineCount > 0
       ? '该节点存在正品与异常通道混用的情况，建议只使用下表判定为正品的模型。'
       : '已测模型均未通过正品判定，不建议使用该节点。';
@@ -593,7 +652,7 @@ export function buildHtmlReport(signed: SignedExport): string {
   // 内嵌原始数据，供第三方用 SHA-256 复核报告未被修改；转义 < 防止提前闭合 script 标签
   const embedded = JSON.stringify(data).replace(/</g, '\\u003c');
 
-  return `${reportHead('Claude API 纯净度与来源验真检测报告', reportId, data.generatedAt)}
+  return `${reportHead(reportTitle(data), reportId, data.generatedAt)}
 
 ${targetAndSummaryHtml(data)}
 
@@ -613,7 +672,7 @@ ${data.models
     .join('')}</table>
 
 <h2>四、检测方法</h2>
-<table><thead><tr><th>检测维度</th><th>方法说明</th></tr></thead><tbody>${METHOD_ITEMS.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+<table><thead><tr><th>检测维度</th><th>方法说明</th></tr></thead><tbody>${methodItems(data).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
 <p class="note">评分规则：各细项 0–100 分，综合纯度得分为加权结果；来源探针（category = source）只用于来源验真，不计入纯度得分。来源验真置信度"高"表示有后端专属的消息 ID 或响应头作证，"中"表示由行为差异推断，"低"表示证据不足。</p>
 
 <h2>五、各模型检测明细</h2>
@@ -623,7 +682,7 @@ ${data.models.map((e, i) => modelSection(e, i + 1)).join('\n')}
 <div class="note"><ul>
 <li>本报告由检测工具在出具时间对上述节点自动执行黑盒探测后生成，只反映检测时刻的通道表现；中转站可随时切换上游，结论不代表其他时间段。</li>
 <li>来源判断基于响应头、消息 ID、协议行为等可观测指纹。中转若完整伪造这些特征，黑盒检测无法发现，置信度为"中""低"的结论应结合其他证据使用。</li>
-<li>本报告为工具自动生成的技术检测记录，不是 Anthropic、AWS 或任何第三方机构出具的认证文件。</li>
+<li>本报告为工具自动生成的技术检测记录，不是 Anthropic、Google、AWS 或任何第三方机构出具的认证文件。</li>
 <li>报告中的 API Key 已脱敏，完整 Key 不会写入任何导出文件。</li>
 </ul></div>
 
@@ -653,7 +712,7 @@ export function buildBriefHtmlReport(signed: SignedExport): string {
     })
     .join('');
 
-  return `${reportHead('Claude API 纯净度与来源验真检测报告（简短版）', reportId, data.generatedAt)}
+  return `${reportHead(`${reportTitle(data)}（简短版）`, reportId, data.generatedAt)}
 
 ${targetAndSummaryHtml(data)}
 

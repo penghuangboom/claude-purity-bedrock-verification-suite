@@ -94,3 +94,88 @@ export async function readAnthropicStream(stream: ReadableStream<Uint8Array>, st
   const data = error && !message ? error : message ? { ...message, content: blocks.filter(Boolean) } : null;
   return { ttftMs, effectiveTtftMs, data };
 }
+
+/**
+ * 读取 Gemini 的 streamGenerateContent?alt=sse 流，把各个分片合并成一个非流式的 GenerateContentResponse。
+ * Code Assist 接口的分片外面多包一层 { response: {...} }，这里保留外层字段（traceId 等）作为来源证据。
+ * - ttftMs：收到第一个带 parts 的分片（含思考）
+ * - effectiveTtftMs：收到第一个非思考、非空白的文本或函数调用
+ */
+export async function readGeminiStream(stream: ReadableStream<Uint8Array>, startTime: number) {
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let ttftMs: number | null = null;
+  let effectiveTtftMs: number | null = null;
+  let merged: any = null;
+  let wrapper: any = null;
+  let error: any = null;
+  const parts: any[] = [];
+
+  const handle = (chunk: any) => {
+    if (!chunk || typeof chunk !== 'object') return;
+    if (chunk.error) {
+      error = chunk;
+      return;
+    }
+    let body = chunk;
+    if (chunk.response && typeof chunk.response === 'object' && !chunk.candidates) {
+      const { response, ...rest } = chunk;
+      wrapper = { ...(wrapper || {}), ...rest };
+      body = response;
+    }
+    const { candidates, ...top } = body;
+    merged = { ...(merged || {}), ...top };
+    const cand = Array.isArray(candidates) ? candidates[0] : null;
+    if (!cand) return;
+    const { content, ...candRest } = cand;
+    merged.candidates = [{ ...(merged.candidates?.[0] || {}), ...candRest }];
+    const now = Date.now() - startTime;
+    for (const p of Array.isArray(content?.parts) ? content.parts : []) {
+      if (ttftMs === null) ttftMs = now;
+      const visible = !p.thought && ((typeof p.text === 'string' && /\S/.test(p.text)) || p.functionCall);
+      if (visible && effectiveTtftMs === null) effectiveTtftMs = now;
+      const last = parts[parts.length - 1];
+      // 相邻的同类文本分片拼接成一个 part
+      if (last && typeof p.text === 'string' && typeof last.text === 'string' && !!last.thought === !!p.thought && !p.thoughtSignature) {
+        last.text += p.text;
+      } else {
+        parts.push({ ...p });
+      }
+    }
+    if (content?.role) merged.candidates[0].content = { role: content.role, parts };
+  };
+
+  const flushEvent = (raw: string) => {
+    const dataLines = raw
+      .split(/\r?\n/)
+      .filter((l) => l.startsWith('data:'))
+      .map((l) => l.slice(5).trimStart());
+    if (dataLines.length === 0) return;
+    try {
+      const parsed = JSON.parse(dataLines.join('\n'));
+      for (const c of Array.isArray(parsed) ? parsed : [parsed]) handle(c);
+    } catch {
+      // 忽略非 JSON 行
+    }
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let idx: number;
+    while ((idx = buffer.search(/\r?\n\r?\n/)) !== -1) {
+      const sep = buffer.slice(idx).match(/^\r?\n\r?\n/)![0].length;
+      flushEvent(buffer.slice(0, idx));
+      buffer = buffer.slice(idx + sep);
+    }
+  }
+  if (buffer.trim()) flushEvent(buffer);
+
+  if (merged?.candidates?.[0] && !merged.candidates[0].content) merged.candidates[0].content = { role: 'model', parts };
+  let data: any = error && !merged ? error : merged;
+  const outer = wrapper as Record<string, any> | null;
+  if (data && outer) data = { ...outer, response: data };
+  return { ttftMs, effectiveTtftMs, data };
+}
