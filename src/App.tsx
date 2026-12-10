@@ -549,24 +549,39 @@ export default function App() {
       }
       const r = item.report;
       const pelican = r.results.find((t) => t.id === 'test-benchmark-pelican');
-      const thinking = r.results.find((t) => t.id === 'test-thinking-probe');
-      const sig = r.results.find((t) => t.id === 'test-thinking-signature');
-      const toolUse = r.results.find((t) => t.id === 'test-tool-use');
+      const isGem = r.family === 'gemini';
+      const thinking = r.results.find((t) => t.id === (isGem ? 'test-gemini-thinking' : 'test-thinking-probe'));
+      const sig = r.results.find((t) => t.id === (isGem ? 'test-gemini-schema' : 'test-thinking-signature'));
+      const toolUse = r.results.find((t) => t.id === (isGem ? 'test-gemini-function-call' : 'test-tool-use'));
       const tok = r.tokenMetrics?.totalTokens ?? 0;
       const cacheRate = r.tokenMetrics?.cacheRate ?? 0;
       const injection = r.injectionCheck ? INJECTION_VIEW[r.injectionCheck.status].label : '-';
       const firstToken = r.ttft?.firstTokenAvgMs != null ? `${r.ttft.firstTokenAvgMs}ms` : '-';
       const effTtft = r.ttft?.effectiveAvgMs != null ? `${r.ttft.effectiveAvgMs}ms` : '-';
-      return `| \`${m}\` | ${r.scoreSkipped ? '未评分' : `${r.overallScore}分`} | ${r.bedrockProbability}% | ${r.latencyAvgMs}ms | ${injection} | ${firstToken} | ${effTtft} | ${tok} tok | ${cacheRate}% | ${pelican?.score === 100 ? '✅ 卓越' : pelican?.score ? '⚠️ 基础' : '❌ 无'} | ${thinking?.score === 100 ? '✅ 原生' : '❌'} | ${sig?.score === 100 ? '✅ 400拦截' : '❌ 伪造'} | ${toolUse?.score === 100 ? '✅ 原生' : '❌'} | ${r.summary} |`;
+      return `| \`${m}\` | ${r.scoreSkipped ? '未评分' : `${r.overallScore}分`} | ${r.bedrockProbability}% | ${r.latencyAvgMs}ms | ${injection} | ${firstToken} | ${effTtft} | ${tok} tok | ${cacheRate}% | ${pelican?.score === 100 ? '✅ 卓越' : pelican?.score ? '⚠️ 基础' : '❌ 无'} | ${thinking?.score === 100 ? (isGem ? '✅ 符合规则' : '✅ 原生') : '❌'} | ${sig?.score === 100 ? (isGem ? '✅ Schema 原生' : '✅ 400拦截') : isGem ? '❌ 不支持' : '❌ 伪造'} | ${toolUse?.score === 100 ? '✅ 原生' : '❌'} | ${r.summary} |`;
     });
 
+    const fams = new Set(selectedModels.map((m) => batchResults[m]?.report?.family).filter(Boolean));
+    const mdFamily = fams.size > 1 ? 'mixed' : fams.has('gemini') ? 'gemini' : 'claude';
+    const mdTitle =
+      mdFamily === 'gemini'
+        ? '# Gemini API 批量纯净度体检报告'
+        : mdFamily === 'mixed'
+        ? '# Claude / Gemini API 批量纯净度体检报告'
+        : '# Claude API 批量纯净度体检报告 (16项全维探针)';
+    const mdHeader =
+      mdFamily === 'gemini'
+        ? '| 模型名称 | 纯度得分 | Bedrock置信度 | 平均延迟 | 提示词注入 | 首 Token | 有效 TTFT 均值 | Token消耗 | 缓存率 | 鹈鹕测试 | 思考配置 | 结构化输出 | 函数调用 | 测试结论 |'
+        : mdFamily === 'mixed'
+        ? '| 模型名称 | 纯度得分 | Bedrock置信度 | 平均延迟 | 提示词注入 | 首 Token | 有效 TTFT 均值 | Token消耗 | 缓存率 | 鹈鹕测试 | 思考链/思考配置 | Signature/结构化输出 | ToolUse/函数调用 | 测试结论 |'
+        : '| 模型名称 | 纯度得分 | Bedrock置信度 | 平均延迟 | 提示词注入 | 首 Token | 有效 TTFT 均值 | Token消耗 | 缓存率 | 鹈鹕测试 | 思考链 | Signature防伪 | ToolUse | 测试结论 |';
     const md = [
-      `# Claude API 批量纯净度体检报告 (16项全维探针)`,
+      mdTitle,
       `- 节点地址: \`${baseUrl}\``,
       `- 测试模型数: ${selectedModels.length}`,
       `- 生成时间: ${new Date().toLocaleString()}`,
       ``,
-      `| 模型名称 | 纯度得分 | Bedrock置信度 | 平均延迟 | 提示词注入 | 首 Token | 有效 TTFT 均值 | Token消耗 | 缓存率 | 鹈鹕测试 | 思考链 | Signature防伪 | ToolUse | 测试结论 |`,
+      mdHeader,
       `| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |`,
       ...rows,
     ].join('\n');
@@ -586,7 +601,7 @@ export default function App() {
       return;
     }
     const signed = await signExport(data);
-    const name = `claude-purity-report-${signed.reportId}`;
+    const name = `ai-purity-report-${signed.reportId}`;
     if (format === 'csv') downloadFile(`${name}.csv`, buildCsv(data), 'text/csv;charset=utf-8');
     else if (format === 'json') downloadFile(`${name}.json`, JSON.stringify(signed, null, 2), 'application/json');
     else if (format === 'brief') downloadFile(`${name}-brief.html`, buildBriefHtmlReport(signed), 'text/html;charset=utf-8');
@@ -616,7 +631,7 @@ export default function App() {
             <div>
               <div className="flex items-center space-x-2">
                 <span className="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
-                  Claude Purity Guard
+                  AI Purity Guard
                 </span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-amber-950/70 border border-amber-800/50 text-amber-400 font-mono">
                   批量验真系统
@@ -667,7 +682,7 @@ export default function App() {
       {/* 主体区域 */}
       <main className="max-w-screen-2xl mx-auto px-4 sm:px-6 py-8 space-y-8">
         {mainView === 'docs' ? (
-          <DocsSection />
+          <DocsSection defaultFamily={claimFamily(claimedSource)} />
         ) : (
           <>
         {/* 输入面板与配置 */}
@@ -1427,6 +1442,18 @@ export default function App() {
               ).length;
               // 来源不符只说明渠道与声称不一致，模型本身可能是正品，单独计数，不混进「伪造」
               const mismatchCount = completedItems.filter((i) => i.report!.level === 'SOURCE_MISMATCH').length;
+              const batchFamilies = new Set(completedItems.map((i) => i.report!.family ?? 'claude'));
+              const batchFamily: 'claude' | 'gemini' | 'mixed' = batchFamilies.size > 1 ? 'mixed' : batchFamilies.has('gemini') ? 'gemini' : 'claude';
+              const genuineAllText =
+                batchFamily === 'gemini'
+                  ? ' 该 API Key 整体纯净度很高，已测模型均为正品 Gemini，可放心用于 Gemini CLI 与生产研发。'
+                  : batchFamily === 'mixed'
+                  ? ' 该 API Key 整体纯净度很高，已测模型均为正品（Claude / Gemini），可放心用于生产研发。'
+                  : ' 该 API Key 整体纯净度很高，已测模型均为正品 Claude，可放心用于 Claude Code 与生产研发。';
+              const fakeWarnText =
+                batchFamily === 'gemini'
+                  ? ' 警告：当前所测模型普遍未通过 Gemini 原生协议与模型规则校验，强烈建议更换中转服务商。'
+                  : ' 警告：当前所测模型普遍未通过原生协议与加密签名防伪校验，强烈建议更换中转服务商。';
               const totalBatchTokens = completedItems.reduce(
                 (acc, i) => acc + (i.report!.tokenMetrics?.totalTokens || 0),
                 0
@@ -1487,13 +1514,13 @@ export default function App() {
                       </>
                     )}
                     {genuineCount === completedItems.length
-                      ? ' 该 API Key 整体纯净度很高，已测模型均为正品 Claude，可放心用于 Claude Code 与生产研发。'
+                      ? genuineAllText
                       : mismatchCount === completedItems.length
                       ? ' 该 Key 不是所声称的来源，请向供应商核实。'
                       : genuineCount > 0
                       ? ' 该中转站存在“真假混排或部分槽位降级”现象，建议在客户端只使用上表中判定为正品的模型。'
                       : fakeCount > 0
-                      ? ' 警告：当前所测模型普遍未通过原生协议与加密签名防伪校验，强烈建议更换中转服务商。'
+                      ? fakeWarnText
                       : mismatchCount > 0
                       ? ' 部分模型来源与声称不符，请向供应商核实。'
                       : ''}
@@ -1770,14 +1797,18 @@ export default function App() {
                   </tbody>
                 </table>
               </div>
-              {activeReport.injectionCheck?.injectedContent && (
+              {activeReport.injectionCheck?.injectedContent ? (
                 <div className="space-y-1">
                   <div className="text-[11px] font-semibold text-amber-400">中转注入的系统提示词（模型复述，可能不完整或被改写）</div>
                   <pre className="text-[11px] text-slate-300 whitespace-pre-wrap break-words p-2 rounded-lg bg-th-inset border border-slate-800 max-h-60 overflow-auto">
                     {activeReport.injectionCheck.injectedContent}
                   </pre>
                 </div>
-              )}
+              ) : activeReport.injectionCheck?.contentFailure && activeReport.injectionCheck.status !== 'clean' ? (
+                <div className="text-[11px] text-slate-400 leading-relaxed">
+                  没有拿到注入内容：{activeReport.injectionCheck.contentFailure}
+                </div>
+              ) : null}
             </div>
 
             {/* 来源验真：声称来源与实测证据的比对 */}

@@ -11,9 +11,45 @@ import {
   Fingerprint,
   KeyRound
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import GeminiDocs from './GeminiDocs';
 
-export default function DocsSection() {
+export default function DocsSection({ defaultFamily = 'claude' }: { defaultFamily?: 'claude' | 'gemini' }) {
+  const [family, setFamily] = useState<'claude' | 'gemini'>(defaultFamily);
+  useEffect(() => setFamily(defaultFamily), [defaultFamily]);
+
+  const switcher = (
+    <div className="flex items-center gap-2 text-xs">
+      <span className="text-slate-400">查看哪类模型的检测说明：</span>
+      <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1">
+        {(['claude', 'gemini'] as const).map((f) => (
+          <button
+            key={f}
+            type="button"
+            onClick={() => setFamily(f)}
+            className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer font-medium ${
+              family === f ? 'bg-amber-500 text-black font-semibold' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            {f === 'claude' ? 'Claude（ccmax / 官方 API / Bedrock）' : 'Gemini（个人订阅 / Vertex / AI Studio）'}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  if (family === 'gemini') {
+    return (
+      <div className="space-y-6">
+        {switcher}
+        <GeminiDocs />
+      </div>
+    );
+  }
+
   return (
+    <div className="space-y-6">
+    {switcher}
     <div className="space-y-8 animate-fadeIn text-slate-200">
       {/* 顶部标语 */}
       <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-th-grad-from via-th-card to-th-grad-from border border-amber-500/30 shadow-2xl relative overflow-hidden">
@@ -472,6 +508,7 @@ ID 和头均被中转剥离时，退化到行为指纹
           </p>
         </div>
       </div>
+    </div>
     </div>
   );
 }

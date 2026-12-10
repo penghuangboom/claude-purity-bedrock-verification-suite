@@ -5,7 +5,7 @@
 import { PurityReport, BatchModelResult, ClaimedSource, CLAIMED_SOURCE_LABELS, TestCaseResult } from './claudeTester';
 
 export const REPORT_SCHEMA = 'claude-purity-guard/report@1';
-export const TOOL_NAME = 'Claude Purity Guard 批量验真系统';
+export const TOOL_NAME = 'AI Purity Guard 多厂商模型验真系统';
 
 export interface ExportModelEntry {
   model: string;
@@ -410,6 +410,8 @@ export function buildCsv(data: ExportData): string {
     if (content) {
       const inj = list.find((n) => n.label === '提示词注入');
       notes.push([e.model, '注入内容原文', '-', inj ? NOTE_STATUS_TEXT[inj.status] : '-', `模型复述，可能不完整：${content}`]);
+    } else if (e.report.injectionCheck?.contentFailure && e.report.injectionCheck.status !== 'clean') {
+      notes.push([e.model, '注入内容原文', '-', '未拿到', e.report.injectionCheck.contentFailure]);
     }
   }
   const lines = [...overview, [], ['指标说明'], ...notes].map((row) => row.map(csvCell).join(','));
@@ -538,6 +540,8 @@ ${sv.limitation ? `<p class="warn" style="font-weight:400">局限：${esc(sv.lim
   const ic = r.injectionCheck;
   const injected = ic?.injectedContent
     ? `<h3>中转注入的系统提示词（模型复述，可能不完整或被改写）</h3><div class="note mono pre">${esc(ic.injectedContent)}</div>`
+    : ic?.contentFailure && ic.status !== 'clean'
+    ? `<h3>中转注入的系统提示词</h3><div class="note">没有拿到注入内容：${esc(ic.contentFailure)}</div>`
     : '';
 
   const tests = `<h3>细项测试（${r.results.length} 项）</h3>

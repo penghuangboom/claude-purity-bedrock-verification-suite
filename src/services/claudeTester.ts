@@ -39,6 +39,8 @@ export interface InjectionCheck {
   extraTokens?: number | null;
   /** 模型复述的被注入系统提示词原文（模型复述，可能不完整或被改写），没有注入或复述失败时为空 */
   injectedContent?: string;
+  /** 有注入但没拿到原文时的原因 */
+  contentFailure?: string;
   detail: string;
 }
 
@@ -61,6 +63,8 @@ export interface SourceSignal {
   serverTools?: 'processed' | 'rejected' | 'unclear' | null;
   /** 注入内容复述探针：模型逐字复述的系统提示词；空字符串表示模型报告没有系统提示词 */
   injectedPrompt?: string;
+  /** 复述探针没拿到内容时的原因（拒绝复述、请求失败等），用于在报告里说明 */
+  injectedPromptFailure?: string;
   /** Gemini 来源探针的信号 */
   gemini?: GeminiSignal;
 }
