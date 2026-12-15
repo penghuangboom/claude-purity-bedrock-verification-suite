@@ -16,6 +16,8 @@ interface ScoreDistributionChartProps {
   batchResults: Record<string, BatchModelResult>;
   selectedModels: string[];
   onSelectModel?: (modelName: string) => void;
+  /** 性能测试模式：分数是性能评分（首 Token + 有效 TTFT），文案随之改变 */
+  perfMode?: boolean;
 }
 
 interface BinData {
@@ -30,7 +32,8 @@ interface BinData {
 export default function ScoreDistributionChart({
   batchResults,
   selectedModels,
-  onSelectModel
+  onSelectModel,
+  perfMode = false
 }: ScoreDistributionChartProps) {
   const { theme } = useTheme();
   // SVG attributes can't resolve var(), so read the theme's chart colors after data-theme updates
@@ -172,13 +175,13 @@ export default function ScoreDistributionChart({
           </div>
           <div>
             <h4 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-              纯净度得分分布直方图
+              {perfMode ? '性能评分分布直方图' : '纯净度得分分布直方图'}
               <span className="text-[11px] font-normal text-slate-400 font-mono">
                 (已测 {testedList.length} / {selectedModels.length} 模型)
               </span>
             </h4>
             <p className="text-xs text-slate-400">
-              按分数梯度统计各模型质量分布，快速筛查中转站是否存在掺假与低分异常
+              {perfMode ? '按性能评分统计各模型的首字延迟表现，分数越高响应越快' : '按分数梯度统计各模型质量分布，快速筛查中转站是否存在掺假与低分异常'}
             </p>
           </div>
         </div>
@@ -188,12 +191,12 @@ export default function ScoreDistributionChart({
           {testedList.length > 0 && lowScoreCount > 0 ? (
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/70 border border-rose-800/60 text-rose-300 font-medium animate-pulse">
               <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
-              <span>发现 {lowScoreCount} 个低分异常模型 (≤60分)</span>
+              <span>{perfMode ? `发现 ${lowScoreCount} 个响应偏慢的模型 (≤60分)` : `发现 ${lowScoreCount} 个低分异常模型 (≤60分)`}</span>
             </div>
           ) : testedList.length > 0 ? (
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-800/60 text-emerald-300 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span>纯净度表现优异 (高分率 100%)</span>
+              <span>{perfMode ? '响应速度表现良好 (全部高于 60 分)' : '纯净度表现优异 (高分率 100%)'}</span>
             </div>
           ) : (
             <div className="text-slate-500 text-xs flex items-center gap-1">

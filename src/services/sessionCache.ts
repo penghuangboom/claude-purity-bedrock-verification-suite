@@ -1,4 +1,4 @@
-import { BatchModelResult, ClaimedSource, PurityReport } from './claudeTester';
+import { BatchModelResult, TestTarget, PurityReport } from './claudeTester';
 import { maskApiKey } from './reportExport';
 
 // 测试结果缓存在浏览器 localStorage，刷新页面后自动恢复。完整 API Key 不写入缓存。
@@ -10,7 +10,8 @@ export interface SessionCache {
   savedAt: string;
   baseUrl: string;
   apiKeyMasked: string;
-  claimedSource: ClaimedSource | null;
+  /** 测试目标：声称来源或性能测试；字段名沿用旧版，旧缓存里的值仍然有效 */
+  claimedSource: TestTarget | null;
   modelList: string[];
   selectedModels: string[];
   batchResults: Record<string, BatchModelResult>;

@@ -1,6 +1,7 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { readAnthropicStream, readGeminiStream } from './src/services/sseReader';
+import { readAnthropicStream, readGeminiStream, readOpenAIStream } from './src/services/sseReader';
+import { isAzureOpenAIHost, azureOpenAIUrls, joinOpenAIUrl } from './src/services/openaiUrl';
 
 // 中转站配置映射
 const RELAY_CONFIGS: Record<string, any> = {
@@ -149,7 +150,7 @@ app.post('/api/claude-proxy', async (req, res) => {
   if (protocol === 'anthropic') {
     targetUrl = `${cleanBase}${endpoint || '/v1/messages'}`;
   } else {
-    targetUrl = `${cleanBase}${endpoint || '/v1/chat/completions'}`;
+    targetUrl = joinOpenAIUrl(cleanBase, endpoint || '/v1/chat/completions');
   }
 
   const startTime = Date.now();
@@ -177,12 +178,12 @@ app.post('/api/claude-proxy', async (req, res) => {
       requestHeaders['Authorization'] = `Bearer ${apiKey}`;
     }
 
-    const wantStream = protocol === 'anthropic' && body?.stream === true;
-    const send = (auth: AnthropicAuthMode | null) => {
+    const wantStream = (protocol === 'anthropic' || protocol === 'openai') && body?.stream === true;
+    const send = (auth: AnthropicAuthMode | null, url: string = targetUrl) => {
       const h = { ...requestHeaders };
       if (auth === 'x-api-key') h['x-api-key'] = apiKey;
       else if (auth === 'bearer') h['Authorization'] = `Bearer ${apiKey}`;
-      return fetch(targetUrl, {
+      return fetch(url, {
         method: 'POST',
         headers: h,
         body: JSON.stringify(body),
@@ -208,6 +209,18 @@ app.post('/api/claude-proxy', async (req, res) => {
           await retry.body?.cancel();
         }
       }
+    } else if (protocol === 'openai' && isAzureOpenAIHost(cleanBase)) {
+      // Azure OpenAI 官方资源：用 api-key 认证，model 字段是部署名。
+      // 先走 v1 接口（/openai/v1/...），资源不支持 v1 时（404）退回按部署名的旧接口。
+      delete requestHeaders['Authorization'];
+      requestHeaders['api-key'] = apiKey;
+      const urls = azureOpenAIUrls(cleanBase, endpoint || '/v1/chat/completions', String(body?.model || ''));
+      response = await send(null, urls[0]);
+      for (const url of urls.slice(1)) {
+        if (response.status !== 404) break;
+        await response.body?.cancel();
+        response = await send(null, url);
+      }
     } else {
       response = await send(null);
     }
@@ -218,6 +231,33 @@ app.post('/api/claude-proxy', async (req, res) => {
     });
 
     if (wantStream && response.ok && response.body && responseHeaders['content-type']?.includes('text/event-stream')) {
+      // Gemini 使用特殊的 SSE 读取器
+      if (protocol === 'gemini') {
+        const streamed = await readGeminiStream(response.body, startTime);
+        return res.status(response.status).json({
+          status: response.status,
+          elapsedMs: Date.now() - startTime,
+          ttftMs: streamed.ttftMs,
+          effectiveTtftMs: streamed.effectiveTtftMs,
+          streamed: true,
+          headers: responseHeaders,
+          data: streamed.data,
+        });
+      }
+      // OpenAI 协议使用专门的 OpenAI SSE 读取器
+      if (protocol === 'openai') {
+        const streamed = await readOpenAIStream(response.body, startTime);
+        return res.status(response.status).json({
+          status: response.status,
+          elapsedMs: Date.now() - startTime,
+          ttftMs: streamed.ttftMs,
+          effectiveTtftMs: streamed.effectiveTtftMs,
+          streamed: true,
+          headers: responseHeaders,
+          data: streamed.data,
+        });
+      }
+      // Anthropic 使用默认读取器
       const streamed = await readAnthropicStream(response.body, startTime);
       return res.status(response.status).json({
         status: response.status,
@@ -234,6 +274,17 @@ app.post('/api/claude-proxy', async (req, res) => {
     const isJson = responseHeaders['content-type']?.includes('application/json');
     const data = isJson ? await response.json() : await response.text();
 
+    if (protocol === 'openai') {
+      // GPT 排障日志：最终请求的地址、状态码与错误摘要（不记录 Key）
+      let where = targetUrl;
+      try {
+        const u = new URL(response.url || targetUrl);
+        where = `${u.host}${u.pathname}`;
+      } catch {}
+      const errSnippet = response.ok ? '' : ` | ${(typeof data === 'string' ? data : JSON.stringify(data)).slice(0, 300)}`;
+      console.log(`[gpt-proxy] POST ${where} model=${body?.model ?? '-'} -> ${response.status} (${elapsed}ms)${errSnippet}`);
+    }
+
     res.status(response.status).json({
       status: response.status,
       elapsedMs: elapsed,
@@ -244,6 +295,7 @@ app.post('/api/claude-proxy', async (req, res) => {
   } catch (err: any) {
     if (clientGone.signal.aborted) return;
     const elapsed = Date.now() - startTime;
+    if (protocol === 'openai') console.log(`[gpt-proxy] POST ${targetUrl} model=${body?.model ?? '-'} -> 网络错误 (${elapsed}ms) | ${err?.cause?.code || ''} ${err?.message || err}`);
     res.status(500).json({
       error: err.message || 'Network request failed',
       elapsedMs: elapsed,
@@ -335,6 +387,51 @@ app.post('/api/fetch-models', async (req, res) => {
   }
 
   const cleanBase = baseUrl.replace(/\/+$/, '');
+
+  // GPT：Azure 官方资源走 /openai/v1/models（老资源退回 /openai/models），其余走 OpenAI 兼容的 /v1/models
+  if (family === 'gpt') {
+    try {
+      const strip = (n: string) => n.replace(/^models\//, '');
+      let models: string[] = [];
+      let raw: any = null;
+
+      if (isAzureOpenAIHost(cleanBase)) {
+        // 注意：这里列出的是资源可用的模型，不是部署名；测试时模型名要填部署名
+        let r: Response | null = null;
+        for (const url of azureOpenAIUrls(cleanBase, '/v1/models', '')) {
+          if (r) await r.body?.cancel();
+          r = await fetch(url, { headers: apiKey ? { 'api-key': apiKey } : {} });
+          if (r.status !== 404) break;
+        }
+        raw = await r!.json().catch(() => null);
+        if (r!.ok) {
+          const list: any[] = Array.isArray(raw?.data) ? raw.data : [];
+          // 有 capabilities 字段时只保留能对话的模型
+          const chat = list.filter((m) => m?.capabilities?.chat_completion === true);
+          models = (chat.length ? chat : list).map((m) => String(m?.id || '')).filter(Boolean);
+        }
+        if (!r!.ok && models.length === 0) {
+          return res.status(r!.status).json({ error: raw?.error?.message || `HTTP ${r!.status}`, data: raw });
+        }
+        models = [...new Set(models)].sort();
+        return res.json({ success: true, count: models.length, models, raw });
+      }
+
+      const r = await fetch(joinOpenAIUrl(cleanBase, '/v1/models'), { headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {} });
+      raw = await r.json().catch(() => null);
+      if (r.ok) {
+        const list = Array.isArray(raw?.data) ? raw.data : Array.isArray(raw?.models) ? raw.models : [];
+        models = list.map((m: any) => strip(String(typeof m === 'string' ? m : m?.id || m?.name || ''))).filter(Boolean);
+      }
+      if (!r.ok && models.length === 0) {
+        return res.status(r.status).json({ error: raw?.error?.message || `HTTP ${r.status}`, data: raw });
+      }
+      models = [...new Set(models)].sort();
+      return res.json({ success: true, count: models.length, models, raw });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to fetch models from provider' });
+    }
+  }
 
   // Gemini：先试原生 /v1beta/models（models/xxx 形式），失败再退回 OpenAI 兼容的 /v1/models
   if (family === 'gemini') {

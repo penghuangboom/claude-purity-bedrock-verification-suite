@@ -27,6 +27,7 @@ export interface TestCaseResult {
   sourceSignal?: SourceSignal; // 来源探针得到的渠道信号（category 为 source 的探针不计入纯度得分）
   ttftMs?: number; // 流式请求：从发出到收到第一个内容增量（含 thinking）
   effectiveTtftMs?: number; // 流式请求：从发出到收到第一个非空白的可见输出（不含 thinking）
+  notApplicable?: boolean; // 该模型不具备这项能力（如非推理模型的 Thinking），不计分，表格显示「不适用」
 }
 
 /** 提示词注入检测：中转是否在请求里私自加入了系统提示词 */
@@ -67,6 +68,26 @@ export interface SourceSignal {
   injectedPromptFailure?: string;
   /** Gemini 来源探针的信号 */
   gemini?: GeminiSignal;
+  /** GPT 来源探针的信号 */
+  gpt?: GptSignal;
+}
+
+/** GPT 来源探针采集到的信号 */
+export interface GptSignal {
+  /** 系统提示词身份：codex = Codex CLI 指令；chatgpt = ChatGPT 身份；other = 其他产品身份；none = 没有系统提示词 */
+  identity?: 'none' | 'codex' | 'chatgpt' | 'other' | null;
+  identityText?: string;
+  /**
+   * Responses API 的 store: true：accepted = 上游接受并回显 store=true；rewritten = 回显 store=false（中转改写）；
+   * rejected = 以「store 必须为 false」拒绝（Codex 号池接口）；unsupported = 中转不提供该接口；unclear = 无法判断
+   */
+  store?: 'accepted' | 'rewritten' | 'rejected' | 'unsupported' | 'unclear';
+  /**
+   * 中转转换层探针：官方接口严格执行、协议转换层常常丢掉的规则。null = 没有结果
+   * maxTokensIgnored：上限 16 却输出远超 16 个 token；lenientValidation：非法 role 返回 200；
+   * unsolicitedUsage：流式没开 include_usage 却返回 usage
+   */
+  relay?: { maxTokensIgnored: boolean | null; lenientValidation: boolean | null; unsolicitedUsage: boolean | null };
 }
 
 /** Gemini 来源探针采集到的信号 */
@@ -88,9 +109,44 @@ export interface GeminiSignal {
 export type ClaudeClaimedSource = 'ccmax-personal' | 'anthropic-official' | 'aws-bedrock';
 /** Gemini 的三个声称来源 */
 export type GeminiClaimedSource = 'gemini-personal' | 'google-vertex' | 'google-aistudio';
+/** GPT 的三个声称来源 */
+export type GptClaimedSource = 'chatgpt-personal' | 'openai-official' | 'azure-openai';
 /** 用户选择的「声称来源」，即本次要验证真伪的目标 */
-export type ClaimedSource = ClaudeClaimedSource | GeminiClaimedSource;
-export type ModelFamily = 'claude' | 'gemini';
+export type ClaimedSource = ClaudeClaimedSource | GeminiClaimedSource | GptClaimedSource;
+export type ModelFamily = 'claude' | 'gemini' | 'gpt';
+
+/** 性能测试：不验证来源和模型真伪，只测速度、缓存、注入等指标 */
+export type PerfTarget = 'claude-perf' | 'gemini-perf' | 'gpt-perf';
+/** 测试目标：验真某个声称来源，或对某个模型家族做性能测试 */
+export type TestTarget = ClaimedSource | PerfTarget;
+/** verify = 来源与真伪验证；perf = 性能测试 */
+export type RunMode = 'verify' | 'perf';
+
+export const PERF_TARGET_LABELS: Record<PerfTarget, string> = {
+  'claude-perf': 'Claude 性能测试',
+  'gemini-perf': 'Gemini 性能测试',
+  'gpt-perf': 'GPT 性能测试',
+};
+
+export function isPerfTarget(t: TestTarget | null | undefined): t is PerfTarget {
+  return t === 'claude-perf' || t === 'gemini-perf' || t === 'gpt-perf';
+}
+
+/** 性能测试目标不是声称来源，返回 null，验真代码只看这个值 */
+export function claimOf(t: TestTarget | null | undefined): ClaimedSource | null {
+  return t && !isPerfTarget(t) ? t : null;
+}
+
+export function targetFamily(t: TestTarget | null | undefined): ModelFamily {
+  if (t === 'gemini-perf') return 'gemini';
+  if (t === 'gpt-perf') return 'gpt';
+  if (t === 'claude-perf') return 'claude';
+  return claimFamily(t);
+}
+
+export function targetLabel(t: TestTarget): string {
+  return isPerfTarget(t) ? PERF_TARGET_LABELS[t] : CLAIMED_SOURCE_LABELS[t];
+}
 
 export const CLAIMED_SOURCE_LABELS: Record<ClaimedSource, string> = {
   'ccmax-personal': 'ccmax 个人订阅',
@@ -99,28 +155,36 @@ export const CLAIMED_SOURCE_LABELS: Record<ClaimedSource, string> = {
   'gemini-personal': 'Gemini 个人订阅',
   'google-vertex': 'Vertex AI Gemini',
   'google-aistudio': 'Google AI Studio Gemini',
+  'chatgpt-personal': 'ChatGPT 个人订阅',
+  'openai-official': 'OpenAI 官方 API',
+  'azure-openai': 'Azure OpenAI',
 };
 
 export function isGeminiClaim(c: ClaimedSource | null | undefined): c is GeminiClaimedSource {
   return c === 'gemini-personal' || c === 'google-vertex' || c === 'google-aistudio';
 }
 
+export function isGptClaim(c: ClaimedSource | null | undefined): c is GptClaimedSource {
+  return c === 'chatgpt-personal' || c === 'openai-official' || c === 'azure-openai';
+}
+
 /** 非 Claude 来源返回 undefined，供 Claude 测试流程使用 */
 export function asClaudeClaim(c: ClaimedSource | null | undefined): ClaudeClaimedSource | undefined {
-  return c && !isGeminiClaim(c) ? c : undefined;
+  return c && !isGeminiClaim(c) && !isGptClaim(c) ? c : undefined;
 }
 
 export function claimFamily(c: ClaimedSource | null | undefined): ModelFamily {
-  return isGeminiClaim(c) ? 'gemini' : 'claude';
+  return isGeminiClaim(c) ? 'gemini' : isGptClaim(c) ? 'gpt' : 'claude';
 }
 
 /** 从响应头与消息 ID 中提取的后端来源指纹 */
 export interface SourceFingerprint {
   /** Gemini 测试时：google-vertex / google-aistudio / gemini-code-assist（个人订阅号池走的 Code Assist 接口） */
-  backend: 'anthropic' | 'aws-bedrock' | 'google-vertex' | 'google-aistudio' | 'gemini-code-assist' | 'mixed' | 'unknown';
+  /** GPT 测试时：azure-openai / openai / codex-pool（Codex 号池 / 网页版逆向） */
+  backend: 'anthropic' | 'aws-bedrock' | 'google-vertex' | 'google-aistudio' | 'gemini-code-assist' | 'azure-openai' | 'openai' | 'codex-pool' | 'mixed' | 'unknown';
   subscriptionSignal: boolean; // 出现 Claude 订阅 (OAuth) 特征
   apiKeySignal: boolean; // 出现官方 API Key 限流头特征
-  identity: 'none' | 'claude-code' | 'other' | null; // 系统提示词身份探针结果
+  identity: 'none' | 'claude-code' | 'other' | null; // 系统提示词身份探针结果（GPT 的细分身份在 GptFingerprint.gptIdentity）
   identityText: string;
   serverTools: 'processed' | 'rejected' | 'unclear' | null; // 官方专属服务端工具探针结果
   canaryInputTokens: number | null; // 极简请求的 input_tokens，用于判断是否有隐藏注入
@@ -156,8 +220,29 @@ export interface SourceVerdict {
   limitation?: string;
 }
 
+/** 性能测试的评分明细：只按首 Token 与有效 TTFT 打分，越低越高 */
+export interface PerfSummary {
+  /** 测速探针首 Token 的中位数，没有测到为 null */
+  firstTokenMs: number | null;
+  /** 测速探针有效 TTFT 的中位数 */
+  effectiveTtftMs: number | null;
+  firstTokenSamples: number[];
+  effectiveSamples: number[];
+  firstTokenScore: number;
+  effectiveScore: number;
+  /** 0 - 100，两项各占 50% */
+  score: number;
+  grade: 'excellent' | 'good' | 'fair' | 'poor' | 'none';
+  /** 没有打分或打分偏低的原因（如中转不支持流式） */
+  note?: string;
+}
+
 export interface PurityReport {
   overallScore: number;
+  /** 旧缓存没有这个字段，按 verify 处理 */
+  mode?: RunMode;
+  /** mode 为 perf 时的评分明细 */
+  perf?: PerfSummary;
   /**
    * true = 因来源不符跳过了深度检查，纯净度没有测，overallScore 不代表模型质量。
    * 显示为「未评分」，不计入平均分、直方图和最优模型排序。
@@ -174,6 +259,11 @@ export interface PurityReport {
     | 'GEMINI_AISTUDIO'
     | 'GEMINI_PERSONAL'
     | 'GENUINE_GEMINI'
+    | 'AZURE_OPENAI'
+    | 'OPENAI_OFFICIAL'
+    | 'CHATGPT_PERSONAL'
+    | 'GENUINE_GPT'
+    | 'PERFORMANCE'
     | 'SUSPECTED_DILUTED'
     | 'FAKE_REVERSE'
     | 'FAILED';
@@ -217,6 +307,20 @@ export const TARGET_PRESET_MODELS: string[] = [
   'claude-sonnet-5-5',
 ];
 
+/** GPT 来源的默认模型清单；中转支持的实际名称以「拉取模型」结果为准 */
+export const GPT_PRESET_MODELS: string[] = [
+  'gpt-5',
+  'gpt-5-mini',
+  'gpt-5.1',
+  'gpt-4.1',
+  'gpt-4.1-mini',
+  'gpt-4.1-nano',
+  'gpt-4o',
+  'gpt-4o-mini',
+  'gpt-4-turbo',
+  'gpt-3.5-turbo',
+];
+
 /** Gemini 来源的默认模型清单；中转支持的实际名称以「拉取模型」结果为准 */
 export const GEMINI_PRESET_MODELS: string[] = [
   'gemini-2.5-flash',
@@ -227,7 +331,7 @@ export const GEMINI_PRESET_MODELS: string[] = [
 ];
 
 export function presetModelsFor(family: ModelFamily): string[] {
-  return family === 'gemini' ? GEMINI_PRESET_MODELS : TARGET_PRESET_MODELS;
+  return family === 'gemini' ? GEMINI_PRESET_MODELS : family === 'gpt' ? GPT_PRESET_MODELS : TARGET_PRESET_MODELS;
 }
 
 /**
@@ -254,8 +358,8 @@ export interface RelayPreset {
   baseUrl: string;
   apiKey?: string;
   description: string;
-  category: 'relay' | 'official-api' | 'aws-bedrock' | 'personal-subscription';
-  source: ClaimedSource | 'third-party';
+  category: 'relay' | 'official-api' | 'aws-bedrock' | 'personal-subscription' | 'performance';
+  source: TestTarget | 'third-party';
   family?: ModelFamily;
 }
 
@@ -282,6 +386,13 @@ export const RELAY_PRESETS: RelayPreset[] = [
     source: 'aws-bedrock',
   },
   {
+    name: 'Claude 性能测试',
+    baseUrl: '',
+    description: '不验证来源和真伪，只测首 Token、有效 TTFT、缓存率、注入等指标',
+    category: 'performance',
+    source: 'claude-perf',
+  },
+  {
     name: 'Gemini 个人订阅',
     baseUrl: 'https://cloudcode-pa.googleapis.com',
     description: 'Gemini CLI / Antigravity 个人账号号池中转（不分 Pro / Ultra / 免费档位）',
@@ -304,6 +415,46 @@ export const RELAY_PRESETS: RelayPreset[] = [
     category: 'official-api',
     source: 'google-aistudio',
     family: 'gemini',
+  },
+  {
+    name: 'Gemini 性能测试',
+    baseUrl: '',
+    description: '不验证来源和真伪，只测首 Token、有效 TTFT、缓存率、注入等指标',
+    category: 'performance',
+    source: 'gemini-perf',
+    family: 'gemini',
+  },
+  {
+    name: 'ChatGPT 个人订阅',
+    baseUrl: 'https://chatgpt.com',
+    description: 'ChatGPT CLI / 网页版逆向个人账号号池中转（不分 Pro / Plus / 免费档位）',
+    category: 'personal-subscription',
+    source: 'chatgpt-personal',
+    family: 'gpt',
+  },
+  {
+    name: 'OpenAI 官方 API',
+    baseUrl: 'https://api.openai.com',
+    description: 'OpenAI 官方 GPT API - 官方质量保证',
+    category: 'official-api',
+    source: 'openai-official',
+    family: 'gpt',
+  },
+  {
+    name: 'Azure OpenAI',
+    baseUrl: 'https://your-resource-name.openai.azure.com',
+    description: 'Azure OpenAI Service - 企业级部署',
+    category: 'official-api',
+    source: 'azure-openai',
+    family: 'gpt',
+  },
+  {
+    name: 'GPT 性能测试',
+    baseUrl: '',
+    description: '不验证来源和真伪，只测首 Token、有效 TTFT、缓存率、注入等指标',
+    category: 'performance',
+    source: 'gpt-perf',
+    family: 'gpt',
   },
 ];
 

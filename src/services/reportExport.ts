@@ -2,7 +2,8 @@
  * 测试结果导出：CSV（Excel 可直接打开）、JSON（完整原始数据）、HTML 正式测试报告（可打印为 PDF）。
  * 所有来自中转响应的文本都按不可信数据处理：HTML 中一律转义，SVG 只以 data: 图片形式嵌入，不执行脚本。
  */
-import { PurityReport, BatchModelResult, ClaimedSource, CLAIMED_SOURCE_LABELS, TestCaseResult } from './claudeTester';
+import { PurityReport, BatchModelResult, CLAIMED_SOURCE_LABELS, TestCaseResult, TestTarget, RunMode, isPerfTarget, targetLabel } from './claudeTester';
+import { PERF_GRADE_LABELS, FIRST_TOKEN_ANCHORS, EFFECTIVE_TTFT_ANCHORS } from './perfScoring';
 
 export const REPORT_SCHEMA = 'claude-purity-guard/report@1';
 export const TOOL_NAME = 'AI Purity Guard 多厂商模型验真系统';
@@ -35,7 +36,8 @@ export interface ExportData {
   schema: string;
   tool: string;
   generatedAt: string; // ISO 8601
-  target: { baseUrl: string; apiKeyMasked: string; claimedSource: string | null };
+  /** claimedSource 为声称来源或性能测试的名称；mode 为 perf 时是性能测试，旧导出没有 mode */
+  target: { baseUrl: string; apiKeyMasked: string; claimedSource: string | null; mode?: RunMode };
   clientGeo?: ClientGeo;
   summary: ExportSummary;
   models: ExportModelEntry[];
@@ -59,6 +61,11 @@ export const LEVEL_LABELS: Record<PurityReport['level'], string> = {
   GEMINI_AISTUDIO: '正品 Google AI Studio Gemini',
   GEMINI_PERSONAL: 'Gemini 个人订阅',
   GENUINE_GEMINI: '正品 Gemini（渠道未验证）',
+  AZURE_OPENAI: '正品 Azure OpenAI',
+  OPENAI_OFFICIAL: '正品 OpenAI 官方 Key',
+  CHATGPT_PERSONAL: 'ChatGPT 个人订阅',
+  GENUINE_GPT: '正品 GPT（渠道未验证）',
+  PERFORMANCE: '性能测试（未验真）',
   SUSPECTED_DILUTED: '疑似降智/掺水',
   FAKE_REVERSE: '虚假套壳/异常',
   FAILED: '测试失败',
@@ -67,6 +74,7 @@ export const LEVEL_LABELS: Record<PurityReport['level'], string> = {
 export const GENUINE_LEVELS = new Set<PurityReport['level']>([
   'OFFICIAL_ANTHROPIC_API', 'AWS_BEDROCK', 'PERSONAL_SUBSCRIPTION', 'GENUINE_CLAUDE',
   'GEMINI_VERTEX', 'GEMINI_AISTUDIO', 'GEMINI_PERSONAL', 'GENUINE_GEMINI',
+  'AZURE_OPENAI', 'OPENAI_OFFICIAL', 'CHATGPT_PERSONAL', 'GENUINE_GPT',
 ]);
 const ABNORMAL_LEVELS = new Set<PurityReport['level']>(['FAKE_REVERSE', 'FAILED', 'SOURCE_MISMATCH']);
 /** 只保留前 4 位和后 4 位，导出文件里绝不出现完整 Key */
@@ -84,7 +92,7 @@ export function findTest(r: PurityReport | undefined, id: string): TestCaseResul
 export function buildExportData(
   baseUrl: string,
   apiKey: string,
-  claimedSource: ClaimedSource | null,
+  target: TestTarget | null,
   models: string[],
   batchResults: Record<string, BatchModelResult>,
   extraReport?: PurityReport | null,
@@ -111,7 +119,8 @@ export function buildExportData(
     target: {
       baseUrl,
       apiKeyMasked: maskApiKey(apiKey),
-      claimedSource: claimedSource ? CLAIMED_SOURCE_LABELS[claimedSource] : null,
+      claimedSource: target ? targetLabel(target) : null,
+      mode: isPerfTarget(target) ? 'perf' : 'verify',
     },
     ...(clientGeo ? { clientGeo } : {}),
     summary: {
@@ -156,6 +165,42 @@ function passText(r: PurityReport | undefined, id: string, ok: string, bad: stri
   return t.score === 100 ? ok : bad;
 }
 
+/** 表格里 Thinking / Signature 防伪两列的显示：按模型家族取对应的探针 */
+export interface CapabilityView {
+  text: string;
+  tone: 'ok' | 'bad' | 'warn' | 'na' | 'none';
+  title?: string;
+}
+const NONE_VIEW: CapabilityView = { text: '-', tone: 'none' };
+function viewOf(t: TestCaseResult | undefined, ok: string, bad: string): CapabilityView {
+  if (!t) return NONE_VIEW;
+  if (t.notApplicable) return { text: '不适用', tone: 'na', title: t.verdict };
+  if (t.score === 100) return { text: ok, tone: 'ok', title: t.verdict };
+  return { text: bad, tone: t.score >= 50 ? 'warn' : 'bad', title: t.verdict };
+}
+export function thinkingView(r: PurityReport | undefined): CapabilityView {
+  if (!r) return NONE_VIEW;
+  if (r.family === 'gpt') return viewOf(findTest(r, 'test-gpt-thinking'), '原生', '不支持');
+  if (r.family === 'gemini') return viewOf(findTest(r, 'test-gemini-thinking'), '符合官方', '不符');
+  return viewOf(findTest(r, 'test-thinking-probe'), '原生', '不支持');
+}
+export function signatureView(r: PurityReport | undefined): CapabilityView {
+  if (!r) return NONE_VIEW;
+  // 只有 Claude 有可篡改校验的 thinking signature
+  if (r.family === 'gpt' || r.family === 'gemini') return { text: '不适用', tone: 'na', title: '只有 Claude 的 thinking 块带可校验的 signature' };
+  return viewOf(findTest(r, 'test-thinking-signature'), '400 拦截', '未拦截');
+}
+
+/** 首 Token / 有效 TTFT 列：性能模式显示测速探针的中位数，验真模式显示全部流式探针的均值 */
+export function firstTokenOf(r: PurityReport | undefined): number | null {
+  if (!r) return null;
+  return r.perf ? r.perf.firstTokenMs : r.ttft?.firstTokenAvgMs ?? null;
+}
+export function effectiveTtftOf(r: PurityReport | undefined): number | null {
+  if (!r) return null;
+  return r.perf ? r.perf.effectiveTtftMs : r.ttft?.effectiveAvgMs ?? null;
+}
+
 /** 总表里一个指标的结果与原因说明 */
 export interface IndicatorNote {
   label: string;
@@ -189,6 +234,7 @@ function fromTest(r: PurityReport, id: string, label: string, okText: string, ba
  * 报告读者看到"有注入""不支持"时需要知道依据是什么、实测到了什么。
  */
 export function explainIndicators(r: PurityReport): IndicatorNote[] {
+  if (r.mode === 'perf') return explainPerfIndicators(r);
   const notes: IndicatorNote[] = [];
   const scored = r.results.filter((t) => t.category !== 'source');
   const lost = scored.filter((t) => t.score < 80).sort((a, b) => a.score - b.score);
@@ -241,10 +287,11 @@ export function explainIndicators(r: PurityReport): IndicatorNote[] {
     reason: `本次检测全部请求合计：普通输入 ${tm.inputTokens}、缓存创建 ${tm.cacheCreationTokens}、缓存命中 ${tm.cacheReadTokens}、输出 ${tm.outputTokens}。只记录消耗，不参与判定。`,
   });
 
-  const cache = findTest(r, 'test-prompt-cache');
+  // Claude 用 test-prompt-cache；GPT / Gemini 用隐式缓存探针 test-perf-cache
+  const cacheId = findTest(r, 'test-prompt-cache') ? 'test-prompt-cache' : findTest(r, 'test-perf-cache') ? 'test-perf-cache' : null;
   notes.push(
-    cache
-      ? { ...fromTest(r, 'test-prompt-cache', '缓存率', '缓存生效', '缓存异常'), value: `${tm.cacheRate}%` }
+    cacheId
+      ? { ...fromTest(r, cacheId, '缓存率', '缓存生效', '缓存异常'), value: `${tm.cacheRate}%` }
       : { label: '缓存率', value: `${tm.cacheRate}%`, status: 'info', reason: `没有执行 Prompt Cache 测试（${missingReason(r)}），数值按全部请求的缓存 Token 占比计算。` }
   );
 
@@ -274,6 +321,11 @@ export function explainIndicators(r: PurityReport): IndicatorNote[] {
           }`,
   });
 
+  if (r.family === 'gpt') {
+    notes.push(fromTest(r, 'test-gpt-benchmark-strawberry', '字母计数', '正确', '错误'));
+    notes.push(fromTest(r, 'test-gpt-benchmark-math', '数学计算', '正确', '错误'));
+    return notes;
+  }
   notes.push(fromTest(r, 'test-benchmark-pelican', '鹈鹕测试', '卓越', pelicanText(r), 90));
   if (r.family === 'gemini') {
     notes.push(fromTest(r, 'test-gemini-thinking', '思考配置规则', '符合官方', '不符'));
@@ -284,6 +336,67 @@ export function explainIndicators(r: PurityReport): IndicatorNote[] {
   notes.push(fromTest(r, 'test-thinking-probe', 'Thinking', '原生', '不支持'));
   notes.push(fromTest(r, 'test-thinking-signature', 'Signature 防伪', '400 拦截', '未拦截'));
   notes.push(fromTest(r, 'test-tool-use', 'Tool Use', '原生', '不支持'));
+  return notes;
+}
+
+const anchorText = (a: [number, number][]) => a.map(([x, y]) => `${x >= 1000 ? `${x / 1000}s` : `${x}ms`}→${y}`).join('、');
+const capNote = (label: string, v: CapabilityView, t: TestCaseResult | undefined, r: PurityReport): IndicatorNote => ({
+  label,
+  value: v.text,
+  status: v.tone === 'ok' ? 'ok' : v.tone === 'bad' ? 'bad' : v.tone === 'warn' ? 'warn' : 'info',
+  reason: t ? `${t.verdict}${t.details ? `。实测：${clip(t.details, 240)}` : ''}` : v.tone === 'na' ? v.title || '该模型家族没有这项能力' : missingReason(r),
+});
+
+/** 性能模式的指标说明：评分只看首 Token 与有效 TTFT，其余只记录 */
+function explainPerfIndicators(r: PurityReport): IndicatorNote[] {
+  const p = r.perf;
+  const notes: IndicatorNote[] = [];
+  notes.push({
+    label: '性能评分',
+    value: r.level === 'FAILED' ? '0 / 100' : `${r.overallScore} / 100（${p ? PERF_GRADE_LABELS[p.grade] : '-'}）`,
+    status: r.level === 'FAILED' || !p || p.grade === 'none' ? 'bad' : p.score >= 70 ? 'ok' : p.score >= 50 ? 'warn' : 'bad',
+    reason:
+      r.level === 'FAILED'
+        ? r.detailedConclusion
+        : `首 Token 得分 ${p?.firstTokenScore ?? 0} × 50% + 有效 TTFT 得分 ${p?.effectiveScore ?? 0} × 50%。两项都是越低分越高，其余指标只记录、不计分。${p?.note ? ` ${p.note}` : ''}`,
+  });
+  notes.push({
+    label: '首 Token',
+    value: ms(p?.firstTokenMs),
+    status: !p || p.firstTokenMs === null ? 'bad' : p.firstTokenScore >= 70 ? 'ok' : p.firstTokenScore >= 50 ? 'warn' : 'bad',
+    reason: p?.firstTokenSamples.length
+      ? `${p.firstTokenSamples.length} 次测速请求的中位数（样本 ${p.firstTokenSamples.map((x) => `${x}ms`).join(' / ')}），从发出请求算到第一个内容增量，含思考。得分 ${p.firstTokenScore}；评分锚点 ${anchorText(FIRST_TOKEN_ANCHORS)}，中间按直线插值。`
+      : p?.note || '没有测到首 Token。',
+  });
+  notes.push({
+    label: '有效 TTFT',
+    value: ms(p?.effectiveTtftMs),
+    status: !p || p.effectiveTtftMs === null ? 'bad' : p.effectiveScore >= 70 ? 'ok' : p.effectiveScore >= 50 ? 'warn' : 'bad',
+    reason: p?.effectiveSamples.length
+      ? `${p.effectiveSamples.length} 次测速请求的中位数（样本 ${p.effectiveSamples.map((x) => `${x}ms`).join(' / ')}），算到第一个可见文字输出，不含思考。得分 ${p.effectiveScore}；评分锚点 ${anchorText(EFFECTIVE_TTFT_ANCHORS)}。`
+      : p?.note || '没有测到可见输出。',
+  });
+  const tm = r.tokenMetrics;
+  notes.push({
+    label: 'Token 消耗',
+    value: `${tm.totalTokens}`,
+    status: 'info',
+    reason: `本次性能测试全部请求合计：普通输入 ${tm.inputTokens}、缓存创建 ${tm.cacheCreationTokens}、缓存命中 ${tm.cacheReadTokens}、输出 ${tm.outputTokens}。不计分。`,
+  });
+  const cacheTest = findTest(r, 'test-prompt-cache') ?? findTest(r, 'test-perf-cache');
+  notes.push({
+    label: '缓存率',
+    value: `${tm.cacheRate}%`,
+    status: !cacheTest ? 'info' : cacheTest.score >= 80 ? 'ok' : cacheTest.score >= 50 ? 'warn' : 'bad',
+    reason: cacheTest ? `${cacheTest.verdict}${cacheTest.details ? `。实测：${clip(cacheTest.details, 240)}` : ''}。不计分。` : `${missingReason(r)}，数值按全部请求的缓存 Token 占比计算。`,
+  });
+  const timed = r.results.filter((t) => (t.elapsedMs || 0) > 0);
+  notes.push({
+    label: '平均延迟',
+    value: ms(r.latencyAvgMs),
+    status: 'info',
+    reason: timed.length ? `${timed.length} 个探针端到端耗时的平均值，只作参考，不计分。` : '没有记录到请求耗时。',
+  });
   return notes;
 }
 
@@ -327,6 +440,11 @@ function injectionNote(r: PurityReport): IndicatorNote {
  * 列头保持不变，混合导出时同一列表示同一类能力。
  */
 function familyColumns(r: PurityReport | undefined, withTools: boolean): string[] {
+  if (r?.family === 'gpt') {
+    // GPT 有推理探针，没有可校验的签名，也没有工具探针
+    const cols = [thinkingView(r).text, signatureView(r).text];
+    return withTools ? [...cols, '-'] : cols;
+  }
   if (r?.family === 'gemini') {
     const cols = [
       passText(r, 'test-gemini-thinking', '符合官方', '不符'),
@@ -355,8 +473,8 @@ export function overviewRow(e: ExportModelEntry): string[] {
     tm ? `${tm.cacheRate}%` : '-',
     r ? ms(r.latencyAvgMs) : '-',
     r?.injectionCheck ? INJECTION_TEXT[r.injectionCheck.status] : '-',
-    ms(r?.ttft?.firstTokenAvgMs),
-    ms(r?.ttft?.effectiveAvgMs),
+    ms(firstTokenOf(r)),
+    ms(effectiveTtftOf(r)),
     pelicanText(r),
     ...familyColumns(r, true),
     r?.summary ?? '-',
@@ -382,12 +500,73 @@ export function briefRow(e: ExportModelEntry): string[] {
     e.model,
     r ? ms(r.latencyAvgMs) : '-',
     r?.injectionCheck ? INJECTION_TEXT[r.injectionCheck.status] : '-',
-    ms(r?.ttft?.firstTokenAvgMs),
-    ms(r?.ttft?.effectiveAvgMs),
+    ms(firstTokenOf(r)),
+    ms(effectiveTtftOf(r)),
     pelicanText(r),
     ...familyColumns(r, false),
     r ? LEVEL_LABELS[r.level] : STATUS_TEXT[e.status] ?? e.status,
   ];
+}
+
+/** 性能测试模式的总表列 */
+export const PERF_HEADERS = [
+  '模型标识', '状态', '性能评分', '评级', '首 Token', '有效 TTFT', 'Token 消耗', '缓存率', '平均延迟',
+  '测试地 IP', '结论摘要',
+];
+export const PERF_BRIEF_HEADERS = ['模型标识', '性能评分', '首 Token', '有效 TTFT', '缓存率', '平均延迟', '评级'];
+const PERF_HIGHLIGHT = new Set(['性能评分', '首 Token', '有效 TTFT']);
+
+function gradeText(r: PurityReport | undefined): string {
+  if (!r) return '-';
+  if (r.level === 'FAILED') return '测试失败';
+  return r.perf ? PERF_GRADE_LABELS[r.perf.grade] : '-';
+}
+function geoText(geo?: ClientGeo): string {
+  if (!geo) return '-';
+  return `${geo.ip}${geo.city ? ` ${geo.city}` : ''}${geo.country ? ` · ${geo.country}` : ''}`;
+}
+
+export function perfRow(e: ExportModelEntry, geo?: ClientGeo): string[] {
+  const r = e.report;
+  const tm = r?.tokenMetrics;
+  return [
+    e.model,
+    STATUS_TEXT[e.status] ?? e.status,
+    r ? String(r.overallScore) : '-',
+    gradeText(r),
+    ms(firstTokenOf(r)),
+    ms(effectiveTtftOf(r)),
+    tm ? String(tm.totalTokens) : '-',
+    tm ? `${tm.cacheRate}%` : '-',
+    r ? ms(r.latencyAvgMs) : '-',
+    geoText(geo),
+    r?.summary ?? '-',
+  ];
+}
+
+export function perfBriefRow(e: ExportModelEntry): string[] {
+  const r = e.report;
+  return [
+    e.model,
+    r ? String(r.overallScore) : '-',
+    ms(firstTokenOf(r)),
+    ms(effectiveTtftOf(r)),
+    r ? `${r.tokenMetrics.cacheRate}%` : '-',
+    r ? ms(r.latencyAvgMs) : '-',
+    r ? gradeText(r) : STATUS_TEXT[e.status] ?? e.status,
+  ];
+}
+
+/** 导出是不是性能测试：看导出时的测试目标，旧导出没有 mode 时看报告本身 */
+export function isPerfExport(data: ExportData): boolean {
+  if (data.target.mode) return data.target.mode === 'perf';
+  const reps = data.models.map((e) => e.report).filter(Boolean) as PurityReport[];
+  return reps.length > 0 && reps.every((r) => r.mode === 'perf');
+}
+
+function perfClass(r: PurityReport | undefined): string {
+  if (!r || r.level === 'FAILED' || !r.perf) return 'bad';
+  return r.perf.score >= 70 ? 'ok' : r.perf.score >= 50 ? 'warn' : 'bad';
 }
 
 function csvCell(v: string): string {
@@ -399,7 +578,9 @@ function csvCell(v: string): string {
 
 /** 生成 CSV，带 UTF-8 BOM，Excel 打开中文不乱码 */
 export function buildCsv(data: ExportData): string {
-  const overview = [OVERVIEW_HEADERS, ...data.models.map(overviewRow)];
+  const overview = isPerfExport(data)
+    ? [PERF_HEADERS, ...data.models.map((e) => perfRow(e, data.clientGeo))]
+    : [OVERVIEW_HEADERS, ...data.models.map(overviewRow)];
   // 第二张表：每个模型每个指标一行，写明判定与原因
   const notes: string[][] = [['模型标识', '指标', '结果', '判定', '原因 / 实测情况']];
   for (const e of data.models) {
@@ -508,15 +689,25 @@ function modelSection(e: ExportModelEntry, idx: number): string {
   const pelican = findTest(r, 'test-benchmark-pelican');
 
   const metrics = `<table class="kv"><tbody>
-<tr><th>综合纯度得分</th><td>${r.scoreSkipped ? '未评分（来源不符，未测纯净度）' : `<b>${r.overallScore}</b> / 100`}</td><th>测试结论</th><td class="${levelClass(r.level)}">${esc(LEVEL_LABELS[r.level])}</td></tr>
+${
+    r.mode === 'perf'
+      ? `<tr><th>性能评分</th><td><b>${r.overallScore}</b> / 100（首 Token ${r.perf?.firstTokenScore ?? 0} 分 × 50% + 有效 TTFT ${r.perf?.effectiveScore ?? 0} 分 × 50%）</td><th>评级</th><td class="${perfClass(r)}">${esc(gradeText(r))}</td></tr>`
+      : `<tr><th>综合纯度得分</th><td>${r.scoreSkipped ? '未评分（来源不符，未测纯净度）' : `<b>${r.overallScore}</b> / 100`}</td><th>测试结论</th><td class="${levelClass(r.level)}">${esc(LEVEL_LABELS[r.level])}</td></tr>`
+  }
 <tr><th>Token 消耗</th><td>${tm ? `${tm.totalTokens}（普通输入 ${tm.inputTokens} / 缓存创建 ${tm.cacheCreationTokens} / 缓存命中 ${tm.cacheReadTokens} / 输出 ${tm.outputTokens}）` : '-'}</td><th>缓存率</th><td>${tm ? `${tm.cacheRate}%` : '-'}</td></tr>
 <tr><th>平均端到端延迟</th><td>${ms(r.latencyAvgMs)}</td><th>提示词注入</th><td>${r.injectionCheck ? `${esc(INJECTION_TEXT[r.injectionCheck.status])}${r.injectionCheck.inputTokens != null ? `（极简请求 input ${r.injectionCheck.inputTokens} tok）` : ''}` : '-'}</td></tr>
-<tr><th>首 Token 时间</th><td>${r.ttft ? `均值 ${ms(r.ttft.firstTokenAvgMs)}，最快 ${ms(r.ttft.firstTokenMinMs)}，最慢 ${ms(r.ttft.firstTokenMaxMs)}（${r.ttft.samples} 次）` : '-'}</td><th>有效 TTFT 均值</th><td>${r.ttft ? `${ms(r.ttft.effectiveAvgMs)}（${r.ttft.effectiveSamples} 次）` : '-'}</td></tr>
+${
+    r.perf
+      ? `<tr><th>首 Token（中位数）</th><td>${ms(r.perf.firstTokenMs)}（样本 ${esc(r.perf.firstTokenSamples.map((x) => `${x}ms`).join(' / ') || '无')}）</td><th>有效 TTFT（中位数）</th><td>${ms(r.perf.effectiveTtftMs)}（样本 ${esc(r.perf.effectiveSamples.map((x) => `${x}ms`).join(' / ') || '无')}）</td></tr>`
+      : ''
+  }<tr${r.perf ? ' style="display:none"' : ''}><th>首 Token 时间</th><td>${r.ttft ? `均值 ${ms(r.ttft.firstTokenAvgMs)}，最快 ${ms(r.ttft.firstTokenMinMs)}，最慢 ${ms(r.ttft.firstTokenMaxMs)}（${r.ttft.samples} 次）` : '-'}</td><th>有效 TTFT 均值</th><td>${r.ttft ? `${ms(r.ttft.effectiveAvgMs)}（${r.ttft.effectiveSamples} 次）` : '-'}</td></tr>
 <tr><th>模型代际</th><td>${esc(r.detectedGeneration ?? '-')}</td><th>Bedrock 置信度</th><td>${r.bedrockProbability}%</td></tr>
 <tr><th>测试时间</th><td colspan="3">${esc(r.testedAt)}</td></tr>
 </tbody></table>`;
 
-  const verdict = sv
+  const verdict = r.mode === 'perf'
+    ? ''
+    : sv
     ? `<h3>来源验真：是否为「${esc(r.claimedSource ? CLAIMED_SOURCE_LABELS[r.claimedSource] : '-')}」 <span class="${sv.verdict === 'match' ? 'ok' : sv.verdict === 'mismatch' ? 'bad' : 'warn'}">${esc(VERDICT_TEXT[sv.verdict])}</span>（置信度：${esc(CONFIDENCE_TEXT[sv.confidence])}）</h3>
 <p>${esc(sv.reason)}</p>
 <table><thead><tr><th>支持的证据（${sv.supporting.length}）</th><th>矛盾的证据（${sv.contradicting.length}）</th></tr></thead>
@@ -553,14 +744,18 @@ ${sv.limitation ? `<p class="warn" style="font-weight:400">局限：${esc(sv.lim
     .join('')}</tbody></table>`;
 
   return `<div class="model">
-<div class="title"><b class="mono">${idx}. ${esc(e.model)}</b><span class="tag ${levelClass(r.level)}">${esc(LEVEL_LABELS[r.level])} · ${r.scoreSkipped ? '未评分' : `${r.overallScore} 分`}</span></div>
+<div class="title"><b class="mono">${idx}. ${esc(e.model)}</b>${
+    r.mode === 'perf'
+      ? `<span class="tag ${perfClass(r)}">性能 · ${esc(gradeText(r))} · ${r.overallScore} 分</span>`
+      : `<span class="tag ${levelClass(r.level)}">${esc(LEVEL_LABELS[r.level])} · ${r.scoreSkipped ? '未评分' : `${r.overallScore} 分`}</span>`
+  }</div>
 <p><b>${esc(r.summary)}</b></p>
 ${metrics}
 ${notes}
 ${injected}
 ${verdict}
 ${quick}
-<h3>鉴定结论</h3><div class="note pre">${esc(r.detailedConclusion)}</div>
+<h3>${r.mode === 'perf' ? '测试结论' : '鉴定结论'}</h3><div class="note pre">${esc(r.detailedConclusion)}</div>
 <p><b>使用建议：</b>${esc(r.recommendation)}</p>
 ${tests}
 ${pelican?.extractedSvg ? `<h3>鹈鹕 SVG 渲染（得分 ${pelican.score}）</h3>${svgImg(pelican.extractedSvg)}` : ''}
@@ -589,29 +784,69 @@ const GEMINI_METHOD_ITEMS: [string, string][] = [
   ['时延', '端到端平均延迟、首 Token 时间（含思考）、有效 TTFT（首个可见输出）'],
 ];
 
-/** 导出里只要有一个 Gemini 报告就用 Gemini 的标题与方法说明；全是 Claude 时保持原样 */
-function exportFamily(data: ExportData): 'claude' | 'gemini' | 'mixed' {
+const GPT_METHOD_ITEMS: [string, string][] = [
+  ['协议一致性', 'OpenAI 兼容接口的请求与响应结构，回显的 model 与请求是否一致（忽略日期快照后缀）'],
+  ['来源指纹', 'Azure 内容过滤结果（chat 的 choices[].content_filter_results / prompt_filter_results，Responses API 的 content_filters）与 apim-request-id、x-ms-region 响应头；OpenAI 官方的 openai-organization / openai-project 响应头；Codex 号池的 x-codex-* 响应头。service_tier 两边都有，不作为证据'],
+  ['来源行为探针', '/v1/responses 的 store: true 探针（官方与 Azure 接受并回显，Codex 号池拒绝或被中转改写为 false）、系统提示词身份（Codex / ChatGPT / 其他产品）'],
+  ['注入审计', '只有一句话的握手请求的 prompt_tokens（无注入时约 10~25），以及身份探针与内容复述，检测中转私自注入的系统提示词'],
+  ['能力基准', 'strawberry 字母计数与简单数学计算，检测降级的小模型'],
+  ['时延', '端到端平均延迟'],
+];
+
+const PERF_METHOD_ITEMS: [string, string][] = [
+  ['首 Token / 有效 TTFT（计分）', `同一个短问题流式请求 3 次取中位数。首 Token 算到第一个内容增量（含思考），有效 TTFT 算到第一个可见文字。越低分越高，各占 50%。首 Token 锚点 ${anchorText(FIRST_TOKEN_ANCHORS)}；有效 TTFT 锚点 ${anchorText(EFFECTIVE_TTFT_ANCHORS)}，锚点之间按直线插值`],
+  ['缓存率', '同一段长前缀连续请求两次，第二次请求命中缓存的 token 占比（Claude 用 cache_control，GPT / Gemini 看自动缓存）'],
+  ['Token 消耗 / 平均延迟 / 测试地 IP', '只记录，不计分。提示词注入、鹈鹕、Thinking、Signature 等探针只在验真模式运行'],
+];
+
+/** 导出里只要有一个 Gemini 报告就用 Gemini 的标题与方法说明；只要有一个 GPT 报告就用 GPT 的方法说明；全是 Claude 时保持原样 */
+function exportFamily(data: ExportData): 'claude' | 'gemini' | 'gpt' | 'mixed' {
   const fams = new Set(data.models.map((e) => e.report?.family ?? (e.report ? 'claude' : null)).filter(Boolean));
   if (fams.size > 1) return 'mixed';
-  return fams.has('gemini') ? 'gemini' : 'claude';
+  return fams.has('gemini') ? 'gemini' : fams.has('gpt') ? 'gpt' : 'claude';
 }
 function reportTitle(data: ExportData): string {
   const f = exportFamily(data);
-  return f === 'gemini' ? 'Gemini API 纯净度与来源验真检测报告' : f === 'mixed' ? 'Claude / Gemini API 纯净度与来源验真检测报告' : 'Claude API 纯净度与来源验真检测报告';
+  if (isPerfExport(data)) {
+    return `${f === 'gemini' ? 'Gemini' : f === 'gpt' ? 'GPT' : f === 'mixed' ? 'Claude / Gemini / GPT' : 'Claude'} API 性能测试报告`;
+  }
+  return f === 'gemini' ? 'Gemini API 纯净度与来源验真检测报告' : f === 'gpt' ? 'GPT API 纯净度与来源验真检测报告' : f === 'mixed' ? 'Claude / Gemini / GPT API 纯净度与来源验真检测报告' : 'Claude API 纯净度与来源验真检测报告';
 }
 function methodItems(data: ExportData): [string, string][] {
+  if (isPerfExport(data)) return PERF_METHOD_ITEMS;
   const f = exportFamily(data);
-  return f === 'gemini' ? GEMINI_METHOD_ITEMS : f === 'mixed' ? [...METHOD_ITEMS, ...GEMINI_METHOD_ITEMS.map(([a, b]) => [`Gemini · ${a}`, b] as [string, string])] : METHOD_ITEMS;
+  if (f === 'gemini') return GEMINI_METHOD_ITEMS;
+  if (f === 'gpt') return GPT_METHOD_ITEMS;
+  if (f === 'mixed') {
+    const items: [string, string][] = [...METHOD_ITEMS];
+    if (hasGemini(data)) {
+      items.push(...GEMINI_METHOD_ITEMS.map(([a, b]) => [`Gemini · ${a}`, b] as [string, string]));
+    }
+    if (hasGpt(data)) {
+      items.push(...GPT_METHOD_ITEMS.map(([a, b]) => [`GPT · ${a}`, b] as [string, string]));
+    }
+    return items;
+  }
+  return METHOD_ITEMS;
+}
+
+function hasGemini(data: ExportData): boolean {
+  return data.models.some((e) => e.report?.family === 'gemini');
+}
+
+function hasGpt(data: ExportData): boolean {
+  return data.models.some((e) => e.report?.family === 'gpt');
 }
 
 /** 报告的「一、检测对象」与「二、检测结论摘要」，完整版与简短版共用 */
 function targetAndSummaryHtml(data: ExportData): string {
   const s = data.summary;
+  const perf = isPerfExport(data);
   const overall =
     s.testedCount === 0
       ? '本次没有产生有效测试结果。'
       : s.genuineCount === s.testedCount
-      ? `已测模型全部判定为正品 ${exportFamily(data) === 'gemini' ? 'Gemini' : exportFamily(data) === 'mixed' ? 'Claude / Gemini' : 'Claude'} 通道。`
+      ? `已测模型全部判定为正品 ${exportFamily(data) === 'gemini' ? 'Gemini' : exportFamily(data) === 'gpt' ? 'GPT' : exportFamily(data) === 'mixed' ? 'Claude / Gemini / GPT' : 'Claude'} 通道。`
       : s.genuineCount > 0
       ? '该节点存在正品与异常通道混用的情况，建议只使用下表判定为正品的模型。'
       : '已测模型均未通过正品判定，不建议使用该节点。';
@@ -625,19 +860,36 @@ function targetAndSummaryHtml(data: ExportData): string {
 <table class="kv"><tbody>
 <tr><th>中转节点 Base URL</th><td class="mono">${esc(data.target.baseUrl || '-')}</td></tr>
 <tr><th>API Key（脱敏）</th><td class="mono">${esc(data.target.apiKeyMasked || '-')}</td></tr>
-<tr><th>声称来源（待验证）</th><td>${esc(data.target.claimedSource ?? '未指定')}</td></tr>
+<tr><th>${perf ? '测试类型' : '声称来源（待验证）'}</th><td>${esc(data.target.claimedSource ?? '未指定')}${perf ? '（不验证来源与模型真伪）' : ''}</td></tr>
 <tr><th>测试地 IP / 城市</th><td class="mono">${geoCell}</td></tr>
 <tr><th>受检模型数</th><td>${data.models.length} 个（产生有效结果 ${s.testedCount} 个）</td></tr>
 </tbody></table>
 
 <h2>二、检测结论摘要</h2>
-<div class="cards">
+${perf ? perfCardsHtml(data) : `<div class="cards">
 <div class="card"><b class="ok">${s.genuineCount}</b><span>正品通道</span></div>
 <div class="card"><b class="warn">${s.dilutedCount}</b><span>疑似降智 / 掺水</span></div>
 <div class="card"><b class="bad">${s.abnormalCount}</b><span>伪造 / 来源不符 / 失败</span></div>
 <div class="card"><b>${s.avgScore ?? '-'}</b><span>平均纯度得分</span></div>
 </div>
-<p class="note">${esc(overall)} 本批次共消耗 ${s.totalTokens.toLocaleString()} Token，平均缓存率 ${s.avgCacheRate ?? '-'}%。</p>`;
+<p class="note">${esc(overall)} 本批次共消耗 ${s.totalTokens.toLocaleString()} Token，平均缓存率 ${s.avgCacheRate ?? '-'}%。</p>`}`;
+}
+
+function perfCardsHtml(data: ExportData): string {
+  const reps = data.models.map((e) => e.report).filter((r): r is PurityReport => !!r);
+  const ok = reps.filter((r) => r.level !== 'FAILED' && r.perf);
+  const fast = ok.filter((r) => r.perf!.score >= 70).length;
+  const slow = ok.filter((r) => r.perf!.score < 70).length;
+  const failed = reps.length - ok.length;
+  const avg = ok.length ? Math.round(ok.reduce((a, r) => a + r.overallScore, 0) / ok.length) : null;
+  const best = [...ok].sort((a, b) => b.overallScore - a.overallScore)[0];
+  return `<div class="cards">
+<div class="card"><b class="ok">${fast}</b><span>极快 / 快（≥70 分）</span></div>
+<div class="card"><b class="warn">${slow}</b><span>一般 / 慢（&lt;70 分）</span></div>
+<div class="card"><b class="bad">${failed}</b><span>测试失败</span></div>
+<div class="card"><b>${avg ?? '-'}</b><span>平均性能评分</span></div>
+</div>
+<p class="note">${best ? `响应最快的模型为 ${esc(best.testedModel)}（${best.overallScore} 分，首 Token ${ms(best.perf!.firstTokenMs)}，有效 TTFT ${ms(best.perf!.effectiveTtftMs)}）。` : '没有测到有效的首 Token。'} 本批次共消耗 ${data.summary.totalTokens.toLocaleString()} Token，平均缓存率 ${data.summary.avgCacheRate ?? '-'}%。本测试不验证来源与模型真伪。</p>`;
 }
 
 function reportHead(title: string, reportId: string, generatedAt: string): string {
@@ -661,7 +913,7 @@ export function buildHtmlReport(signed: SignedExport): string {
 ${targetAndSummaryHtml(data)}
 
 <h2>三、模型检测总表</h2>
-<table class="ov"><thead><tr>${OVERVIEW_HEADERS.slice(0, -1).map(thCell).join('')}</tr></thead>
+${isPerfExport(data) ? perfOverviewHtml(data) : `<table class="ov"><thead><tr>${OVERVIEW_HEADERS.slice(0, -1).map(thCell).join('')}</tr></thead>
 ${data.models
     .map((e) => {
       // 结论摘要是长文本，单独占一行横跨整张表，避免被挤成一两个字宽
@@ -673,11 +925,11 @@ ${data.models
         .join('');
       return `<tbody><tr>${main}</tr><tr class="sum"><td colspan="${cells.length}"><b>结论摘要：</b>${esc(summary)}</td></tr></tbody>`;
     })
-    .join('')}</table>
+    .join('')}</table>`}
 
 <h2>四、检测方法</h2>
 <table><thead><tr><th>检测维度</th><th>方法说明</th></tr></thead><tbody>${methodItems(data).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
-<p class="note">评分规则：各细项 0–100 分，综合纯度得分为加权结果；来源探针（category = source）只用于来源验真，不计入纯度得分。来源验真置信度"高"表示有后端专属的消息 ID 或响应头作证，"中"表示由行为差异推断，"低"表示证据不足。</p>
+<p class="note">${isPerfExport(data) ? '评分规则：性能评分 = 首 Token 得分 × 50% + 有效 TTFT 得分 × 50%，两项都是越低分越高；其余指标只记录，不计分。本测试不验证来源与模型真伪。' : `评分规则：各细项 0–100 分，综合纯度得分为加权结果；来源探针（category = source）只用于来源验真，不计入纯度得分。来源验真置信度"高"表示有后端专属的消息 ID 或响应头作证，"中"表示由行为差异推断，"低"表示证据不足。`}</p>
 
 <h2>五、各模型检测明细</h2>
 ${data.models.map((e, i) => modelSection(e, i + 1)).join('\n')}
@@ -702,9 +954,44 @@ ${data.models.map((e, i) => modelSection(e, i + 1)).join('\n')}
 </body></html>`;
 }
 
+function perfOverviewHtml(data: ExportData): string {
+  const head = PERF_HEADERS.slice(0, -1);
+  return `<table class="ov"><thead><tr>${head.map((h) => `<th${PERF_HIGHLIGHT.has(h) ? ' class="hl"' : ''}>${esc(h)}</th>`).join('')}</tr></thead>
+${data.models
+    .map((e) => {
+      const cells = perfRow(e, data.clientGeo);
+      const summary = cells.pop() ?? '-';
+      const main = cells
+        .map((c, i) => `<td${i === 0 ? ' class="mono wrap"' : i === 3 ? ` class="${perfClass(e.report)}"` : PERF_HIGHLIGHT.has(head[i]) ? ' class="hl"' : ''}>${esc(c)}</td>`)
+        .join('');
+      return `<tbody><tr>${main}</tr><tr class="sum"><td colspan="${cells.length}"><b>结论摘要：</b>${esc(summary)}</td></tr></tbody>`;
+    })
+    .join('')}</table>`;
+}
+
 /** 简短版测试报告：只有检测对象、检测结论摘要和精简的模型检测总表 */
 export function buildBriefHtmlReport(signed: SignedExport): string {
   const { data, sha256, reportId } = signed;
+  if (isPerfExport(data)) {
+    const last = PERF_BRIEF_HEADERS.length - 1;
+    const rows = data.models
+      .map((e) => `<tr>${perfBriefRow(e)
+        .map((c, i) => {
+          const cls = i === 0 ? 'mono' : i === last ? perfClass(e.report) : PERF_HIGHLIGHT.has(PERF_BRIEF_HEADERS[i]) ? 'hl' : '';
+          return `<td${cls ? ` class="${cls}"` : ''}>${esc(c)}</td>`;
+        })
+        .join('')}</tr>`)
+      .join('');
+    return `${reportHead(`${reportTitle(data)}（简短版）`, reportId, data.generatedAt)}
+
+${targetAndSummaryHtml(data)}
+
+<h2>三、模型性能总表</h2>
+<table><thead><tr>${PERF_BRIEF_HEADERS.map((h) => `<th${PERF_HIGHLIGHT.has(h) ? ' class="hl"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+<div class="foot"><div class="hash">SHA-256: ${esc(sha256)}</div></div>
+</div>
+</body></html>`;
+  }
   const last = BRIEF_HEADERS.length - 1;
   const rows = data.models
     .map((e) => {

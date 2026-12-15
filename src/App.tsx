@@ -31,14 +31,17 @@ import {
   ListOrdered,
   Download
 } from 'lucide-react';
-import { TestCaseResult, PurityReport, TARGET_PRESET_MODELS, BatchModelResult, fetchRemoteModels, RELAY_PRESETS, fetchRelayInfo, ClaimedSource, CLAIMED_SOURCE_LABELS, InjectionCheck, TtftSummary, isGeminiClaim, asClaudeClaim, claimFamily, presetModelsFor, GEMINI_PRESET_MODELS } from './services/claudeTester';
+import { TestCaseResult, PurityReport, TARGET_PRESET_MODELS, BatchModelResult, fetchRemoteModels, RELAY_PRESETS, fetchRelayInfo, CLAIMED_SOURCE_LABELS, InjectionCheck, TtftSummary, isGeminiClaim, isGptClaim, asClaudeClaim, presetModelsFor, GEMINI_PRESET_MODELS, GPT_PRESET_MODELS, TestTarget, ModelFamily, isPerfTarget, claimOf, targetFamily, targetLabel } from './services/claudeTester';
 import { runAllTests, computePurityReport, ApiCallEvent } from './services/testRunner';
 import { runGeminiTests, computeGeminiReport } from './services/geminiRunner';
+import { runGptTests, computeGptReport } from './services/gptRunner';
+import { computePerfReport, PERF_GRADE_LABELS } from './services/perfScoring';
+import { isAzureOpenAIHost } from './services/openaiUrl';
 import DocsSection from './components/DocsSection';
 import RateLimitMonitor, { RateMonitorData } from './components/RateLimitMonitor';
 import ScoreDistributionChart from './components/ScoreDistributionChart';
 import { loadSessionCache, saveSessionCache, clearSessionCache } from './services/sessionCache';
-import { buildExportData, buildCsv, buildHtmlReport, buildBriefHtmlReport, signExport, downloadFile, explainIndicators, NOTE_STATUS_TEXT, IndicatorNote, ClientGeo, GENUINE_LEVELS } from './services/reportExport';
+import { buildExportData, buildCsv, buildHtmlReport, buildBriefHtmlReport, signExport, downloadFile, explainIndicators, NOTE_STATUS_TEXT, IndicatorNote, ClientGeo, GENUINE_LEVELS, thinkingView, signatureView, firstTokenOf, effectiveTtftOf, CapabilityView } from './services/reportExport';
 
 // 第一轮超时的模型，等这么多秒后自动复测一次
 const RETRY_DELAY_SEC = 60;
@@ -50,6 +53,26 @@ const NOTE_VIEW: Record<IndicatorNote['status'], string> = {
   info: 'text-slate-400',
 };
 
+const CAPABILITY_TONE: Record<CapabilityView['tone'], string> = {
+  ok: 'text-emerald-400',
+  bad: 'text-rose-400',
+  warn: 'text-amber-400',
+  na: 'text-slate-500',
+  none: 'text-slate-600',
+};
+const CAPABILITY_ICON: Record<CapabilityView['tone'], string> = { ok: '✅ ', bad: '❌ ', warn: '⚠️ ', na: '', none: '' };
+
+/** 性能评分的颜色：≥85 极快、≥70 快、≥50 一般、其余慢 */
+function perfScoreClass(score: number): string {
+  return score >= 85
+    ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+    : score >= 70
+    ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
+    : score >= 50
+    ? 'bg-amber-950 text-amber-400 border border-amber-800'
+    : 'bg-rose-950 text-rose-400 border border-rose-800';
+}
+
 const INJECTION_VIEW: Record<InjectionCheck['status'], { label: string; className: string }> = {
   clean: { label: '✅ 无注入', className: 'text-emerald-400' },
   'claude-code': { label: '⚠️ Claude Code 身份', className: 'text-amber-400' },
@@ -60,6 +83,74 @@ const INJECTION_VIEW: Record<InjectionCheck['status'], { label: string; classNam
 function ttftTooltip(t: TtftSummary): string {
   if (t.samples === 0) return '没有成功的流式请求';
   return `首 Token：均值 ${t.firstTokenAvgMs}ms，最快 ${t.firstTokenMinMs}ms，最慢 ${t.firstTokenMaxMs}ms（${t.samples} 次流式请求，含 thinking）\n有效 TTFT：均值 ${t.effectiveAvgMs ?? '-'}ms（${t.effectiveSamples} 次，从发出请求到第一个可见输出，不含 thinking）`;
+}
+
+/** 性能测试的首 Token / 有效 TTFT 提示：列出每次测速的样本 */
+function perfTooltip(samples: number[], label: string): string {
+  if (!samples.length) return `没有测到${label}`;
+  return `${label}：${samples.length} 次测速请求的中位数（样本 ${samples.map((x) => `${x}ms`).join(' / ')}），越低分越高`;
+}
+
+/** 报告底部 6 张探针卡片在各模型家族下对应的标题与探针 ID */
+const PROBE_CARDS: Record<'claude' | 'gemini' | 'gpt', [string, string][]> = {
+  claude: [
+    ['Extended Thinking 思考链', 'test-thinking-probe'],
+    ['Prompt Caching 提示词缓存', 'test-prompt-cache'],
+    ['鹈鹕测试 (Pelican on a Bicycle)', 'test-benchmark-pelican'],
+    ['Signature 加密签名防伪校验', 'test-thinking-signature'],
+    ['Tool Use 原生工具调用 (Claude Code)', 'test-tool-use'],
+    ['System Prompt 暗桩与 Token 膨胀审计', 'test-canary-injection'],
+  ],
+  gemini: [
+    ['思考配置规则 (thinkingConfig)', 'test-gemini-thinking'],
+    ['countTokens 计数一致性', 'test-gemini-count-tokens'],
+    ['鹈鹕测试 (Pelican on a Bicycle)', 'test-benchmark-pelican'],
+    ['结构化输出 (responseSchema)', 'test-gemini-schema'],
+    ['函数调用 (functionCall)', 'test-gemini-function-call'],
+    ['身份注入 / 系统提示词审计', 'test-gemini-identity'],
+  ],
+  gpt: [
+    ['Responses API store: true 探针', 'test-gpt-store-probe'],
+    ['Azure 内容过滤结果', 'test-gpt-azure-probe'],
+    ['Strawberry 字母计数', 'test-gpt-benchmark-strawberry'],
+    ['Thinking 推理链 (reasoning_tokens)', 'test-gpt-thinking'],
+    ['鹈鹕测试 (Pelican on a Bicycle)', 'test-benchmark-pelican'],
+    ['身份注入 / 系统提示词审计', 'test-gpt-identity'],
+  ],
+};
+
+/** 性能测试模式下的 6 张探针卡片 */
+const PERF_PROBE_CARDS: Record<'claude' | 'gemini' | 'gpt', [string, string][]> = {
+  claude: [
+    ['测速探针（第 1 次）', 'test-perf-ttft-1'],
+    ['测速探针（第 2 次）', 'test-perf-ttft-2'],
+    ['测速探针（第 3 次）', 'test-perf-ttft-3'],
+    ['Prompt Caching 提示词缓存', 'test-prompt-cache'],
+    ['协议握手与模型回显', 'test-protocol-anthropic'],
+    ['性能评级', 'perf-grade'],
+  ],
+  gemini: [
+    ['测速探针（第 1 次）', 'test-perf-ttft-1'],
+    ['测速探针（第 2 次）', 'test-perf-ttft-2'],
+    ['测速探针（第 3 次）', 'test-perf-ttft-3'],
+    ['隐式缓存命中率', 'test-perf-cache'],
+    ['协议握手与模型回显', 'test-gemini-protocol'],
+    ['性能评级', 'perf-grade'],
+  ],
+  gpt: [
+    ['测速探针（第 1 次）', 'test-perf-ttft-1'],
+    ['测速探针（第 2 次）', 'test-perf-ttft-2'],
+    ['测速探针（第 3 次）', 'test-perf-ttft-3'],
+    ['自动缓存命中率', 'test-perf-cache'],
+    ['协议握手与模型回显', 'test-gpt-protocol'],
+    ['性能评级', 'perf-grade'],
+  ],
+};
+
+function probeCard(r: PurityReport, i: number): { title: string; verdict: string } {
+  const [title, id] = (r.mode === 'perf' ? PERF_PROBE_CARDS : PROBE_CARDS)[r.family ?? 'claude'][i];
+  if (id === 'perf-grade') return { title, verdict: r.recommendation || '-' };
+  return { title, verdict: r.results.find((t) => t.id === id)?.verdict || '待检测' };
 }
 
 export default function App() {
@@ -122,8 +213,12 @@ export default function App() {
   // 中转站信息状态
   const [relayInfo, setRelayInfo] = useState<{ relayType: string; isHealthy: boolean; description?: string } | null>(null);
   const [relayMessage, setRelayMessage] = useState<string | null>(null);
-  // 用户选择要验证的「声称来源」：ccmax 个人订阅（不分档位）/ Claude 官方 API / AWS Bedrock
-  const [claimedSource, setClaimedSource] = useState<ClaimedSource | null>(cached?.claimedSource ?? null);
+  // 测试目标：要验证的「声称来源」（ccmax 个人订阅 / Claude 官方 API / AWS Bedrock 等），或某个家族的性能测试
+  const [target, setTarget] = useState<TestTarget | null>(cached?.claimedSource ?? null);
+  // 验真代码只看声称来源；性能测试时为 null
+  const claimedSource = claimOf(target);
+  const family = targetFamily(target);
+  const perfMode = isPerfTarget(target);
 
   // 测试地 IP 与地理位置（挂载时异步拉取，只拉一次）
   // 由本服务根据请求来源识别使用者的 IP，再查城市（浏览器直连 ip-api 在 HTTPS 页面会被拦截）
@@ -153,9 +248,9 @@ export default function App() {
   );
   useEffect(() => {
     if (Object.keys(batchResults).length === 0 && !activeReport) return;
-    const ok = saveSessionCache({ baseUrl, apiKey, claimedSource, modelList, selectedModels, batchResults, activeReport, focusedModel });
+    const ok = saveSessionCache({ baseUrl, apiKey, claimedSource: target, modelList, selectedModels, batchResults, activeReport, focusedModel });
     if (!ok) setCacheInfo('缓存写入失败：浏览器存储空间不足，请及时导出结果');
-  }, [batchResults, activeReport, baseUrl, apiKey, claimedSource, modelList, selectedModels, focusedModel]);
+  }, [batchResults, activeReport, baseUrl, apiKey, target, modelList, selectedModels, focusedModel]);
 
   const handleClearCache = () => {
     if (!confirm('清除缓存并清空当前页面上的测试结果？')) return;
@@ -193,7 +288,7 @@ export default function App() {
 
   // 恢复默认 15 个模型
   const resetToPreset = () => {
-    const presetModels = presetModelsFor(claimFamily(claimedSource));
+    const presetModels = presetModelsFor(family);
     setModelList([...presetModels]);
     setSelectedModels([...presetModels]);
   };
@@ -214,7 +309,6 @@ export default function App() {
     setFetchMessage(null);
 
     try {
-      const family = claimFamily(claimedSource);
       const fetched = await fetchRemoteModels(baseUrl.trim(), apiKey.trim(), family);
       if (fetched.length === 0) {
         setFetchMessage('上游中转返回的模型列表为空，已保留现有列表');
@@ -223,7 +317,7 @@ export default function App() {
 
       let finalModels = fetched;
       if (filterClaudeOnly) {
-        const keyword = family === 'gemini' ? 'gemini' : 'claude';
+        const keyword = family === 'gemini' ? 'gemini' : family === 'gpt' ? 'gpt' : 'claude';
         const filtered = fetched.filter((m) => m.toLowerCase().includes(keyword));
         if (filtered.length > 0) {
           finalModels = filtered;
@@ -259,26 +353,37 @@ export default function App() {
     const isClaimOption = preset.source !== 'third-party';
 
     if (isClaimOption) {
-      // 验真选项：只设定「声称来源」，Base URL 由用户自己填写的中转地址决定
-      const claim = preset.source as ClaimedSource;
-      const deselect = claimedSource === claim;
-      setClaimedSource(deselect ? null : claim);
+      // 验真 / 性能测试选项：只设定测试目标，Base URL 由用户自己填写的中转地址决定
+      const claim = preset.source as TestTarget;
+      const deselect = target === claim;
+      // 验真与性能测试的分数含义不同，切换时清空表格，避免两种分数混在一起排名
+      const switchingMode = !deselect && isPerfTarget(claim) !== perfMode;
+      const hasResults = Object.keys(batchResults).length > 0 || !!activeReport;
+      if (switchingMode && hasResults) {
+        if (!confirm(`切换到「${targetLabel(claim)}」会清空当前表格里的${perfMode ? '性能测试' : '验真'}结果（已导出的文件不受影响），继续吗？`)) return;
+        setBatchResults({});
+        setActiveReport(null);
+        setCurrentTestResults([]);
+      }
+      setTarget(deselect ? null : claim);
       // 换到另一个模型家族时，把模型列表切成该家族的默认清单（拉取模型后会被中转的实际清单替换）
-      const nextFamily = claimFamily(claim);
-      if (!deselect && claimFamily(claimedSource) !== nextFamily) {
+      const nextFamily = targetFamily(claim);
+      if (!deselect && family !== nextFamily) {
         const presetModels = presetModelsFor(nextFamily);
         setModelList([...presetModels]);
         setSelectedModels([...presetModels]);
         setSingleTargetModel(presetModels[0]);
         lastAutoFetchRef.current = '';
       }
-      if (!baseUrl.trim()) {
+      if (!baseUrl.trim() && preset.baseUrl) {
         setBaseUrl(preset.baseUrl);
       }
       setRelayMessage(
         deselect
-          ? `已取消验真目标「${CLAIMED_SOURCE_LABELS[claim]}」`
-          : `🎯 验真目标：${CLAIMED_SOURCE_LABELS[claim]}，测试后将比对后端指纹判断 Key 是否为真`
+          ? `已取消测试目标「${targetLabel(claim)}」`
+          : isPerfTarget(claim)
+          ? `⚡ ${targetLabel(claim)}：只测首 Token、有效 TTFT、缓存率、注入等指标，按首 Token 与有效 TTFT 打分，不验证来源与真伪`
+          : `🎯 验真目标：${targetLabel(claim)}，测试后将比对后端指纹判断 Key 是否为真`
       );
       setTimeout(() => setRelayMessage(null), 4000);
       return;
@@ -376,8 +481,44 @@ export default function App() {
             }));
           }
       };
-      // 声称来源属于 Gemini 时走 Gemini 探针；没选来源时按模型名判断
-      const useGemini = isGeminiClaim(claimedSource) || (!claimedSource && /gemini/i.test(modelName));
+      // 选了测试目标时按目标的家族走对应探针；没选时按模型名判断
+      const runFamily: ModelFamily = target
+        ? family
+        : /gpt|^o\d|codex/i.test(modelName)
+        ? 'gpt'
+        : /gemini/i.test(modelName)
+        ? 'gemini'
+        : 'claude';
+      if (perfMode) {
+        const base = baseUrl.trim();
+        const key = apiKey.trim();
+        let generatedReport: PurityReport;
+        if (runFamily === 'gpt') {
+          const results = await runGptTests(base, key, modelName, onResult, onCall, undefined, controller.signal, 'perf');
+          if (controller.signal.aborted) return { report: null, timedOut };
+          generatedReport = computePerfReport(results, modelName, 'gpt');
+        } else if (runFamily === 'gemini') {
+          const results = await runGeminiTests(base, key, modelName, onResult, onCall, undefined, controller.signal, 'perf');
+          if (controller.signal.aborted) return { report: null, timedOut };
+          generatedReport = computePerfReport(results, modelName, 'gemini');
+        } else {
+          const results = await runAllTests(base, key, modelName, onResult, onCall, undefined, controller.signal, 'perf');
+          if (controller.signal.aborted) return { report: null, timedOut };
+          generatedReport = computePerfReport(results, modelName, 'claude', (results as any).detectedGeneration);
+        }
+        setActiveReport(generatedReport);
+        return { report: generatedReport, timedOut: false };
+      }
+      const useGpt = runFamily === 'gpt';
+      if (useGpt) {
+        const gClaim = isGptClaim(claimedSource) ? claimedSource : undefined;
+        const results = await runGptTests(baseUrl.trim(), apiKey.trim(), modelName, onResult, onCall, gClaim, controller.signal);
+        if (controller.signal.aborted) return { report: null, timedOut };
+        const generatedReport = computeGptReport(results, modelName, gClaim, baseUrl.trim());
+        setActiveReport(generatedReport);
+        return { report: generatedReport, timedOut: false };
+      }
+      const useGemini = runFamily === 'gemini';
       if (useGemini) {
         const gClaim = isGeminiClaim(claimedSource) ? claimedSource : undefined;
         const results = await runGeminiTests(baseUrl.trim(), apiKey.trim(), modelName, onResult, onCall, gClaim, controller.signal);
@@ -558,22 +699,35 @@ export default function App() {
       const injection = r.injectionCheck ? INJECTION_VIEW[r.injectionCheck.status].label : '-';
       const firstToken = r.ttft?.firstTokenAvgMs != null ? `${r.ttft.firstTokenAvgMs}ms` : '-';
       const effTtft = r.ttft?.effectiveAvgMs != null ? `${r.ttft.effectiveAvgMs}ms` : '-';
-      return `| \`${m}\` | ${r.scoreSkipped ? '未评分' : `${r.overallScore}分`} | ${r.bedrockProbability}% | ${r.latencyAvgMs}ms | ${injection} | ${firstToken} | ${effTtft} | ${tok} tok | ${cacheRate}% | ${pelican?.score === 100 ? '✅ 卓越' : pelican?.score ? '⚠️ 基础' : '❌ 无'} | ${thinking?.score === 100 ? (isGem ? '✅ 符合规则' : '✅ 原生') : '❌'} | ${sig?.score === 100 ? (isGem ? '✅ Schema 原生' : '✅ 400拦截') : isGem ? '❌ 不支持' : '❌ 伪造'} | ${toolUse?.score === 100 ? '✅ 原生' : '❌'} | ${r.summary} |`;
+      const head = `| \`${m}\` | ${r.scoreSkipped ? '未评分' : `${r.overallScore}分`} | ${r.bedrockProbability}% | ${r.latencyAvgMs}ms | ${injection} | ${firstToken} | ${effTtft} | ${tok} tok | ${cacheRate}% |`;
+      if (r.family === 'gpt') {
+        const ok = (id: string) => (r.results.find((t) => t.id === id)?.score === 100 ? '✅ 正确' : '❌');
+        const store = r.results.find((t) => t.id === 'test-gpt-store-probe')?.sourceSignal?.gpt?.store;
+        const identity = r.results.find((t) => t.id === 'test-gpt-identity')?.sourceSignal?.gpt;
+        const storeText = store === 'accepted' ? '接受' : store === 'rewritten' ? '改写为 false' : store === 'rejected' ? '拒绝' : store === 'unsupported' ? '不支持' : '-';
+        const idText = identity?.identity === 'none' ? '无注入' : identity?.identity ? identity.identityText || identity.identity : '-';
+        return `${head} ${ok('test-gpt-benchmark-strawberry')} | ${ok('test-gpt-benchmark-math')} | ${storeText} | ${idText} | ${r.summary} |`;
+      }
+      return `${head} ${pelican?.score === 100 ? '✅ 卓越' : pelican?.score ? '⚠️ 基础' : '❌ 无'} | ${thinking?.score === 100 ? (isGem ? '✅ 符合规则' : '✅ 原生') : '❌'} | ${sig?.score === 100 ? (isGem ? '✅ Schema 原生' : '✅ 400拦截') : isGem ? '❌ 不支持' : '❌ 伪造'} | ${toolUse?.score === 100 ? '✅ 原生' : '❌'} | ${r.summary} |`;
     });
 
     const fams = new Set(selectedModels.map((m) => batchResults[m]?.report?.family).filter(Boolean));
-    const mdFamily = fams.size > 1 ? 'mixed' : fams.has('gemini') ? 'gemini' : 'claude';
+    const mdFamily = fams.size > 1 ? 'mixed' : fams.has('gemini') ? 'gemini' : fams.has('gpt') ? 'gpt' : 'claude';
     const mdTitle =
       mdFamily === 'gemini'
         ? '# Gemini API 批量纯净度体检报告'
+        : mdFamily === 'gpt'
+        ? '# GPT API 批量纯净度体检报告'
         : mdFamily === 'mixed'
-        ? '# Claude / Gemini API 批量纯净度体检报告'
+        ? '# 多模型家族 API 批量纯净度体检报告'
         : '# Claude API 批量纯净度体检报告 (16项全维探针)';
     const mdHeader =
       mdFamily === 'gemini'
         ? '| 模型名称 | 纯度得分 | Bedrock置信度 | 平均延迟 | 提示词注入 | 首 Token | 有效 TTFT 均值 | Token消耗 | 缓存率 | 鹈鹕测试 | 思考配置 | 结构化输出 | 函数调用 | 测试结论 |'
+        : mdFamily === 'gpt'
+        ? '| 模型名称 | 纯度得分 | Bedrock置信度 | 平均延迟 | 提示词注入 | 首 Token | 有效 TTFT 均值 | Token消耗 | 缓存率 | 字母计数 | 数学计算 | store 探针 | 身份探针 | 测试结论 |'
         : mdFamily === 'mixed'
-        ? '| 模型名称 | 纯度得分 | Bedrock置信度 | 平均延迟 | 提示词注入 | 首 Token | 有效 TTFT 均值 | Token消耗 | 缓存率 | 鹈鹕测试 | 思考链/思考配置 | Signature/结构化输出 | ToolUse/函数调用 | 测试结论 |'
+        ? '| 模型名称 | 纯度得分 | Bedrock置信度 | 平均延迟 | 提示词注入 | 首 Token | 有效 TTFT 均值 | Token消耗 | 缓存率 | 鹈鹕测试/字母计数 | 思考链/思考配置/数学 | Signature/结构化输出/store | ToolUse/函数调用/身份 | 测试结论 |'
         : '| 模型名称 | 纯度得分 | Bedrock置信度 | 平均延迟 | 提示词注入 | 首 Token | 有效 TTFT 均值 | Token消耗 | 缓存率 | 鹈鹕测试 | 思考链 | Signature防伪 | ToolUse | 测试结论 |';
     const md = [
       mdTitle,
@@ -594,8 +748,8 @@ export default function App() {
   // 导出：onlyActive 为 true 时只导出当前聚焦的单个模型报告，否则导出整批结果
   const handleExport = async (format: 'csv' | 'json' | 'html' | 'brief', onlyActive = false) => {
     const data = onlyActive && activeReport
-      ? buildExportData(baseUrl, apiKey, claimedSource, [activeReport.testedModel], {}, activeReport, clientGeo)
-      : buildExportData(baseUrl, apiKey, claimedSource, selectedModels, batchResults, undefined, clientGeo);
+      ? buildExportData(baseUrl, apiKey, target, [activeReport.testedModel], {}, activeReport, clientGeo)
+      : buildExportData(baseUrl, apiKey, target, selectedModels, batchResults, undefined, clientGeo);
     if (data.summary.testedCount === 0) {
       alert('还没有可导出的测试结果');
       return;
@@ -682,7 +836,7 @@ export default function App() {
       {/* 主体区域 */}
       <main className="max-w-screen-2xl mx-auto px-4 sm:px-6 py-8 space-y-8">
         {mainView === 'docs' ? (
-          <DocsSection defaultFamily={claimFamily(claimedSource)} />
+          <DocsSection defaultFamily={family} />
         ) : (
           <>
         {/* 输入面板与配置 */}
@@ -826,23 +980,23 @@ export default function App() {
               </span>
               <span className="text-[11px] text-slate-500">一键切换中转节点配置</span>
             </div>
-            {(['claude', 'gemini'] as const).map((fam) => (
+            {(['claude', 'gemini', 'gpt'] as const).map((fam) => (
               <div key={fam} className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] text-slate-500 w-14 shrink-0">{fam === 'claude' ? 'Claude' : 'Gemini'}</span>
+                <span className="text-[11px] text-slate-500 w-14 shrink-0">{fam === 'claude' ? 'Claude' : fam === 'gemini' ? 'Gemini' : 'GPT'}</span>
                 {RELAY_PRESETS.filter((p) => (p.family ?? 'claude') === fam).map((preset) => (
                   <button
                     key={preset.name}
                     type="button"
                     onClick={() => handleSelectPreset(preset)}
                     className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                      claimedSource && preset.source === claimedSource
+                      target && preset.source === target
                         ? 'bg-amber-500/15 border-amber-500 text-amber-400'
                         : 'bg-slate-900/80 hover:bg-slate-800 border-slate-700 hover:border-amber-500/50 text-slate-300 hover:text-amber-400'
                     }`}
                     title={preset.description}
                   >
                     <span>
-                      {preset.category === 'official-api' || preset.category === 'aws-bedrock' ? '🔐' : '🔄'} {preset.name}
+                      {preset.category === 'performance' ? '⚡' : preset.category === 'official-api' || preset.category === 'aws-bedrock' ? '🔐' : '🔄'} {preset.name}
                     </span>
                   </button>
                 ))}
@@ -863,7 +1017,11 @@ export default function App() {
                 className="px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-semibold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isFetchingModels ? 'animate-spin' : ''}`} />
-                <span>{isFetchingModels ? '正在连接中转探测模型...' : `从当前中转地址拉取支持的模型 (GET ${claimFamily(claimedSource) === 'gemini' ? '/v1beta/models' : '/v1/models'})`}</span>
+                <span>{isFetchingModels ? '正在连接中转探测模型...' : `从当前中转地址拉取支持的模型 (GET ${
+                  family === 'gemini' ? '/v1beta/models' :
+                  family === 'gpt' ? (isAzureOpenAIHost(baseUrl) ? '/openai/v1/models' : '/v1/models') :
+                  '/v1/models'
+                })`}</span>
               </button>
 
               <label className="flex items-center gap-1.5 text-slate-300 select-none cursor-pointer">
@@ -873,7 +1031,7 @@ export default function App() {
                   onChange={(e) => setFilterClaudeOnly(e.target.checked)}
                   className="rounded border-slate-700 text-amber-500 focus:ring-amber-500"
                 />
-                <span>仅筛选 {claimFamily(claimedSource) === 'gemini' ? 'Gemini' : 'Claude'} 相关模型</span>
+                <span>仅筛选 {family === 'gemini' ? 'Gemini' : family === 'gpt' ? 'GPT' : 'Claude'} 相关模型</span>
               </label>
             </div>
 
@@ -886,6 +1044,7 @@ export default function App() {
 
           {/* 纯净度得分分布直方图 (使用 Recharts) */}
           <ScoreDistributionChart
+            perfMode={perfMode}
             batchResults={batchResults}
             selectedModels={selectedModels}
             onSelectModel={(m) => {
@@ -1125,16 +1284,21 @@ export default function App() {
                   <tr className="[&>th]:whitespace-nowrap [&>th]:py-2.5 [&>th]:px-2 [&>th]:font-medium">
                     <th className="sticky left-0 z-10 bg-th-card-alt">模型标识</th>
                     <th>状态</th>
-                    <th>纯净度评分</th>
+                    <th>{perfMode ? '性能评分' : '纯净度评分'}</th>
                     <th>Token 消耗</th>
                     <th>缓存率</th>
                     <th>平均延迟</th>
-                    <th>提示词注入</th>
+                    {!perfMode && <th>提示词注入</th>}
                     <th>首 Token</th>
                     <th>有效 TTFT</th>
-                    <th>鹈鹕测试</th>
-                    <th>Thinking</th>
-                    <th>Signature 防伪</th>
+                    {/* 性能模式只测核心指标，不跑这三项 */}
+                    {!perfMode && (
+                      <>
+                        <th>鹈鹕测试</th>
+                        <th>Thinking</th>
+                        <th>Signature 防伪</th>
+                      </>
+                    )}
                     <th>测试地 IP</th>
                     <th className="min-w-[260px]">测试结论</th>
                     <th className="text-right sticky right-0 z-10 bg-th-card-alt">操作</th>
@@ -1147,8 +1311,10 @@ export default function App() {
                     const rep = item?.report;
 
                     const pelicanTest = rep?.results.find((t) => t.id === 'test-benchmark-pelican');
-                    const thinkingTest = rep?.results.find((t) => t.id === 'test-thinking-probe');
-                    const sigTest = rep?.results.find((t) => t.id === 'test-thinking-signature');
+                    const thinkingCell = thinkingView(rep);
+                    const sigCell = signatureView(rep);
+                    const firstToken = firstTokenOf(rep);
+                    const effectiveTtft = effectiveTtftOf(rep);
 
                     return (
                       <tr
@@ -1198,7 +1364,14 @@ export default function App() {
                         </td>
 
                         <td className="py-2.5 px-2 whitespace-nowrap">
-                          {rep ? (
+                          {rep?.mode === 'perf' ? (
+                            <span
+                              className={`px-2 py-0.5 rounded text-[11px] font-bold ${perfScoreClass(rep.overallScore)}`}
+                              title={rep.perf ? `首 Token ${rep.perf.firstTokenScore} 分 × 50% + 有效 TTFT ${rep.perf.effectiveScore} 分 × 50%` : undefined}
+                            >
+                              {rep.overallScore} 分
+                            </span>
+                          ) : rep ? (
                             rep.scoreSkipped ? (
                               <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
                                 未评分
@@ -1258,6 +1431,7 @@ export default function App() {
                           {rep ? `${rep.latencyAvgMs}ms` : <span className="text-slate-600">-</span>}
                         </td>
 
+                        {!perfMode && (
                         <td className="py-2.5 px-2 whitespace-nowrap font-sans">
                           {rep?.injectionCheck ? (
                             <span className={INJECTION_VIEW[rep.injectionCheck.status].className} title={rep.injectionCheck.detail}>
@@ -1267,23 +1441,26 @@ export default function App() {
                             <span className="text-slate-600">-</span>
                           )}
                         </td>
+                        )}
 
                         <td className="py-2.5 px-2 whitespace-nowrap">
-                          {rep?.ttft?.firstTokenAvgMs != null ? (
-                            <span title={ttftTooltip(rep.ttft)}>{rep.ttft.firstTokenAvgMs}ms</span>
+                          {firstToken != null ? (
+                            <span title={rep?.perf ? perfTooltip(rep.perf.firstTokenSamples, '首 Token') : rep?.ttft ? ttftTooltip(rep.ttft) : undefined}>{firstToken}ms</span>
                           ) : (
                             <span className="text-slate-600" title={rep ? '没有成功的流式请求（快速判断未通过或中转不支持流式）' : undefined}>-</span>
                           )}
                         </td>
 
                         <td className="py-2.5 px-2 whitespace-nowrap">
-                          {rep?.ttft?.effectiveAvgMs != null ? (
-                            <span className="text-sky-300" title={ttftTooltip(rep.ttft)}>{rep.ttft.effectiveAvgMs}ms</span>
+                          {effectiveTtft != null ? (
+                            <span className="text-sky-300" title={rep?.perf ? perfTooltip(rep.perf.effectiveSamples, '有效 TTFT') : rep?.ttft ? ttftTooltip(rep.ttft) : undefined}>{effectiveTtft}ms</span>
                           ) : (
                             <span className="text-slate-600">-</span>
                           )}
                         </td>
 
+                        {!perfMode && (
+                        <>
                         <td className="py-2.5 px-2 whitespace-nowrap">
                           {pelicanTest ? (
                             pelicanTest.score >= 90 ? (
@@ -1299,28 +1476,18 @@ export default function App() {
                         </td>
 
                         <td className="py-2.5 px-2 whitespace-nowrap">
-                          {thinkingTest ? (
-                            thinkingTest.score === 100 ? (
-                              <span className="text-emerald-400">✅ 原生</span>
-                            ) : (
-                              <span className="text-rose-400">❌ 不支持</span>
-                            )
-                          ) : (
-                            <span className="text-slate-600">-</span>
-                          )}
+                          <span className={CAPABILITY_TONE[thinkingCell.tone]} title={thinkingCell.title}>
+                            {CAPABILITY_ICON[thinkingCell.tone]}{thinkingCell.text}
+                          </span>
                         </td>
 
                         <td className="py-2.5 px-2 whitespace-nowrap">
-                          {sigTest ? (
-                            sigTest.score === 100 ? (
-                              <span className="text-emerald-400">✅ 400拦截</span>
-                            ) : (
-                              <span className="text-rose-400">❌ 未拦截</span>
-                            )
-                          ) : (
-                            <span className="text-slate-600">-</span>
-                          )}
+                          <span className={CAPABILITY_TONE[sigCell.tone]} title={sigCell.title}>
+                            {CAPABILITY_ICON[sigCell.tone]}{sigCell.text}
+                          </span>
                         </td>
+                        </>
+                        )}
 
                         <td className="py-2.5 px-2 whitespace-nowrap font-mono text-[11px]">
                           {clientGeo ? (
@@ -1338,7 +1505,16 @@ export default function App() {
                         </td>
 
                         <td className="py-2.5 px-2 min-w-[260px]">
-                          {rep ? (
+                          {rep?.mode === 'perf' ? (
+                            <div className="space-y-0.5 font-sans">
+                              <span className={`inline-block text-[11px] font-bold ${rep.level === 'FAILED' ? 'text-orange-400' : rep.overallScore >= 70 ? 'text-emerald-400' : rep.overallScore >= 50 ? 'text-amber-400' : 'text-rose-400'}`}>
+                                {rep.level === 'FAILED' ? '❌ 测试失败' : `⚡ ${rep.perf ? PERF_GRADE_LABELS[rep.perf.grade] : '-'}`}
+                              </span>
+                              <p className="text-[11px] text-slate-400 leading-snug" title={rep.summary}>
+                                {rep.summary}
+                              </p>
+                            </div>
+                          ) : rep ? (
                             <div className="space-y-0.5 font-sans">
                               <span
                                 className={`inline-block text-[11px] font-bold ${
@@ -1355,6 +1531,14 @@ export default function App() {
                                     : rep.level === 'GEMINI_PERSONAL'
                                     ? 'text-blue-400'
                                     : rep.level === 'GENUINE_GEMINI'
+                                    ? 'text-teal-400'
+                                    : rep.level === 'AZURE_OPENAI'
+                                    ? 'text-emerald-400'
+                                    : rep.level === 'OPENAI_OFFICIAL'
+                                    ? 'text-cyan-400'
+                                    : rep.level === 'CHATGPT_PERSONAL'
+                                    ? 'text-blue-400'
+                                    : rep.level === 'GENUINE_GPT'
                                     ? 'text-teal-400'
                                     : rep.level === 'SOURCE_MISMATCH'
                                     ? 'text-rose-400'
@@ -1383,6 +1567,14 @@ export default function App() {
                                   ? '💎 Gemini 个人订阅'
                                   : rep.level === 'GENUINE_GEMINI'
                                   ? '✅ 正品 Gemini（渠道未验证）'
+                                  : rep.level === 'AZURE_OPENAI'
+                                  ? '✅ 正品 Azure OpenAI'
+                                  : rep.level === 'OPENAI_OFFICIAL'
+                                  ? '☑️ 正品 OpenAI 官方 Key'
+                                  : rep.level === 'CHATGPT_PERSONAL'
+                                  ? '💎 ChatGPT 个人订阅'
+                                  : rep.level === 'GENUINE_GPT'
+                                  ? '✅ 正品 GPT（渠道未验证）'
                                   : rep.level === 'SOURCE_MISMATCH'
                                   ? '❌ 来源不符'
                                   : rep.level === 'SOURCE_UNCONFIRMED'
@@ -1468,9 +1660,52 @@ export default function App() {
               const avgBatchScore: number | null = scoredItems.length
                 ? Math.round(scoredItems.reduce((acc, i) => acc + i.report!.overallScore, 0) / scoredItems.length)
                 : null;
-              const bestModel = [...completedItems].filter((i) => !i.report?.scoreSkipped).sort(
+              const bestModel = [...completedItems].filter((i) => !i.report?.scoreSkipped && i.report?.level !== 'FAILED').sort(
                 (a, b) => (b.report?.overallScore || 0) - (a.report?.overallScore || 0)
               )[0];
+
+              if (completedItems.every((i) => i.report!.mode === 'perf')) {
+                const ok = completedItems.filter((i) => i.report!.level !== 'FAILED');
+                const fast = ok.filter((i) => i.report!.overallScore >= 70).length;
+                const failedN = completedItems.length - ok.length;
+                const avgPerf = ok.length ? Math.round(ok.reduce((a, i) => a + i.report!.overallScore, 0) / ok.length) : null;
+                const best = bestModel?.report;
+                return (
+                  <div className="mt-4 p-5 rounded-xl bg-gradient-to-r from-slate-900/95 via-th-card to-slate-900/95 border border-indigo-500/40 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                      <div className="flex items-center gap-2">
+                        <Zap className="w-5 h-5 text-indigo-300" />
+                        <span className="text-sm font-bold text-white">{isBatchRunning ? '性能测试实时阶段结论' : '🎉 性能测试完成 · 汇总'}</span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono">
+                          已测 {completedItems.length}/{selectedModels.length} 个模型
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-4 text-xs font-mono">
+                        <span className="text-slate-300">总 Token 消耗: <strong className="text-amber-400">{totalBatchTokens.toLocaleString()} tok</strong></span>
+                        <span className="text-slate-300">平均缓存率: <strong className="text-cyan-400">{avgBatchCacheRate}%</strong></span>
+                        <span className="text-slate-300">平均性能评分: <strong className="text-emerald-400">{avgPerf === null ? '-' : `${avgPerf} 分`}</strong></span>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-200 leading-relaxed">
+                      <strong className="text-indigo-300">【性能结论】</strong> 中转节点 <code className="text-amber-300 font-mono">{baseUrl}</code> 的 {completedItems.length} 个模型中，
+                      <strong className="text-emerald-400">{fast} 个达到「快」以上（≥70 分）</strong>、
+                      <strong className="text-amber-400">{ok.length - fast} 个一般或偏慢</strong>
+                      {failedN > 0 && (
+                        <>
+                          、<strong className="text-rose-400">{failedN} 个测试失败</strong>
+                        </>
+                      )}
+                      。
+                      {best?.perf && (
+                        <>
+                          {' '}响应最快的是 <strong className="text-emerald-300 font-mono">{bestModel!.modelName}</strong>（{best.overallScore} 分，首 Token {best.perf.firstTokenMs ?? '-'}ms，有效 TTFT {best.perf.effectiveTtftMs ?? '-'}ms）。
+                        </>
+                      )}
+                      {' '}评分只看首 Token 与有效 TTFT，越低分越高；本测试不验证来源与模型真伪。
+                    </p>
+                  </div>
+                );
+              }
 
               return (
                 <div className="mt-4 p-5 rounded-xl bg-gradient-to-r from-slate-900/95 via-th-card to-slate-900/95 border border-amber-500/40 space-y-3">
@@ -1545,13 +1780,13 @@ export default function App() {
                         ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
                         : activeReport.level === 'AWS_BEDROCK'
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                        : activeReport.level === 'PERSONAL_SUBSCRIPTION' || activeReport.level === 'GEMINI_PERSONAL'
+                        : activeReport.level === 'PERSONAL_SUBSCRIPTION' || activeReport.level === 'GEMINI_PERSONAL' || activeReport.level === 'CHATGPT_PERSONAL'
                         ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                        : activeReport.level === 'GEMINI_VERTEX'
+                        : activeReport.level === 'GEMINI_VERTEX' || activeReport.level === 'AZURE_OPENAI'
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                        : activeReport.level === 'GEMINI_AISTUDIO'
+                        : activeReport.level === 'GEMINI_AISTUDIO' || activeReport.level === 'OPENAI_OFFICIAL'
                         ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
-                        : activeReport.level === 'GENUINE_GEMINI'
+                        : activeReport.level === 'GENUINE_GEMINI' || activeReport.level === 'GENUINE_GPT'
                         ? 'bg-teal-500/20 text-teal-400 border border-teal-500/30'
                         : activeReport.level === 'SOURCE_MISMATCH'
                         ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
@@ -1563,9 +1798,13 @@ export default function App() {
                         ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                         : activeReport.level === 'FAILED'
                         ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30'
+                        : activeReport.level === 'PERFORMANCE'
+                        ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
                         : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
                     }`}
                   >
+                    {activeReport.level === 'PERFORMANCE' && <Zap className="w-3.5 h-3.5" />}
+                    {activeReport.level === 'PERFORMANCE' && `⚡ 性能测试 · ${activeReport.perf ? PERF_GRADE_LABELS[activeReport.perf.grade] : '-'}`}
                     {activeReport.level === 'OFFICIAL_ANTHROPIC_API' && <ShieldCheck className="w-3.5 h-3.5" />}
                     {activeReport.level === 'AWS_BEDROCK' && <ShieldCheck className="w-3.5 h-3.5" />}
                     {activeReport.level === 'PERSONAL_SUBSCRIPTION' && <ShieldCheck className="w-3.5 h-3.5" />}
@@ -1586,6 +1825,11 @@ export default function App() {
                     {activeReport.level === 'GEMINI_AISTUDIO' && '✓ 正品 Google AI Studio Gemini'}
                     {activeReport.level === 'GEMINI_PERSONAL' && '💎 正品 Gemini 个人订阅'}
                     {activeReport.level === 'GENUINE_GEMINI' && '✅ 正品 Gemini（渠道未验证）'}
+                    {(activeReport.level === 'AZURE_OPENAI' || activeReport.level === 'OPENAI_OFFICIAL' || activeReport.level === 'CHATGPT_PERSONAL' || activeReport.level === 'GENUINE_GPT') && <ShieldCheck className="w-3.5 h-3.5" />}
+                    {activeReport.level === 'AZURE_OPENAI' && '✓ 正品 Azure OpenAI'}
+                    {activeReport.level === 'OPENAI_OFFICIAL' && '✓ 正品 OpenAI 官方 Key'}
+                    {activeReport.level === 'CHATGPT_PERSONAL' && '💎 ChatGPT 个人订阅（号池）'}
+                    {activeReport.level === 'GENUINE_GPT' && '✅ 正品 GPT（渠道未验证）'}
                     {activeReport.level === 'SUSPECTED_DILUTED' && '⚠️ 疑似降级 / 掺水降智'}
                     {activeReport.level === 'FAILED' && '⚠️ 测试执行失败'}
                     {activeReport.level === 'FAKE_REVERSE' && '❌ 虚假冒牌 / 网页版逆向'}
@@ -1624,7 +1868,7 @@ export default function App() {
 
               <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                 <div className="text-center px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
-                  {activeReport.scoreSkipped ? (
+                  {activeReport.scoreSkipped && activeReport.mode !== 'perf' ? (
                     <div className="text-xl sm:text-2xl font-extrabold text-slate-400 font-mono">未评分</div>
                   ) : (
                     <div className="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400 font-mono">
@@ -1632,10 +1876,11 @@ export default function App() {
                     </div>
                   )}
                   <div className="text-[11px] text-slate-400 font-medium uppercase mt-0.5">
-                    {activeReport.scoreSkipped ? '来源不符 · 未测纯净度' : '综合纯度得分'}
+                    {activeReport.mode === 'perf' ? '性能评分（首 Token + 有效 TTFT）' : activeReport.scoreSkipped ? '来源不符 · 未测纯净度' : '综合纯度得分'}
                   </div>
                 </div>
 
+                {activeReport.mode !== 'perf' && (
                 <div className="text-center px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
                   <div
                     className={`text-xl sm:text-2xl font-extrabold ${
@@ -1658,6 +1903,7 @@ export default function App() {
                     来源验真{activeReport.claimedSource ? ` · ${CLAIMED_SOURCE_LABELS[activeReport.claimedSource]}` : ''}
                   </div>
                 </div>
+                )}
 
                 <div className="text-center px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
                   <div className="text-2xl sm:text-3xl font-extrabold text-purple-400 font-mono">
@@ -1696,19 +1942,29 @@ export default function App() {
                   </div>
                 )}
 
-                <div className="text-center px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800" title={activeReport.ttft ? ttftTooltip(activeReport.ttft) : undefined}>
+                <div
+                  className="text-center px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800"
+                  title={activeReport.perf ? perfTooltip(activeReport.perf.firstTokenSamples, '首 Token') : activeReport.ttft ? ttftTooltip(activeReport.ttft) : undefined}
+                >
                   <div className="text-2xl sm:text-3xl font-extrabold text-indigo-300 font-mono">
-                    {activeReport.ttft?.firstTokenAvgMs != null ? `${activeReport.ttft.firstTokenAvgMs}ms` : '-'}
-                  </div>
-                  <div className="text-[11px] text-slate-400 font-medium uppercase mt-0.5">首 Token 时间</div>
-                </div>
-
-                <div className="text-center px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800" title={activeReport.ttft ? ttftTooltip(activeReport.ttft) : undefined}>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-sky-300 font-mono">
-                    {activeReport.ttft?.effectiveAvgMs != null ? `${activeReport.ttft.effectiveAvgMs}ms` : '-'}
+                    {firstTokenOf(activeReport) != null ? `${firstTokenOf(activeReport)}ms` : '-'}
                   </div>
                   <div className="text-[11px] text-slate-400 font-medium uppercase mt-0.5">
-                    有效 TTFT 均值{activeReport.ttft?.effectiveSamples ? ` · ${activeReport.ttft.effectiveSamples} 次` : ''}
+                    {activeReport.perf ? `首 Token 中位数 · ${activeReport.perf.firstTokenScore} 分` : '首 Token 时间'}
+                  </div>
+                </div>
+
+                <div
+                  className="text-center px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800"
+                  title={activeReport.perf ? perfTooltip(activeReport.perf.effectiveSamples, '有效 TTFT') : activeReport.ttft ? ttftTooltip(activeReport.ttft) : undefined}
+                >
+                  <div className="text-2xl sm:text-3xl font-extrabold text-sky-300 font-mono">
+                    {effectiveTtftOf(activeReport) != null ? `${effectiveTtftOf(activeReport)}ms` : '-'}
+                  </div>
+                  <div className="text-[11px] text-slate-400 font-medium uppercase mt-0.5">
+                    {activeReport.perf
+                      ? `有效 TTFT 中位数 · ${activeReport.perf.effectiveScore} 分`
+                      : `有效 TTFT 均值${activeReport.ttft?.effectiveSamples ? ` · ${activeReport.ttft.effectiveSamples} 次` : ''}`}
                   </div>
                 </div>
               </div>
@@ -1719,7 +1975,7 @@ export default function App() {
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4" />
-                  <span>测试完成 · 深度鉴定结论 ({activeReport.testedModel})</span>
+                  <span>{activeReport.mode === 'perf' ? '测试完成 · 性能测试结论' : '测试完成 · 深度鉴定结论'} ({activeReport.testedModel})</span>
                 </div>
                 {activeReport.tokenMetrics && (
                   <div className="text-[11px] font-mono text-slate-400 flex items-center gap-3">
@@ -1877,9 +2133,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <Brain className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? '思考配置规则 (thinkingConfig)' : 'Extended Thinking 思考链'}</div>
+                  <div className="text-xs font-semibold text-slate-200">{probeCard(activeReport, 0).title}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-thinking' : 'test-thinking-probe'))?.verdict || '待检测'}
+                    {probeCard(activeReport, 0).verdict}
                   </div>
                 </div>
               </div>
@@ -1887,9 +2143,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <Layers className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? 'countTokens 计数一致性' : 'Prompt Caching 提示词缓存'}</div>
+                  <div className="text-xs font-semibold text-slate-200">{probeCard(activeReport, 1).title}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-count-tokens' : 'test-prompt-cache'))?.verdict || '待检测'}
+                    {probeCard(activeReport, 1).verdict}
                   </div>
                 </div>
               </div>
@@ -1897,9 +2153,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <Activity className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">鹈鹕测试 (Pelican on a Bicycle)</div>
+                  <div className="text-xs font-semibold text-slate-200">{probeCard(activeReport, 2).title}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === 'test-benchmark-pelican')?.verdict || '待检测'}
+                    {probeCard(activeReport, 2).verdict}
                   </div>
                 </div>
               </div>
@@ -1907,9 +2163,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? '结构化输出 (responseSchema)' : 'Signature 加密签名防伪校验'}</div>
+                  <div className="text-xs font-semibold text-slate-200">{probeCard(activeReport, 3).title}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-schema' : 'test-thinking-signature'))?.verdict || '待检测'}
+                    {probeCard(activeReport, 3).verdict}
                   </div>
                 </div>
               </div>
@@ -1917,9 +2173,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? '函数调用 (functionCall)' : 'Tool Use 原生工具调用 (Claude Code)'}</div>
+                  <div className="text-xs font-semibold text-slate-200">{probeCard(activeReport, 4).title}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-function-call' : 'test-tool-use'))?.verdict || '待检测'}
+                    {probeCard(activeReport, 4).verdict}
                   </div>
                 </div>
               </div>
@@ -1927,9 +2183,9 @@ export default function App() {
               <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-orange-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-semibold text-slate-200">{activeReport.family === 'gemini' ? '身份注入 / 系统提示词审计' : 'System Prompt 暗桩与 Token 膨胀审计'}</div>
+                  <div className="text-xs font-semibold text-slate-200">{probeCard(activeReport, 5).title}</div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {activeReport.results.find((r) => r.id === (activeReport.family === 'gemini' ? 'test-gemini-identity' : 'test-canary-injection'))?.verdict || '待检测'}
+                    {probeCard(activeReport, 5).verdict}
                   </div>
                 </div>
               </div>

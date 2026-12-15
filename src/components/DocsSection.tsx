@@ -13,16 +13,17 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import GeminiDocs from './GeminiDocs';
+import GptDocs from './GptDocs';
 
-export default function DocsSection({ defaultFamily = 'claude' }: { defaultFamily?: 'claude' | 'gemini' }) {
-  const [family, setFamily] = useState<'claude' | 'gemini'>(defaultFamily);
+export default function DocsSection({ defaultFamily = 'claude' }: { defaultFamily?: 'claude' | 'gemini' | 'gpt' }) {
+  const [family, setFamily] = useState<'claude' | 'gemini' | 'gpt'>(defaultFamily);
   useEffect(() => setFamily(defaultFamily), [defaultFamily]);
 
   const switcher = (
     <div className="flex items-center gap-2 text-xs">
       <span className="text-slate-400">查看哪类模型的检测说明：</span>
       <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1">
-        {(['claude', 'gemini'] as const).map((f) => (
+        {(['claude', 'gemini', 'gpt'] as const).map((f) => (
           <button
             key={f}
             type="button"
@@ -31,7 +32,7 @@ export default function DocsSection({ defaultFamily = 'claude' }: { defaultFamil
               family === f ? 'bg-amber-500 text-black font-semibold' : 'text-slate-400 hover:text-white'
             }`}
           >
-            {f === 'claude' ? 'Claude（ccmax / 官方 API / Bedrock）' : 'Gemini（个人订阅 / Vertex / AI Studio）'}
+            {f === 'claude' ? 'Claude（ccmax / 官方 API / Bedrock）' : f === 'gemini' ? 'Gemini（个人订阅 / Vertex / AI Studio）' : 'GPT（个人订阅 / 官方 Key / Azure）'}
           </button>
         ))}
       </div>
@@ -43,6 +44,15 @@ export default function DocsSection({ defaultFamily = 'claude' }: { defaultFamil
       <div className="space-y-6">
         {switcher}
         <GeminiDocs />
+      </div>
+    );
+  }
+
+  if (family === 'gpt') {
+    return (
+      <div className="space-y-6">
+        {switcher}
+        <GptDocs />
       </div>
     );
   }

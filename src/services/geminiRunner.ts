@@ -24,7 +24,17 @@ import {
   InjectionCheck,
   GeminiSignal,
   executeProxyRequest,
+  RunMode,
 } from './claudeTester';
+import {
+  PERF_TEST_IDS,
+  PERF_TTFT_ROUNDS,
+  PERF_TTFT_PROMPT,
+  perfTtftId,
+  ttftProbeResult,
+  buildCachePrefix,
+  cacheProbeVerdict,
+} from './perfScoring';
 import { ApiCallEvent, summarizeTtft, RECITE_PROMPTS, parseRecitation, RecitationResult } from './testRunner';
 
 /** 号池客户端的身份关键词 */
@@ -287,6 +297,9 @@ export const GEMINI_BACKEND_LABELS: Record<SourceFingerprint['backend'], string>
   'google-vertex': 'Vertex AI',
   'google-aistudio': 'Google AI Studio',
   'gemini-code-assist': 'Gemini Code Assist（个人账号号池）',
+  'azure-openai': 'Azure OpenAI',
+  openai: 'OpenAI 官方',
+  'codex-pool': 'Codex 号池',
   mixed: '多后端混排',
   unknown: '无法识别',
 };
@@ -457,9 +470,12 @@ export async function runGeminiTests(
   onProgress: (testId: string, result: TestCaseResult) => void,
   onCallEvent?: (event: ApiCallEvent) => void,
   claimedSource?: GeminiClaimedSource,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  runMode: RunMode = 'verify'
 ): Promise<TestCaseResult[]> {
   const results: TestCaseResult[] = [];
+  // 性能模式只跑白名单里的探针，不做来源与真伪判断
+  const want = (id: string) => runMode !== 'perf' || PERF_TEST_IDS.gemini.has(id);
   const model = modelName.replace(/^models\//, '');
   const path = (method: string) => `/v1beta/models/${encodeURIComponent(model)}:${method}`;
   let mode: Mode = 'native';
@@ -603,13 +619,37 @@ export async function runGeminiTests(
     });
     return qc.deepSkipped;
   };
-  {
+  if (runMode === 'perf') {
+    // 性能模式：只有 Key 不可用才停止；回显模型不一致只记录，不拦截
+    const ping = results.find((r) => r.id === 'test-gemini-protocol');
+    if (ping?.rawResponse?.status !== 200) return results;
+    // 测速探针：同一个短问题流式请求多次。思考常开的模型思考也占 maxOutputTokens，上限放宽到 1024
+    for (let round = 1; round <= PERF_TTFT_ROUNDS; round++) {
+      const id = perfTtftId(round);
+      onProgress(id, { ...ttftProbeResult(round, null, ''), status: 'running', verdict: '测试中...', details: undefined });
+      try {
+        const resp =
+          mode === 'openai'
+            ? await callApi(
+                'openai',
+                { model, max_tokens: 1024, stream: true, stream_options: { include_usage: true }, messages: [{ role: 'user', content: PERF_TTFT_PROMPT }] },
+                '/v1/chat/completions',
+                id
+              )
+            : await generate({ contents: [{ role: 'user', parts: [{ text: PERF_TTFT_PROMPT }] }], generationConfig: { maxOutputTokens: 1024 } }, id, true);
+        report(ttftProbeResult(round, resp));
+      } catch (err: any) {
+        if (signal?.aborted) throw err;
+        report(ttftProbeResult(round, null, err?.message || String(err)));
+      }
+    }
+  } else {
     const ping = results.find((r) => r.id === 'test-gemini-protocol');
     if ((ping?.rawResponse?.status !== 200 || ping?.modelMismatch) && stopAfterQuick()) return results;
   }
 
   // 2. 来源探针 A：labels 字段（Vertex 接受，AI Studio 以 400 Unknown name 拒绝）
-  if (mode === 'native') {
+  if (want('test-gemini-labels') && mode === 'native') {
     const meta = {
       id: 'test-gemini-labels',
       name: '来源探针：Vertex 专属 labels 字段',
@@ -653,7 +693,7 @@ export async function runGeminiTests(
   }
 
   // 3. 来源探针 B：系统提示词身份
-  {
+  if (want('test-gemini-identity')) {
     const meta = {
       id: 'test-gemini-identity',
       name: '来源探针：系统提示词身份',
@@ -699,14 +739,14 @@ export async function runGeminiTests(
   }
 
   // ===== 快速判断 =====
-  if (stopAfterQuick()) return results;
+  if (runMode !== 'perf' && stopAfterQuick()) return results;
 
   // ====================== 深度检查 ======================
   const pingResp = results.find((r) => r.id === 'test-gemini-protocol')?.rawResponse;
   const pingPrompt = Number(geminiBody(pingResp)?.usageMetadata?.promptTokenCount) || 0;
 
   // 4. countTokens 对照：同一段内容的 promptTokenCount 应与 countTokens 一致，多出来的是中转加的
-  if (mode === 'native') {
+  if (want('test-gemini-count-tokens') && mode === 'native') {
     const meta = {
       id: 'test-gemini-count-tokens',
       name: '注入审计：countTokens 对照',
@@ -747,7 +787,7 @@ export async function runGeminiTests(
     const suspected =
       (!!g.identity && g.identity !== 'none') ||
       (typeof ctExtra === 'number' ? ctExtra > COUNT_TOKENS_TOLERANCE : pingPrompt > GEMINI_CANARY_CLEAN_MAX);
-    if (suspected) {
+    if (suspected && want('test-gemini-injection-content')) {
       const meta = {
         id: 'test-gemini-injection-content',
         name: '来源探针：注入内容复述',
@@ -792,7 +832,7 @@ export async function runGeminiTests(
   }
 
   // 6. gs:// 文件读取（Vertex 能读，AI Studio 与号池接口拒绝）
-  if (mode === 'native') {
+  if (want('test-gemini-gcs') && mode === 'native') {
     const meta = {
       id: 'test-gemini-gcs',
       name: '来源探针：gs:// 文件读取',
@@ -831,7 +871,7 @@ export async function runGeminiTests(
   }
 
   // 7. Files API（AI Studio 专属）
-  if (mode === 'native') {
+  if (want('test-gemini-files-api') && mode === 'native') {
     const meta = {
       id: 'test-gemini-files-api',
       name: '来源探针：Files API',
@@ -860,7 +900,7 @@ export async function runGeminiTests(
   }
 
   // 8. 思考配置规则（模型真伪）：2.5 Pro 不能关闭思考；2.5 Flash 可以；3.x 支持 thinkingLevel
-  if (mode === 'native') {
+  if (want('test-gemini-thinking') && mode === 'native') {
     const rule = thinkingRuleOf(model);
     const meta = {
       id: 'test-gemini-thinking',
@@ -955,7 +995,7 @@ export async function runGeminiTests(
   }
 
   // 9. 结构化输出 responseSchema
-  if (mode === 'native') {
+  if (want('test-gemini-schema') && mode === 'native') {
     const meta = {
       id: 'test-gemini-schema',
       name: '协议：结构化输出 responseSchema',
@@ -998,7 +1038,7 @@ export async function runGeminiTests(
   }
 
   // 10. 函数调用
-  if (mode === 'native') {
+  if (want('test-gemini-function-call') && mode === 'native') {
     const meta = {
       id: 'test-gemini-function-call',
       name: '协议：原生函数调用',
@@ -1035,8 +1075,49 @@ export async function runGeminiTests(
     }
   }
 
+  // 隐式缓存探针。同一段长前缀发两次，第二次的 cachedContentTokenCount 即缓存命中。
+  // 验真模式的其他请求都很短，到不了缓存门槛，不跑这个探针缓存率永远是 0%；验真模式下只记录缓存率，不计分
+  if (want('test-perf-cache')) {
+    const meta = {
+      id: 'test-perf-cache',
+      name: '隐式缓存命中率',
+      category: 'cache' as const,
+      title: '同一段约 2500 token 的前缀连续请求两次，看第二次是否命中缓存',
+      description: 'Gemini 2.5 起默认开启隐式缓存（Flash 1024 token、Pro 2048 token 起），命中的部分按缓存价计费',
+    };
+    running(meta);
+    try {
+      const prefix = buildCachePrefix(Math.random().toString(36).slice(2, 10));
+      const send = (q: string) =>
+        mode === 'openai'
+          ? callApi('openai', { model, max_tokens: 256, messages: [{ role: 'user', content: `${prefix}\n\nQuestion: ${q}` }] }, '/v1/chat/completions', meta.id)
+          : generate({ contents: [{ role: 'user', parts: [{ text: `${prefix}\n\nQuestion: ${q}` }] }], generationConfig: { maxOutputTokens: 256 } }, meta.id);
+      const first = await send('How many rules are listed? Reply with only the number.');
+      const second = await send('What is the number of the last rule? Reply with only the number.');
+      const um2 = geminiBody(second)?.usageMetadata;
+      const ou2 = second?.data?.usage;
+      const prompt2 = Number(um2?.promptTokenCount ?? ou2?.prompt_tokens) || 0;
+      const cached2 = Number(um2?.cachedContentTokenCount ?? ou2?.prompt_tokens_details?.cached_tokens) || 0;
+      const hasField = um2 ? 'cachedContentTokenCount' in um2 : !!ou2?.prompt_tokens_details;
+      const v = cacheProbeVerdict(first.status === 200 && second.status === 200, prompt2, cached2, hasField);
+      const raw = { firstPass: first, secondPass: second };
+      report({
+        ...meta,
+        status: v.status,
+        score: v.score,
+        verdict: runMode === 'perf' ? v.verdict : `${v.verdict}（验真模式只记录，不计分）`,
+        details: `第 1 次: HTTP ${first.status}，prompt ${Number(geminiBody(first)?.usageMetadata?.promptTokenCount ?? first?.data?.usage?.prompt_tokens) || '-'} | 第 2 次: HTTP ${second.status}，prompt ${prompt2 || '-'}，缓存命中 ${cached2}`,
+        rawResponse: raw,
+        elapsedMs: (first.elapsedMs || 0) + (second.elapsedMs || 0),
+        tokenMetrics: { ...geminiTokenMetrics(raw), cacheRate: v.rate },
+      });
+    } catch (err) {
+      fail(meta, err, 30);
+    }
+  }
+
   // 11. 能力基准：字母计数 + 鹈鹕 SVG（流式，测首 Token 时间）
-  {
+  if (want('test-trap-strawberry')) {
     const meta = {
       id: 'test-trap-strawberry',
       name: 'Strawberry 字母计数字元陷阱',
@@ -1053,7 +1134,7 @@ export async function runGeminiTests(
       fail(meta, err);
     }
   }
-  {
+  if (want('test-benchmark-pelican')) {
     const meta = {
       id: 'test-benchmark-pelican',
       name: '鹈鹕测试 (Pelican on a Bicycle 空间几何代码探针)',
@@ -1095,7 +1176,9 @@ export async function runGeminiTests(
 export function computeGeminiReport(results: TestCaseResult[], modelName: string, claimedSource?: GeminiClaimedSource): PurityReport {
   // 上游 5xx 导致的失败与模型真伪无关，不计入得分，只在结论里说明
   const unavailable = results.filter((r) => r.category !== 'source' && isUnavailableResult(r));
-  const scored = results.filter((r) => r.category !== 'source' && !unavailable.includes(r));
+  // 缓存探针只记录缓存率，不计分
+  const cacheProbe = results.find((r) => r.id === 'test-perf-cache');
+  const scored = results.filter((r) => r.category !== 'source' && !unavailable.includes(r) && r !== cacheProbe);
   const sum = (k: keyof TokenMetrics) => results.reduce((a, r) => a + (Number(r.tokenMetrics?.[k]) || 0), 0);
   const input = sum('inputTokens');
   const cached = sum('cacheReadTokens');
@@ -1106,7 +1189,8 @@ export function computeGeminiReport(results: TestCaseResult[], modelName: string
     cacheCreationTokens: 0,
     cacheReadTokens: cached,
     totalTokens: input + cached + output,
-    cacheRate: input + cached > 0 ? Math.round((cached / (input + cached)) * 1000) / 10 : 0,
+    // 缓存率取缓存探针第二次请求的命中率（与性能模式口径一致）
+    cacheRate: cacheProbe?.tokenMetrics ? cacheProbe.tokenMetrics.cacheRate : input + cached > 0 ? Math.round((cached / (input + cached)) * 1000) / 10 : 0,
   };
   const latencies = results.map((r) => r.elapsedMs || 0).filter((l) => l > 0);
   const latencyAvgMs = latencies.length ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length) : 0;

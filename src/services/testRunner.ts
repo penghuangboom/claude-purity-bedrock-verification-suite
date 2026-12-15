@@ -12,8 +12,10 @@ import {
   TtftSummary,
   executeProxyRequest,
   detectModelProfile,
+  RunMode,
 } from './claudeTester';
 import { resolveModelProfile } from './modelProfiles';
+import { PERF_TEST_IDS, PERF_TTFT_ROUNDS, PERF_TTFT_PROMPT, PERF_TTFT_MAX_TOKENS, perfTtftId, ttftProbeResult } from './perfScoring';
 
 export interface ApiCallEvent {
   type: 'calling' | 'success' | 'rate_limited' | 'error';
@@ -246,6 +248,9 @@ const BACKEND_LABELS: Record<SourceFingerprint['backend'], string> = {
   'google-vertex': 'Google Vertex AI',
   'google-aistudio': 'Google AI Studio',
   'gemini-code-assist': 'Gemini Code Assist（个人账号号池）',
+  'azure-openai': 'Azure OpenAI',
+  openai: 'OpenAI 官方',
+  'codex-pool': 'Codex 号池',
   mixed: '多后端混排',
   unknown: '无法识别',
 };
@@ -535,9 +540,12 @@ export async function runAllTests(
   onProgress: (testId: string, result: TestCaseResult) => void,
   onCallEvent?: (event: ApiCallEvent) => void,
   claimedSource?: ClaimedSource,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  runMode: RunMode = 'verify'
 ): Promise<TestCaseResult[] & { detectedGeneration?: 'new_gen_adaptive' | 'old_gen_extended' | 'unknown' }> {
   const results: TestCaseResult[] = [];
+  // 性能模式只跑白名单里的探针，不做来源与真伪判断
+  const want = (id: string) => runMode !== 'perf' || PERF_TEST_IDS.claude.has(id);
 
   // Phase 1：按模型 ID 查官方行为规则表；未收录的模型用 adaptive / budget_tokens 两次请求探测思考模式
   let profile = resolveModelProfile(modelName);
@@ -731,7 +739,26 @@ export async function runAllTests(
     });
     return qc.deepSkipped;
   };
-  {
+  if (runMode === 'perf') {
+    // 性能模式：只有 Key 不可用才停止；回显模型不一致只记录，不拦截
+    const ping = results.find((r) => r.id === 'test-protocol-anthropic');
+    if (ping?.rawResponse?.status !== 200) {
+      (results as any).detectedGeneration = detectedGeneration;
+      return results;
+    }
+    // 测速探针：同一个短问题流式请求多次，握手已经预热过连接
+    for (let round = 1; round <= PERF_TTFT_ROUNDS; round++) {
+      const id = perfTtftId(round);
+      onProgress(id, { ...ttftProbeResult(round, null, ''), status: 'running', verdict: '测试中...', details: undefined });
+      try {
+        const resp = await callStream({ ...basePayload(PERF_TTFT_MAX_TOKENS), messages: [{ role: 'user', content: PERF_TTFT_PROMPT }] }, id);
+        report(ttftProbeResult(round, resp));
+      } catch (err: any) {
+        if (signal?.aborted) throw err;
+        report(ttftProbeResult(round, null, err?.message || String(err)));
+      }
+    }
+  } else {
     const ping = results.find((r) => r.id === 'test-protocol-anthropic');
     const pingBad = ping?.rawResponse?.status !== 200 || !!ping?.modelMismatch;
     if (pingBad && stopAfterQuick()) return results;
@@ -741,7 +768,7 @@ export async function runAllTests(
   // 订阅 OAuth 令牌只接受带 Claude Code 身份声明的请求，号池转发普通请求时必须把这句声明注入 system；
   // 逆向第三方产品的渠道也会带上该产品的身份。官方 API Key 与 Bedrock 不需要任何注入。
   let injectedIdentity: 'none' | 'claude-code' | 'other' | null = null;
-  try {
+  if (want('test-source-identity')) try {
     const meta = {
       id: 'test-source-identity',
       name: '来源探针：系统提示词身份',
@@ -811,7 +838,7 @@ export async function runAllTests(
   // 握手没有暴露注入、但后面的金丝雀探针发现 token 偏高时，会在金丝雀之后补跑一次（见 14 之后）。
   let recitationDone = false;
   const reciteInjection = async (trigger: string) => {
-    if (recitationDone) return;
+    if (recitationDone || !want('test-injection-content')) return;
     recitationDone = true;
     const meta = {
       id: 'test-injection-content',
@@ -865,7 +892,7 @@ export async function runAllTests(
 
   // 1.6 来源探针 B：Anthropic 自营接口专属的服务端工具
   // web_search 由 Anthropic 服务器执行：官方 API 与订阅都支持，Bedrock 不支持。只声明不调用，不产生搜索费用。
-  try {
+  if (want('test-source-server-tool')) try {
     const meta = {
       id: 'test-source-server-tool',
       name: '来源探针：服务端工具支持',
@@ -943,11 +970,11 @@ export async function runAllTests(
     });
   }
 
-  if (stopAfterQuick()) return results;
+  if (runMode !== 'perf' && stopAfterQuick()) return results;
 
   // ===== 深度纯正度检查 =====
   // 2. OpenAI 兼容协议测试 (/v1/chat/completions)
-  try {
+  if (want('test-protocol-openai')) try {
     onProgress('test-protocol-openai', {
       id: 'test-protocol-openai',
       name: 'OpenAI 协议兼容性 (OneAPI/NewAPI 路由)',
@@ -1003,7 +1030,7 @@ export async function runAllTests(
   }
 
   // 3. Thinking 思考链真实性探测（Phase 2A：自适应新旧代模型）
-  try {
+  if (want('test-thinking-probe')) try {
     const isNewGen = useAdaptive;
     const testName = isNewGen ? 'Adaptive Thinking 自适应思考链' : 'Extended Thinking 思考链深度探针';
     const title = isNewGen
@@ -1113,7 +1140,7 @@ export async function runAllTests(
   }
 
   // 4. Prompt Caching 提示词缓存与计费探针（Phase 2C：自适应缓存最小值）
-  try {
+  if (want('test-prompt-cache')) try {
     // 最小可缓存前缀按模型而定，且不随代数单调：5.x 为 512，Opus 4.8/Sonnet 4.6/Sonnet 4.5 为 1024，
     // Opus 4.7 为 2048，Opus 4.6/Opus 4.5/Haiku 4.5 为 4096。前缀不足时不报错，只是 cache_creation 为 0
     const cacheMinTokens = profile.cacheMinTokens;
@@ -1269,7 +1296,7 @@ export async function runAllTests(
   }
 
   // 4.5. Phase 2B：Summarized Thinking Display 探针（新增，仅新代模型）
-  if (useAdaptive && detectedGeneration !== 'unknown') {
+  if (want('test-thinking-summarized') && useAdaptive && detectedGeneration !== 'unknown') {
     try {
       onProgress('test-thinking-summarized', {
         id: 'test-thinking-summarized',
@@ -1370,7 +1397,7 @@ export async function runAllTests(
   }
 
   // 5. 经典认知陷阱题 1: Strawberry R 字母计数
-  try {
+  if (want('test-trap-strawberry')) try {
     onProgress('test-trap-strawberry', {
       id: 'test-trap-strawberry',
       name: 'Strawberry 字母计数字元陷阱',
@@ -1427,7 +1454,7 @@ export async function runAllTests(
   }
 
   // 6. 经典陷阱题 2: 9.11 与 9.9 浮点语义大小比较
-  try {
+  if (want('test-trap-floats')) try {
     onProgress('test-trap-floats', {
       id: 'test-trap-floats',
       name: '9.11 vs 9.9 浮点/版本号混淆陷阱',
@@ -1484,7 +1511,7 @@ export async function runAllTests(
   }
 
   // 7. 经典逻辑题: Alice 兄妹关系推理
-  try {
+  if (want('test-trap-alice')) try {
     onProgress('test-trap-alice', {
       id: 'test-trap-alice',
       name: 'Alice 兄妹家庭逻辑推理陷阱',
@@ -1542,7 +1569,7 @@ export async function runAllTests(
   }
 
   // 8. 知识截止日期与自我认知探测 (识别是否冒充)
-  try {
+  if (want('test-cutoff-probe')) try {
     onProgress('test-cutoff-probe', {
       id: 'test-cutoff-probe',
       name: '知识库截止日期与身份指纹探测',
@@ -1624,7 +1651,7 @@ export async function runAllTests(
   }
 
   // 9. 响应延迟（只衡量速度，不推断后端：耗时取决于网络、中转与输出长度，无法区分官方 / Bedrock / 订阅）
-  try {
+  if (want('test-speed-bedrock')) try {
     onProgress('test-speed-bedrock', {
       id: 'test-speed-bedrock',
       name: '响应延迟与输出速度',
@@ -1696,7 +1723,7 @@ export async function runAllTests(
   }
 
   // 10. 鹈鹕测试 (Pelican on a Bicycle - 经典视觉与空间代码基准)
-  try {
+  if (want('test-benchmark-pelican')) try {
     onProgress('test-benchmark-pelican', {
       id: 'test-benchmark-pelican',
       name: '鹈鹕测试 (Pelican on a Bicycle 空间几何代码探针)',
@@ -1788,7 +1815,7 @@ export async function runAllTests(
   }
 
   // 11. Thinking Signature 密码学签名篡改防伪校验 (GitHub Claude-Detection 核心探针)
-  try {
+  if (want('test-thinking-signature')) try {
     onProgress('test-thinking-signature', {
       id: 'test-thinking-signature',
       name: 'Thinking Signature 密码学签名防伪校验',
@@ -1892,7 +1919,7 @@ export async function runAllTests(
   }
 
   // 12. Assistant Prefill 预填充续写指纹探测
-  try {
+  if (want('test-assistant-prefill')) try {
     onProgress('test-assistant-prefill', {
       id: 'test-assistant-prefill',
       name: 'Assistant Prefill 预填充续写行为指纹',
@@ -1999,7 +2026,7 @@ export async function runAllTests(
   }
 
   // 13. Tool Use (Function Calling) 强制结构化调用协议探针
-  try {
+  if (want('test-tool-use')) try {
     onProgress('test-tool-use', {
       id: 'test-tool-use',
       name: 'Tool Use 原生函数调用与 Schema 强约束探针',
@@ -2124,7 +2151,7 @@ export async function runAllTests(
   }
 
   // 14. System Prompt 隐藏注入与 Token 差分记账审计 (Canary & Token Inflation Probe)
-  try {
+  if (want('test-canary-injection')) try {
     onProgress('test-canary-injection', {
       id: 'test-canary-injection',
       name: 'System Prompt 暗中注入与 Token 虚标审计',
@@ -2220,7 +2247,7 @@ export async function runAllTests(
   }
 
   // 15. 多模态 Vision Base64 图像协议与色块识别探针
-  try {
+  if (want('test-vision-probe')) try {
     onProgress('test-vision-probe', {
       id: 'test-vision-probe',
       name: 'Vision 多模态原生图像协议探针',
@@ -2314,7 +2341,7 @@ export async function runAllTests(
   }
 
   // 16. Phase 2D：温度兼容性验证（重写，用于新旧代区分）
-  try {
+  if (want('test-param-boundary')) try {
     // sampling-rejected：Opus 4.7 起及 5.x 系列移除了非默认 temperature，任何请求都 400
     // thinking-conflict：4.6 及更早仍接受 temperature，但开启 budget_tokens 思考时必须为 1，否则 400
     const tempMode: 'sampling-rejected' | 'thinking-conflict' | 'probe' =
