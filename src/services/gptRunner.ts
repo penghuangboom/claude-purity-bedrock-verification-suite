@@ -1149,15 +1149,48 @@ export async function runGptTests(
     };
     running(meta);
     try {
-      const prefix = buildCachePrefix(Math.random().toString(36).slice(2, 10));
-      const first = await callApi(chat(`${prefix}\n\nQuestion: How many rules are listed? Reply with only the number.`, 256), '/v1/chat/completions', meta.id);
-      const second = await callApi(chat(`${prefix}\n\nQuestion: What is the number of the last rule? Reply with only the number.`, 256), '/v1/chat/completions', meta.id);
-      const u2 = second.data?.usage;
-      const prompt2 = Number(u2?.prompt_tokens ?? u2?.input_tokens) || 0;
-      const d2 = u2?.prompt_tokens_details ?? u2?.input_tokens_details;
-      const cached2 = Number(d2?.cached_tokens) || 0;
-      const v = cacheProbeVerdict(first.status === 200 && second.status === 200, prompt2, cached2, !!d2 && 'cached_tokens' in d2);
-      const raw = { firstPass: first, secondPass: second };
+      const nonce = Math.random().toString(36).slice(2, 10);
+      const prefix = buildCachePrefix(nonce);
+      // prompt_cache_key 让 OpenAI 把同前缀请求路由到同一台缓存机器；不认识这个参数的上游（Azure 等）返回 400 时去掉重发
+      let cacheKey = true;
+      const ask = async (question: string) => {
+        const body = (): any => ({ ...chat(`${prefix}\n\nQuestion: ${question} Reply with only the number.`, 256), ...(cacheKey ? { prompt_cache_key: `purity-${nonce}` } : {}) });
+        let resp = await callApi(body(), '/v1/chat/completions', meta.id);
+        if (cacheKey && resp.status === 400 && /prompt_cache_key/i.test(errorText(resp))) {
+          cacheKey = false;
+          resp = await callApi(body(), '/v1/chat/completions', meta.id);
+        }
+        return resp;
+      };
+      // 中转转换协议后，缓存命中可能出现在 Claude 或 DeepSeek 风格的字段里
+      const readCache = (resp: any) => {
+        const u = resp?.data?.usage;
+        const d = u?.prompt_tokens_details ?? u?.input_tokens_details;
+        const alt = Number(u?.cache_read_input_tokens ?? u?.prompt_cache_hit_tokens);
+        const has = (!!d && 'cached_tokens' in d) || Number.isFinite(alt);
+        const cached = Number(d?.cached_tokens) || (Number.isFinite(alt) ? alt : 0);
+        // Claude 风格的 input_tokens 不含缓存部分，要加回来才是总输入
+        const base = Number(u?.prompt_tokens ?? u?.input_tokens) || 0;
+        const prompt = u?.cache_read_input_tokens !== undefined && u?.prompt_tokens === undefined ? base + cached : base;
+        return { prompt, cached, has };
+      };
+      const first = await ask('How many rules are listed?');
+      // 缓存写入需要一点时间，紧接着发第二次常常还没写好
+      await sleep(2000, signal);
+      let second = await ask('What is the number of the last rule?');
+      let c2 = readCache(second);
+      const passes: any[] = [first, second];
+      if (second.status === 200 && c2.cached === 0) {
+        // OpenAI 的缓存是尽力而为，第一次没命中再试一次
+        await sleep(3000, signal);
+        second = await ask('What is the number of the first rule?');
+        c2 = readCache(second);
+        passes.push(second);
+      }
+      const prompt2 = c2.prompt;
+      const cached2 = c2.cached;
+      const v = cacheProbeVerdict(first.status === 200 && second.status === 200, prompt2, cached2, c2.has);
+      const raw = passes.length > 2 ? { firstPass: first, secondPass: passes[1], thirdPass: passes[2] } : { firstPass: first, secondPass: second };
       report({
         ...meta,
         status: v.status,
