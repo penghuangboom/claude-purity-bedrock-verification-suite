@@ -1296,7 +1296,8 @@ export default function App() {
                       <>
                         <th>鹈鹕测试</th>
                         <th>Thinking</th>
-                        <th>Signature 防伪</th>
+                        {/* 只有 Claude 的 thinking 块带可校验的 signature */}
+                        {family === 'claude' && <th>Signature 防伪</th>}
                       </>
                     )}
                     <th>测试地 IP</th>
@@ -1481,11 +1482,13 @@ export default function App() {
                           </span>
                         </td>
 
+                        {family === 'claude' && (
                         <td className="py-2.5 px-2 whitespace-nowrap">
                           <span className={CAPABILITY_TONE[sigCell.tone]} title={sigCell.title}>
                             {CAPABILITY_ICON[sigCell.tone]}{sigCell.text}
                           </span>
                         </td>
+                        )}
                         </>
                         )}
 
