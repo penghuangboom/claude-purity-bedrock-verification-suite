@@ -384,14 +384,20 @@ export default function App() {
       // 验真 / 性能测试选项：只设定测试目标，Base URL 由用户自己填写的中转地址决定
       const claim = preset.source as TestTarget;
       const deselect = target === claim;
-      // 验真与性能测试的分数含义不同，切换时清空表格，避免两种分数混在一起排名
-      const switchingMode = !deselect && isPerfTarget(claim) !== perfMode;
+      // 每种检测类型的判定标准不同（来源、家族、验真/性能），换类型就清空表格，避免不同类型的结果混在一起
       const hasResults = Object.keys(batchResults).length > 0 || !!activeReport;
-      if (switchingMode && hasResults) {
-        if (!confirm(`切换到「${targetLabel(claim)}」会清空当前表格里的${perfMode ? '性能测试' : '验真'}结果（已导出的文件不受影响），继续吗？`)) return;
+      if (hasResults) {
+        if (isBatchRunning || singleRunning) {
+          alert('测试进行中，请先停止测试再切换检测类型');
+          return;
+        }
+        const next = deselect ? '取消当前检测类型' : `切换到「${targetLabel(claim)}」`;
+        if (!confirm(`${next}会清空当前表格里的测试结果（已导出的文件不受影响），继续吗？`)) return;
+        clearSessionCache();
         setBatchResults({});
         setActiveReport(null);
         setCurrentTestResults([]);
+        setCacheInfo(null);
       }
       setTarget(deselect ? null : claim);
       // 换到另一个模型家族时，把模型列表切成该家族的默认清单（拉取模型后会被中转的实际清单替换）
