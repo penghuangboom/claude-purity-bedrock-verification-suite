@@ -17,6 +17,8 @@ export interface SessionCache {
   batchResults: Record<string, BatchModelResult>;
   activeReport: PurityReport | null;
   focusedModel: string | null;
+  /** 表格结果是用哪个「中转地址|脱敏 Key」测出来的，换渠道后据此清掉旧结果 */
+  resultsSource?: string;
 }
 
 export function loadSessionCache(): SessionCache | null {

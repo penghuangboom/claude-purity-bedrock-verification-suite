@@ -41,7 +41,7 @@ import DocsSection from './components/DocsSection';
 import RateLimitMonitor, { RateMonitorData } from './components/RateLimitMonitor';
 import ScoreDistributionChart from './components/ScoreDistributionChart';
 import { loadSessionCache, saveSessionCache, clearSessionCache } from './services/sessionCache';
-import { buildExportData, buildCsv, buildHtmlReport, buildBriefHtmlReport, signExport, downloadFile, explainIndicators, NOTE_STATUS_TEXT, IndicatorNote, ClientGeo, GENUINE_LEVELS, thinkingView, signatureView, firstTokenOf, effectiveTtftOf, CapabilityView } from './services/reportExport';
+import { maskApiKey, buildExportData, buildCsv, buildHtmlReport, buildBriefHtmlReport, signExport, downloadFile, explainIndicators, NOTE_STATUS_TEXT, IndicatorNote, ClientGeo, GENUINE_LEVELS, thinkingView, signatureView, firstTokenOf, effectiveTtftOf, CapabilityView } from './services/reportExport';
 
 // 第一轮超时的模型，等这么多秒后自动复测一次
 const RETRY_DELAY_SEC = 60;
@@ -248,13 +248,41 @@ export default function App() {
   );
   useEffect(() => {
     if (Object.keys(batchResults).length === 0 && !activeReport) return;
-    const ok = saveSessionCache({ baseUrl, apiKey, claimedSource: target, modelList, selectedModels, batchResults, activeReport, focusedModel });
+    const ok = saveSessionCache({ baseUrl, apiKey, claimedSource: target, modelList, selectedModels, batchResults, activeReport, focusedModel, resultsSource: resultsSourceRef.current ?? undefined });
     if (!ok) setCacheInfo('缓存写入失败：浏览器存储空间不足，请及时导出结果');
   }, [batchResults, activeReport, baseUrl, apiKey, target, modelList, selectedModels, focusedModel]);
+
+  // 当前表格结果来自哪个中转地址 + Key（只存脱敏后的 Key，足够区分不同 Key）
+  // 缓存里的 baseUrl 会跟着输入框变，不能用来判断结果来源，所以单独存 resultsSource
+  const sourceOf = (url: string, key: string) => `${url.trim().replace(/\/+$/, '')}|${maskApiKey(key)}`;
+  // 旧版缓存没有记录来源：有结果时视为未知来源，下次测试先清掉
+  const resultsSourceRef = useRef<string | null>(
+    cached?.resultsSource ?? (cached && (Object.keys(cached.batchResults || {}).length || cached.activeReport) ? 'legacy' : null)
+  );
+  /** 开始测试前调用：换了中转地址或 Key 时清掉旧结果，避免和新渠道的结果混在一张表里 */
+  const resetIfSourceChanged = () => {
+    const now = sourceOf(baseUrl, apiKey);
+    const prev = resultsSourceRef.current;
+    resultsSourceRef.current = now;
+    if (prev === null || prev === now) return;
+    clearSessionCache();
+    setBatchResults({});
+    setActiveReport(null);
+    setCurrentTestResults([]);
+    setCacheInfo('已更换中转地址或 Key，清除了上一个渠道的测试结果');
+  };
+  // 改了中转地址或 Key 就清掉旧结果；停止输入 0.8 秒后再比较，逐字输入时不会误清。
+  // 刷新后 Key 输入框是空的，空着时不比较，重新粘贴同一个 Key 不会清掉缓存的结果
+  useEffect(() => {
+    if (isBatchRunning || singleRunning || !baseUrl.trim() || !apiKey.trim()) return;
+    const t = setTimeout(resetIfSourceChanged, 800);
+    return () => clearTimeout(t);
+  }, [baseUrl, apiKey]);
 
   const handleClearCache = () => {
     if (!confirm('清除缓存并清空当前页面上的测试结果？')) return;
     clearSessionCache();
+    resultsSourceRef.current = null;
     setBatchResults({});
     setActiveReport(null);
     setCurrentTestResults([]);
@@ -562,6 +590,7 @@ export default function App() {
   // 单独测试或重测某个模型：结果同步更新到表格、直方图和汇总结论
   const retestModel = async (m: string) => {
     if (singleRunning || isBatchRunning) return;
+    resetIfSourceChanged();
     setBatchResults((prev) => ({
       ...prev,
       [m]: { ...(prev[m] || { modelName: m }), status: 'running' },
@@ -589,6 +618,7 @@ export default function App() {
       return;
     }
 
+    resetIfSourceChanged();
     setIsBatchRunning(true);
     stopBatchRef.current = false;
 
@@ -922,7 +952,10 @@ export default function App() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => executeModelTest(singleTargetModel)}
+                  onClick={() => {
+                  resetIfSourceChanged();
+                  executeModelTest(singleTargetModel);
+                }}
                   disabled={singleRunning}
                   className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-bold text-xs flex items-center gap-2 transition-all shadow-lg shadow-cyan-500/20 active:scale-95 cursor-pointer disabled:opacity-50"
                 >
