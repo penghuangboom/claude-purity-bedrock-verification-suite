@@ -363,6 +363,13 @@ export default function App() {
     }
   };
 
+  // 单模型下拉的选项来自 modelList（拉取 /v1/models 后会替换）；当前选中项不在新列表里时切到第一个
+  useEffect(() => {
+    if (modelList.length > 0 && !modelList.includes(singleTargetModel)) {
+      setSingleTargetModel(modelList[0]);
+    }
+  }, [modelList, singleTargetModel]);
+
   // Base URL + API Key 填好后自动拉取中转支持的模型（停止输入 800ms 后触发，同一组参数只拉一次）
   useEffect(() => {
     const url = baseUrl.trim();
@@ -956,18 +963,32 @@ export default function App() {
                   </button>
                 )
               ) : (
+                <>
+                <select
+                  value={singleTargetModel}
+                  disabled={singleRunning || modelList.length === 0}
+                  onChange={(e) => setSingleTargetModel(e.target.value)}
+                  title={isFetchingModels ? '正在从中转拉取模型...' : '模型来自当前中转地址的模型列表 (GET /v1/models)'}
+                  className="max-w-[16rem] bg-slate-950 border border-slate-800 focus:border-cyan-500 rounded-lg px-2 py-2 text-xs text-slate-200 font-mono disabled:opacity-50 cursor-pointer"
+                >
+                  {modelList.length === 0 && <option value="">（无可用模型）</option>}
+                  {modelList.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
                 <button
                   type="button"
                   onClick={() => {
                   resetIfSourceChanged();
                   executeModelTest(singleTargetModel);
                 }}
-                  disabled={singleRunning}
+                  disabled={singleRunning || !singleTargetModel}
                   className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-bold text-xs flex items-center gap-2 transition-all shadow-lg shadow-cyan-500/20 active:scale-95 cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-4 h-4 ${singleRunning ? 'animate-spin' : ''}`} />
                   {singleRunning ? '测试中...' : `测试 ${singleTargetModel}`}
                 </button>
+                </>
               )}
             </div>
           </div>
